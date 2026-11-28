@@ -17,7 +17,8 @@ import { arrive } from "./timing";
  *
  * Motion: the sun's edge draws and its disc arrives just after the glow, a
  * band of cloud settles across it, and its light reaches the water. Then the
- * halo breathes, the light shimmers and the clouds drift.
+ * halo breathes, the light shimmers, the clouds drift and a few birds glide
+ * beside the sun.
  */
 
 /* Light on the water under the sun: [y, x1, x2, opacity], widening toward the viewer. */
@@ -26,6 +27,14 @@ const LIGHT = [
   [363, 302, 335, 0.6],
   [377, 294, 352, 0.5],
 ] as const;
+
+/* Far-off birds to the right of the sun, clear of the words: [x, y, size, wingbeat delay]. */
+const BIRDS: Array<[number, number, number, number]> = [
+  [432, 286, 1.25, 0],
+  [462, 266, 1, -0.9],
+  [408, 262, 0.8, -1.7],
+  [478, 294, 0.7, -0.4],
+];
 
 export function HeroSky() {
   const sky = useId();
@@ -89,6 +98,22 @@ export function HeroSky() {
           >
             <path d="M356 134h68M380 146h112" pathLength={1} className="art-draw" style={arrive(8)} />
           </g>
+        </g>
+
+        {/* Birds beside the sun: the flock glides, each bird beats its wings slowly. */}
+        <g className="art-glide" style={loop({ dur: 24 })}>
+          {BIRDS.map(([x, y, size, delay], index) => (
+            <g key={index} transform={`translate(${x} ${y}) scale(${size})`}>
+              <g className="art-flap" style={loop({ dur: 2.6 + index * 0.3, delay })}>
+                <path
+                  d="M-9 0q4.5-6 9-1q4.5-5 9 1"
+                  opacity={0.85 - index * 0.12}
+                  className="art-fade"
+                  style={arrive(9 + index)}
+                />
+              </g>
+            </g>
+          ))}
         </g>
 
         {/* The first of the sun's light on the water, among the glints of the CSS scene. */}
