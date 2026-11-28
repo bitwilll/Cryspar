@@ -51,6 +51,12 @@ function messageFor(status: number, code: unknown): { message: string; field?: F
   if (code === "consent") {
     return { message: "Tick the box so we are allowed to reply to you.", field: "consent" };
   }
+  if (code === "hidden_field") {
+    return {
+      message:
+        "The request was not sent. Something filled in a hidden field on this form, often a form-filling extension. We have cleared it, so send the request again.",
+    };
+  }
   if (status === 503) {
     return { message: "Online requests are not switched on yet, so nothing was sent." };
   }
@@ -95,7 +101,8 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
     event.preventDefault();
     if (sending || !enabled) return;
 
-    const data = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const form = event.currentTarget;
+    const data = Object.fromEntries(new FormData(form).entries());
     setState({ status: "sending" });
 
     try {
@@ -109,6 +116,11 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
         return;
       }
       const body: { error?: unknown } | null = await response.json().catch(() => null);
+      if (body?.error === "hidden_field") {
+        // Clear what an extension put there, so a second attempt can go through.
+        const hidden = form.elements.namedItem("hp_ref");
+        if (hidden instanceof HTMLInputElement) hidden.value = "";
+      }
       setState({ status: "error", ...messageFor(response.status, body?.error) });
     } catch {
       setState({
@@ -265,7 +277,7 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
           </p>
         </div>
 
-        {/* Left empty by people; filled by scripts. Named so that autofill ignores it. */}
+        {/* Left empty by people; filled by scripts. If an extension fills it, the server refuses and the form says so. */}
         <div className="hidden" aria-hidden="true">
           <label htmlFor={`${id}-ref`}>Leave this field empty</label>
           <input id={`${id}-ref`} name="hp_ref" type="text" tabIndex={-1} autoComplete="off" />

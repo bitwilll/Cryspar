@@ -56,7 +56,7 @@ const sections = [
     paragraphs: [
       "This website sets no advertising or analytics cookies and loads no third-party trackers. Its fonts are served from our own domain.",
       "Like every website, ours is delivered by a hosting provider that processes technical request data, such as IP addresses, in its server logs.",
-      "If you send a consultation request, the details you enter are delivered to Cryspar through a service provider that processes them on our behalf, and are used only to reply to you. Please do not include medical details in the form.",
+      "If you send a consultation request, the details you enter are delivered to Cryspar through one or more service providers that process them on our behalf, and are used only to reply to you. Please do not include medical details in the form.",
       "The Bitcoin rate on our pricing is read by our server from public price sources. Your browser is not involved.",
     ],
   },

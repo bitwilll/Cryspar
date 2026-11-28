@@ -1,3 +1,4 @@
+import { consultationEnabled } from "@/lib/consultation";
 import { pageMetadata } from "@/lib/site";
 import { ConsultationForm } from "@/components/site/ConsultationForm";
 import { Container } from "@/components/ui";
@@ -25,7 +26,7 @@ const steps = [
 ];
 
 export default function ConsultationPage() {
-  const enabled = Boolean(process.env.CONSULTATION_WEBHOOK_URL);
+  const enabled = consultationEnabled();
 
   return (
     <div className="pt-[calc(var(--header-h)+4.5rem)] pb-24 sm:pt-[calc(var(--header-h)+6.5rem)]">
