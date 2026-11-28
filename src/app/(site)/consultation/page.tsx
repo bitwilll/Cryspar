@@ -1,5 +1,6 @@
 import { consultationEnabled } from "@/lib/consultation";
 import { pageMetadata } from "@/lib/site";
+import { StepMark } from "@/components/art/pages/StepMarks";
 import { ConsultationForm } from "@/components/site/ConsultationForm";
 import { Container } from "@/components/ui";
 
@@ -43,11 +44,14 @@ export default function ConsultationPage() {
               {steps.map((step, index) => (
                 <li
                   key={step.title}
-                  className="grid grid-cols-[2.75rem_1fr] border-t border-abyss/14 py-6"
+                  className="grid grid-cols-[2.75rem_1fr] gap-x-2 border-t border-abyss/14 py-6 sm:grid-cols-[3.5rem_1fr] sm:gap-x-5"
                 >
-                  <span className="type-figure text-[1.75rem] leading-none text-tide">
-                    {index + 1}
-                  </span>
+                  <div className="flex flex-col items-center gap-3">
+                    <span className="type-figure text-[1.75rem] leading-none text-tide">
+                      {index + 1}
+                    </span>
+                    <StepMark index={index} play className="max-sm:size-10 sm:size-14" />
+                  </div>
                   <div>
                     <h2 className="type-h4">{step.title}</h2>
                     <p className="type-small mt-1.5 text-fathom">{step.body}</p>

@@ -1,3 +1,5 @@
+import { Reveal } from "@/components/art/Reveal";
+import { TierMark } from "@/components/art/TierMarks";
 import { ButtonLink, Check } from "@/components/ui";
 import type { Tier } from "@/content/types";
 import { getBtcQuote } from "@/lib/btc";
@@ -21,7 +23,7 @@ export async function TierLedger({
 
   return (
     <div>
-      <div className="glass grid rounded-[1.25rem] lg:grid-cols-3">
+      <Reveal className="glass grid rounded-[1.25rem] lg:grid-cols-3">
         {tiers.map((tier, index) => {
           const includes = compact ? tier.includes.slice(0, 4) : tier.includes;
           return (
@@ -33,6 +35,7 @@ export async function TierLedger({
                 index > 0 && "border-t border-abyss/10 lg:border-t-0 lg:border-l",
               )}
             >
+              <TierMark tier={tier.id} flush className="mb-6 size-14" />
               <h3 id={`tier-${tier.id}`} className="type-h3">
                 {tier.name}
               </h3>
@@ -73,7 +76,7 @@ export async function TierLedger({
             </article>
           );
         })}
-      </div>
+      </Reveal>
 
       <p className="type-small mt-5 max-w-[46rem] text-fathom">
         {quote

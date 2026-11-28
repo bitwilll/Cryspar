@@ -2,6 +2,8 @@
 
 import { useId, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
+import { LetterAfloat } from "@/components/art/portal/LetterAfloat";
+import { PortalMark } from "@/components/art/portal/PortalMarks";
 import { Button } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { formatDay } from "@/lib/format";
@@ -16,7 +18,7 @@ import {
   StatusMessage,
   useNotice,
 } from "./controls";
-import { Day } from "./primitives";
+import { Day, SignedHeading } from "./primitives";
 
 function recipientOf(id: LetterRecipientId) {
   return letterRecipients.find((recipient) => recipient.id === id) ?? letterRecipients[0];
@@ -72,12 +74,15 @@ export function Letters() {
         aria-labelledby="write-heading"
         className="glass rounded-[1.25rem] p-5 sm:p-8 lg:p-10 xl:col-span-7"
       >
-        <h2 id="write-heading" className="type-h3">
-          Write a letter
-        </h2>
-        <p className="type-small mt-1 text-fathom">
-          In the preview, letters are saved only in this browser.
-        </p>
+        {/* The sign follows the choice below, and marks the letter once it is saved. */}
+        <SignedHeading sign={<PortalMark key={to} name={to} play />}>
+          <h2 id="write-heading" className="type-h3">
+            Write a letter
+          </h2>
+          <p className="type-small mt-1 text-fathom">
+            In the preview, letters are saved only in this browser.
+          </p>
+        </SignedHeading>
 
         <SegmentedChoice<LetterRecipientId>
           legend="Who is it for?"
@@ -134,6 +139,7 @@ export function Letters() {
 
         {!hydrated ? null : sorted.length === 0 ? (
           <div className="glass-quiet mt-4 rounded-[1.25rem] p-5 sm:p-7">
+            <LetterAfloat play className="mb-5 max-w-[13rem]" />
             <p className="type-h4 text-abyss">The first letter can be short.</p>
             <p className="type-body mt-2 text-fathom">
               A few lines to yourself about what matters today, or to your family about what you
@@ -155,12 +161,14 @@ export function Letters() {
                   aria-labelledby={`${letter.id}-title`}
                   className="glass-quiet rounded-[1.25rem] p-5 sm:p-7"
                 >
-                  <h3 id={`${letter.id}-title`} className="type-h4 text-abyss">
-                    {recipientOf(letter.to).salutation}
-                  </h3>
-                  <p className="type-small text-fathom">
-                    Saved <Day day={letter.savedOn} />
-                  </p>
+                  <SignedHeading sign={<PortalMark name={letter.to} play />}>
+                    <h3 id={`${letter.id}-title`} className="type-h4 text-abyss">
+                      {recipientOf(letter.to).salutation}
+                    </h3>
+                    <p className="type-small text-fathom">
+                      Saved <Day day={letter.savedOn} />
+                    </p>
+                  </SignedHeading>
                   <p className="type-body mt-4 break-words whitespace-pre-wrap text-abyss">
                     {letter.body}
                   </p>

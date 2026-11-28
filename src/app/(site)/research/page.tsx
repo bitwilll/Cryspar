@@ -1,3 +1,7 @@
+import { Reveal } from "@/components/art/Reveal";
+import { GuidedEdit } from "@/components/art/research/GuidedEdit";
+import { HelixHorizon } from "@/components/art/research/HelixHorizon";
+import { LimitMark } from "@/components/art/research/LimitMarks";
 import { ClosingCall, Disclosure, PageIntro, SourceList } from "@/components/site/PageParts";
 import { AimList } from "@/components/site/ResearchParts";
 import { Section, SectionHeading, TextLink } from "@/components/ui";
@@ -15,18 +19,31 @@ export const metadata = pageMetadata({
 export default function ResearchPage() {
   return (
     <>
-      <PageIntro title={research.intro.title} lede={research.intro.lede} />
+      <PageIntro
+        title={research.intro.title}
+        lede={research.intro.lede}
+        art={<HelixHorizon play className="lg:w-[30rem]" />}
+      />
 
       <Section id="primer" aria-labelledby="primer-title">
-        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
           <h2 id="primer-title" className="type-h2 lg:col-span-5">
             What gene editing is
           </h2>
-          <div className="prose-flow type-body max-w-[38rem] text-abyss/90 lg:col-span-6 lg:col-start-7 lg:pt-3">
+          <div className="prose-flow type-body max-w-[38rem] text-abyss/90 lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:pt-3">
             {research.primer.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
+          <Reveal
+            as="figure"
+            className="max-w-[26rem] lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:max-w-[28rem] lg:pt-4"
+          >
+            <GuidedEdit />
+            <figcaption className="type-small mt-4 max-w-[22rem] text-fathom">
+              A short guide made of RNA steers Cas9 to a chosen DNA sequence.
+            </figcaption>
+          </Reveal>
         </div>
       </Section>
 
@@ -44,7 +61,7 @@ export default function ResearchPage() {
         <SectionHeading id="limits-title" title="What gene editing cannot do today">
           It does not make revival possible. These limits are why.
         </SectionHeading>
-        <ul className="mt-14 grid border-b border-abyss/14 lg:mt-20 lg:grid-cols-3">
+        <Reveal as="ul" className="mt-14 grid border-b border-abyss/14 lg:mt-20 lg:grid-cols-3">
           {research.limits.map((limit, index) => (
             <li
               key={limit.title}
@@ -54,11 +71,12 @@ export default function ResearchPage() {
                   : "border-t border-abyss/14 py-8 lg:border-l lg:px-10 lg:last:pr-0"
               }
             >
+              <LimitMark index={index} order={index * 1.5} className="mb-5 size-14" />
               <h3 className="type-h3">{limit.title}</h3>
               <p className="type-body mt-3 text-fathom">{limit.body}</p>
             </li>
           ))}
-        </ul>
+        </Reveal>
       </Section>
 
       <Section id="principles" aria-labelledby="principles-title" rule>

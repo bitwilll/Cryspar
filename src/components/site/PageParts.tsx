@@ -1,25 +1,41 @@
 import type { ReactNode } from "react";
-import { Mark } from "@/components/Logo";
+import { Reveal } from "@/components/art/Reveal";
+import { StillWater } from "@/components/art/StillWater";
 import { ButtonLink, Container } from "@/components/ui";
 import { site } from "@/content";
 import type { Source } from "@/content/types";
 
-/** The opening of an inner page: a title in the sky and one paragraph under it. */
+/**
+ * The opening of an inner page: a title in the sky and one paragraph under it.
+ * `art` is the page's opening drawing; it sits beside the text on wide
+ * screens and under it on narrow ones.
+ */
 export function PageIntro({
   title,
   lede,
+  art,
   children,
 }: {
   title: string;
   lede: string;
+  art?: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <header className="pt-[calc(var(--header-h)+4.5rem)] pb-4 sm:pt-[calc(var(--header-h)+6.5rem)]">
       <Container>
-        <h1 className="type-h1 max-w-[18ch] text-abyss">{title}</h1>
-        <p className="type-lede mt-7 max-w-[40rem] text-abyss/90">{lede}</p>
-        {children ? <div className="mt-9">{children}</div> : null}
+        <div className="grid items-end gap-x-10 gap-y-12 lg:grid-cols-12">
+          <div className={art ? "lg:col-span-7" : "lg:col-span-12"}>
+            <h1 className="type-h1 max-w-[18ch] text-abyss">{title}</h1>
+            <p className="type-lede mt-7 max-w-[40rem] text-abyss/90">{lede}</p>
+            {children ? <div className="mt-9">{children}</div> : null}
+          </div>
+          {art ? (
+            <div className="max-w-[22rem] sm:max-w-[26rem] lg:col-span-5 lg:w-full lg:max-w-none lg:justify-self-end lg:pb-2">
+              {art}
+            </div>
+          ) : null}
+        </div>
       </Container>
     </header>
   );
@@ -32,7 +48,9 @@ export function ClosingCall() {
     <section aria-labelledby="closing-title" className="pt-8 pb-10 sm:pt-12">
       <Container>
         <div className="relative overflow-hidden rounded-[1.75rem] bg-linear-to-b from-zenith/55 via-sky/50 to-white/70 px-7 py-14 ring-1 ring-white/80 ring-inset sm:px-12 sm:py-20 lg:px-16">
-          <Mark className="pointer-events-none absolute -right-10 -bottom-16 size-[22rem] text-white/55 sm:size-[26rem]" />
+          <Reveal className="pointer-events-none absolute right-0 bottom-0 hidden w-[min(52%,34rem)] md:block">
+            <StillWater />
+          </Reveal>
           <div className="relative">
             <h2 id="closing-title" className="type-h2 max-w-[17ch] text-abyss">
               {closing.title}

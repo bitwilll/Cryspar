@@ -1,72 +1,100 @@
-/* The same seeded generator as the hero, so the drawing is identical on every render. */
-function seeded(seed: number) {
-  let state = seed;
-  return () => {
-    state += 0x6d2b79f5;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+import { useId } from "react";
+import { Plate, step } from "@/components/art/primitives";
+import { Reveal } from "@/components/art/Reveal";
+import { scatter } from "@/components/art/science/scatter";
 
 const RADIUS = 92;
 const CENTER = 100;
 
-/* Disorder without gaps: a grid with every point nudged off its place. */
-const scattered = (() => {
-  const random = seeded(125);
-  const points: Array<{ x: number; y: number }> = [];
-  const step = 15;
-  for (let gx = CENTER - RADIUS; gx <= CENTER + RADIUS; gx += step) {
-    for (let gy = CENTER - RADIUS; gy <= CENTER + RADIUS; gy += step) {
-      const x = gx + (random() - 0.5) * 11;
-      const y = gy + (random() - 0.5) * 11;
-      if (Math.hypot(x - CENTER, y - CENTER) < RADIUS - 6) {
-        points.push({ x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 });
-      }
-    }
-  }
-  return points;
-})();
+/*
+ * The ice lattice: a honeycomb with one cell centred in the lens. It is drawn
+ * as level zigzag rows joined by short uprights, so that each row can draw
+ * itself and the crystal can grow outward from the middle.
+ */
+const SIDE = 12;
+const HALF = (SIDE * Math.sqrt(3)) / 2;
+const round = (value: number) => Math.round(value * 100) / 100;
+
+const lattice = Array.from({ length: 13 }, (_, index) => {
+  const row = index - 6;
+  const top = CENTER - SIDE + row * SIDE * 1.5;
+  const columns = Array.from({ length: 21 }, (_, column) => column - 10);
+  const isLow = (column: number) => Math.abs(column + row) % 2 === 1;
+
+  const zigzag = columns
+    .map((column, at) => {
+      const x = round(CENTER + column * HALF);
+      const y = isLow(column) ? top + SIDE / 2 : top;
+      return `${at === 0 ? "M" : "L"}${x} ${y}`;
+    })
+    .join("");
+
+  const uprights = columns
+    .filter(isLow)
+    .map((column) => `M${round(CENTER + column * HALF)} ${top + SIDE / 2}v${SIDE}`)
+    .join("");
+
+  return { row, zigzag, uprights, order: Math.abs(row) * 1.2 };
+});
+
+/* Disorder without gaps: the same water, with every molecule off the grid. */
+const glass = scatter({ cx: CENTER, cy: CENTER, r: RADIUS - 9, gap: 13.5, seed: 125 });
 
 function Lens({ children, label }: { children: React.ReactNode; label: string }) {
+  const clip = useId();
   return (
-    <svg viewBox="0 0 200 200" role="img" aria-label={label} className="w-full max-w-[13rem]">
-      {children}
+    <Plate viewBox="0 0 200 200" label={label} className="max-w-[13rem]">
+      <defs>
+        <clipPath id={clip}>
+          <circle cx={CENTER} cy={CENTER} r={RADIUS} />
+        </clipPath>
+      </defs>
       <circle
         cx={CENTER}
         cy={CENTER}
         r={RADIUS}
-        fill="none"
-        stroke="currentColor"
-        strokeOpacity="0.35"
-        strokeWidth="1.25"
+        stroke="none"
+        className="art-fade fill-white/70"
+        style={step(0)}
       />
-    </svg>
+      <g clipPath={`url(#${clip})`}>{children}</g>
+      <circle
+        cx={CENTER}
+        cy={CENTER}
+        r={RADIUS}
+        opacity="0.55"
+        transform={`rotate(-90 ${CENTER} ${CENTER})`}
+        pathLength={1}
+        className="art-draw"
+        style={step(0)}
+      />
+    </Plate>
   );
 }
 
-/** Two views of cold water: ordered into crystal, or held still as a glass. */
+/**
+ * Two views of cold water: ordered into crystal, or held still as a glass.
+ *
+ * Motion: on the left the lattice draws itself row by row, outward from the
+ * middle, the way a crystal grows. On the right the dots settle into place
+ * from the bottom up and then do not move again.
+ */
 export function IceAndGlass() {
   return (
-    <div className="grid grid-cols-2 gap-6 text-tide sm:gap-10">
+    <Reveal className="grid grid-cols-2 gap-6 sm:gap-10">
       <figure>
         <Lens label="Diagram: water frozen into an ordered lattice of ice crystals">
-          <defs>
-            <pattern id="ice-lattice" width="36" height="20.78" patternUnits="userSpaceOnUse">
+          {lattice.map((line) => (
+            <g key={line.row}>
+              <path d={line.zigzag} pathLength={1} className="art-draw" style={step(line.order)} />
               <path
-                d="M0 10.39 6 0h12l6 10.39-6 10.39H6zM24 10.39h12"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.25"
+                d={line.uprights}
+                pathLength={1}
+                className="art-draw"
+                style={step(line.order + 0.6)}
               />
-            </pattern>
-            <clipPath id="ice-lens">
-              <circle cx={CENTER} cy={CENTER} r={RADIUS} />
-            </clipPath>
-          </defs>
-          <rect width="200" height="200" fill="url(#ice-lattice)" clipPath="url(#ice-lens)" />
+            </g>
+          ))}
         </Lens>
         <figcaption className="mt-4">
           <span className="type-h4 block text-abyss">Frozen</span>
@@ -78,15 +106,18 @@ export function IceAndGlass() {
 
       <figure>
         <Lens label="Diagram: water vitrified into a disordered glass with no crystals">
-          {scattered.map((point) => (
-            <circle
-              key={`${point.x}-${point.y}`}
-              cx={point.x}
-              cy={point.y}
-              r="2.1"
-              fill="currentColor"
-            />
-          ))}
+          <g stroke="none" fill="currentColor">
+            {glass.map((point) => (
+              <circle
+                key={`${point.x}-${point.y}`}
+                cx={point.x}
+                cy={point.y}
+                r="2.1"
+                className="art-rise"
+                style={step(1 + Math.round(point.rank * 9))}
+              />
+            ))}
+          </g>
         </Lens>
         <figcaption className="mt-4">
           <span className="type-h4 block text-abyss">Vitrified</span>
@@ -95,6 +126,6 @@ export function IceAndGlass() {
           </span>
         </figcaption>
       </figure>
-    </div>
+    </Reveal>
   );
 }

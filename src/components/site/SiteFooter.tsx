@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { Waterline } from "@/components/art/pages/Waterline";
 import { Logo } from "@/components/Logo";
 import { Container } from "@/components/ui";
 import { site } from "@/content";
+import { MotionSwitch } from "./MotionToggle";
 
 const columns = [
   {
@@ -31,9 +33,9 @@ export function SiteFooter() {
   return (
     <footer className="bg-linear-to-b from-white/0 to-haze pt-20 pb-10 text-abyss">
       <Container>
-        <div className="h-px bg-abyss/12" aria-hidden="true" />
+        <Waterline />
 
-        <div className="grid gap-12 pt-14 lg:grid-cols-12 lg:gap-10">
+        <div className="grid gap-12 pt-9 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-5">
             <Link href="/" aria-label="Cryspar home" className="inline-block rounded-md">
               <Logo />
@@ -76,9 +78,12 @@ export function SiteFooter() {
         </div>
 
         <p className="type-small mt-16 max-w-[52rem] text-fathom">{site.disclosure}</p>
-        <p className="type-label mt-6 text-fathom">
-          © {site.year} {site.name}
-        </p>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+          <p className="type-label text-fathom">
+            © {site.year} {site.name}
+          </p>
+          <MotionSwitch />
+        </div>
       </Container>
     </footer>
   );

@@ -1,3 +1,6 @@
+import { FirstQuestion } from "@/components/art/home/FirstQuestion";
+import { KeptTogether } from "@/components/art/home/KeptTogether";
+import { Reveal } from "@/components/art/Reveal";
 import { DescentBand } from "@/components/site/DescentBand";
 import { EvidenceLedger } from "@/components/site/EvidenceLedger";
 import { Faq } from "@/components/site/Faq";
@@ -113,6 +116,9 @@ export default function HomePage() {
               {site.portalHeading.title}
             </h2>
             <p className="type-lede mt-6 max-w-[30rem] text-fathom">{site.portalHeading.lede}</p>
+            <Reveal className="mt-10 max-w-[25rem] lg:mt-12">
+              <KeptTogether />
+            </Reveal>
           </div>
           <div className="lg:col-span-6 lg:col-start-7">
             <PortalGlimpse />
@@ -122,15 +128,25 @@ export default function HomePage() {
 
       <Section id="questions" aria-labelledby="questions-title" rule>
         <div className="grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <h2 id="questions-title" className="type-h2">
-              {site.faqHeading.title}
-            </h2>
-            <p className="type-body mt-6">
-              <TextLink href="/membership#questions" className="font-medium">
-                Read every question
-              </TextLink>
-            </p>
+          {/*
+           * The drawing stands under the heading on wide screens and beside it
+           * on tablets. On phones it is left out, so the heading stays next to
+           * its questions.
+           */}
+          <div className="sm:max-lg:flex sm:max-lg:items-end sm:max-lg:justify-between sm:max-lg:gap-10 lg:col-span-4">
+            <div>
+              <h2 id="questions-title" className="type-h2">
+                {site.faqHeading.title}
+              </h2>
+              <p className="type-body mt-6">
+                <TextLink href="/membership#questions" className="font-medium">
+                  Read every question
+                </TextLink>
+              </p>
+            </div>
+            <Reveal className="hidden w-[15rem] flex-none sm:block lg:mt-14 lg:w-auto lg:max-w-[20rem]">
+              <FirstQuestion />
+            </Reveal>
           </div>
           <div className="lg:col-span-7 lg:col-start-6">
             <Faq items={firstQuestions()} />

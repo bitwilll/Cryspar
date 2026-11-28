@@ -1,9 +1,15 @@
+import { Reveal } from "@/components/art/Reveal";
+import { FeeMark, type FeeSign } from "@/components/art/membership/FeeMarks";
+import { JourneyLine, JourneyRing } from "@/components/art/membership/JourneyRail";
+import { ThreeArcs } from "@/components/art/membership/ThreeArcs";
+import { TwoWays } from "@/components/art/membership/TwoWays";
 import { Faq } from "@/components/site/Faq";
 import { ClosingCall, Disclosure, PageIntro } from "@/components/site/PageParts";
 import { TierLedger } from "@/components/site/TierLedger";
 import { Check, Section, SectionHeading } from "@/components/ui";
 import { membership } from "@/content";
 import { pageMetadata } from "@/lib/site";
+import { cn } from "@/lib/cn";
 import type { FaqTopic } from "@/content/types";
 
 export const metadata = pageMetadata({
@@ -19,6 +25,9 @@ const topics: Array<{ id: FaqTopic; title: string }> = [
   { id: "money", title: "Money" },
   { id: "family", title: "Family" },
 ];
+
+/** The signs for the four things the fee pays for, in the order the content lists them. */
+const feeSigns: FeeSign[] = ["standby", "care", "research", "legacy"];
 
 function ComparisonValue({ value }: { value: string }) {
   if (value === "Included") {
@@ -43,7 +52,11 @@ function ComparisonValue({ value }: { value: string }) {
 export default function MembershipPage() {
   return (
     <>
-      <PageIntro title={membership.intro.title} lede={membership.intro.lede} />
+      <PageIntro
+        title={membership.intro.title}
+        lede={membership.intro.lede}
+        art={<ThreeArcs play className="lg:w-[22rem] xl:w-[27rem]" />}
+      />
 
       <Section className="pt-14 sm:pt-16 lg:pt-20" aria-labelledby="tiers-title">
         <h2 id="tiers-title" className="sr-only">
@@ -97,9 +110,14 @@ export default function MembershipPage() {
 
       <Section id="payment" aria-labelledby="payment-title" rule>
         <div className="grid gap-x-10 gap-y-10 lg:grid-cols-12">
-          <h2 id="payment-title" className="type-h2 lg:col-span-5">
-            {membership.payment.title}
-          </h2>
+          <div className="lg:col-span-5">
+            <h2 id="payment-title" className="type-h2">
+              {membership.payment.title}
+            </h2>
+            <Reveal className="mt-10 max-w-[18rem] sm:max-w-[23rem] lg:mt-14">
+              <TwoWays />
+            </Reveal>
+          </div>
           <div className="lg:col-span-6 lg:col-start-7">
             <div className="prose-flow type-body max-w-[38rem] text-abyss/90">
               {membership.payment.paragraphs.map((paragraph) => (
@@ -122,41 +140,94 @@ export default function MembershipPage() {
         <SectionHeading id="fee-title" title={membership.feeCovers.title}>
           {membership.feeCovers.lede}
         </SectionHeading>
-        <ul className="mt-14 grid gap-x-10 border-b border-abyss/14 md:grid-cols-2 lg:mt-20">
-          {membership.feeCovers.items.map((item) => (
-            <li key={item.title} className="border-t border-abyss/14 py-8 lg:py-10">
-              <h3 className="type-h3">{item.title}</h3>
-              <p className="type-body mt-3 max-w-[34rem] text-fathom">{item.body}</p>
+        <Reveal
+          as="ul"
+          className="mt-14 grid gap-x-10 border-b border-abyss/14 md:grid-cols-2 lg:mt-20"
+        >
+          {membership.feeCovers.items.map((item, index) => (
+            /*
+             * On a phone the sign sits beside the title and the text runs the
+             * full width under both; from sm up the sign has its own column.
+             */
+            <li
+              key={item.title}
+              className="grid grid-cols-[auto_1fr] content-start items-center gap-x-4 gap-y-3 border-t border-abyss/14 py-8 sm:items-start sm:gap-x-6 lg:py-10"
+            >
+              {feeSigns[index] ? (
+                <FeeMark
+                  sign={feeSigns[index]}
+                  order={index * 2}
+                  className="-ml-2 sm:row-span-2 sm:-mt-1 sm:ml-0 sm:size-14"
+                />
+              ) : null}
+              <h3 className="type-h3 col-start-2">{item.title}</h3>
+              <p className="type-body col-span-2 max-w-[34rem] text-fathom sm:col-span-1 sm:col-start-2">
+                {item.body}
+              </p>
             </li>
           ))}
-        </ul>
+        </Reveal>
       </Section>
 
       <Section id="joining" aria-labelledby="joining-title" rule>
         <SectionHeading id="joining-title" title="How joining works">
           Five steps, taken at your pace. You can stop at any of them.
         </SectionHeading>
-        <ol className="mt-14 border-b border-abyss/14 lg:mt-20">
-          {membership.journey.map((step, index) => (
-            <li
-              key={step.title}
-              className="grid gap-x-10 gap-y-3 border-t border-abyss/14 py-8 lg:grid-cols-12 lg:py-10"
-            >
-              <div className="flex items-baseline gap-5 lg:col-span-5">
-                <span className="type-figure w-9 flex-none text-[2.25rem] leading-none text-tide">
-                  {index + 1}
-                </span>
-                <div>
+        {/*
+         * The path: a ring beside each step and a line down to the next. The
+         * ring sits level with the step's title; --ring-top is its offset from
+         * the top of the row. Hairlines start to the right of the path so the
+         * line runs unbroken from the first step to the last.
+         */}
+        <Reveal
+          as="ol"
+          className="mt-14 [--ring-top:1.4375rem] lg:mt-20 lg:[--ring-top:1.9375rem]"
+        >
+          {membership.journey.map((step, index) => {
+            const last = index === membership.journey.length - 1;
+            const beforeLast = index === membership.journey.length - 2;
+            return (
+              <li
+                key={step.title}
+                className="relative grid gap-x-10 gap-y-3 py-8 pl-16 lg:grid-cols-12 lg:py-10 lg:pl-0"
+              >
+                <div
+                  aria-hidden="true"
+                  className={cn(
+                    "pointer-events-none absolute right-0 left-16 border-t border-abyss/14",
+                    last ? "inset-y-0 border-b" : "top-0",
+                  )}
+                />
+                <div className="absolute top-(--ring-top) -left-0.75">
+                  <JourneyRing order={index * 2} returning={last} />
+                  <span className="type-figure absolute inset-0 grid place-items-center pb-px text-[1.5rem] leading-none text-tide">
+                    {index + 1}
+                  </span>
+                </div>
+                {last ? null : (
+                  <div
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute top-[calc(var(--ring-top)+3.125rem)] -left-0.75",
+                      beforeLast
+                        ? "bottom-[calc(0.5rem-var(--ring-top))]"
+                        : "bottom-[calc(0.125rem-var(--ring-top))]",
+                    )}
+                  >
+                    <JourneyLine order={index * 2 + 1} />
+                  </div>
+                )}
+                <div className="relative lg:col-span-5 lg:pl-16">
                   <h3 className="type-h3">{step.title}</h3>
                   <p className="type-label mt-1.5 text-fathom">{step.window}</p>
                 </div>
-              </div>
-              <p className="type-body max-w-[38rem] text-abyss/90 lg:col-span-6 lg:col-start-7">
-                {step.body}
-              </p>
-            </li>
-          ))}
-        </ol>
+                <p className="type-body relative max-w-[38rem] text-abyss/90 lg:col-span-6 lg:col-start-7">
+                  {step.body}
+                </p>
+              </li>
+            );
+          })}
+        </Reveal>
       </Section>
 
       <Section id="questions" aria-labelledby="questions-title" rule>

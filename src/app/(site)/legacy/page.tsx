@@ -1,5 +1,11 @@
 import { Faq } from "@/components/site/Faq";
-import { InstrumentList } from "@/components/site/LegacyParts";
+import { OnePlanTwoBranches } from "@/components/art/legacy/OnePlanTwoBranches";
+import {
+  InstrumentList,
+  OutcomeList,
+  PlanSteps,
+  WhoHoldsWhat,
+} from "@/components/site/LegacyParts";
 import { ClosingCall, Disclosure, PageIntro, SourceList } from "@/components/site/PageParts";
 import { Section, SectionHeading, buttonStyles } from "@/components/ui";
 import { legacy } from "@/content";
@@ -17,7 +23,11 @@ export default function LegacyPage() {
 
   return (
     <>
-      <PageIntro title={legacy.intro.title} lede={legacy.intro.lede}>
+      <PageIntro
+        title={legacy.intro.title}
+        lede={legacy.intro.lede}
+        art={<OnePlanTwoBranches play className="lg:w-[22rem] xl:w-[28rem]" />}
+      >
         <p className="type-small text-fathom">
           Bitcoin inheritance is delivered in partnership with{" "}
           <a href="https://bitwill.com" target="_blank" rel="noopener noreferrer" className="link text-abyss">
@@ -47,6 +57,7 @@ export default function LegacyPage() {
         <div className="mt-14 lg:mt-20">
           <InstrumentList instruments={legacy.instruments} detailed />
         </div>
+        <WhoHoldsWhat className="mt-16 lg:mt-24" />
       </Section>
 
       <Section id="bitwill" aria-labelledby="bitwill-title">
@@ -82,17 +93,7 @@ export default function LegacyPage() {
           <h3 className="type-h3 mt-14 border-t border-abyss/12 pt-10 lg:mt-20 lg:pt-14">
             How the plan is made
           </h3>
-          <ol className="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-            {bitwill.steps.map((step, index) => (
-              <li key={step.title}>
-                <span className="type-figure block text-[2.25rem] leading-none text-tide">
-                  {index + 1}
-                </span>
-                <h4 className="type-h4 mt-4">{step.title}</h4>
-                <p className="type-small mt-2 text-fathom">{step.body}</p>
-              </li>
-            ))}
-          </ol>
+          <PlanSteps steps={bitwill.steps} />
         </div>
       </Section>
 
@@ -100,21 +101,7 @@ export default function LegacyPage() {
         <SectionHeading id="outcomes-title" title="Three ways this can go">
           A plan is only finished when it holds in every one of them.
         </SectionHeading>
-        <ul className="mt-14 grid border-b border-abyss/14 lg:mt-20 lg:grid-cols-3">
-          {legacy.outcomes.map((outcome, index) => (
-            <li
-              key={outcome.title}
-              className={
-                index === 0
-                  ? "border-t border-abyss/14 py-8 lg:pr-10"
-                  : "border-t border-abyss/14 py-8 lg:border-l lg:px-10 lg:last:pr-0"
-              }
-            >
-              <h3 className="type-h3">{outcome.title}</h3>
-              <p className="type-body mt-3 text-fathom">{outcome.body}</p>
-            </li>
-          ))}
-        </ul>
+        <OutcomeList outcomes={legacy.outcomes} />
       </Section>
 
       <Section id="questions" aria-labelledby="questions-title" rule>

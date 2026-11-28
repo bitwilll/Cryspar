@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { PortalMark } from "@/components/art/portal/PortalMarks";
+import { TwoOutcomes } from "@/components/art/portal/TwoOutcomes";
+import { Reveal } from "@/components/art/Reveal";
 import { BitWillCheckIn, BitWillSteps, Heirs, RevivalReserve } from "@/components/portal/legacy";
-import { PageHeader, Surface } from "@/components/portal/primitives";
+import { PageHeader, SignedHeading, Surface } from "@/components/portal/primitives";
 import { Status } from "@/components/ui";
 import { bitwill, directives } from "@/lib/portal/sample";
 
@@ -11,7 +14,7 @@ export const metadata: Metadata = {
 export default function LegacyPage() {
   return (
     <>
-      <PageHeader title="Plan for both outcomes">
+      <PageHeader title="Plan for both outcomes" art={<TwoOutcomes play />}>
         If revival never comes, the people you love are provided for. If it ever does, the
         revival reserve is the attempt to keep something waiting. This page holds both halves of
         the plan.
@@ -23,14 +26,22 @@ export default function LegacyPage() {
         <Heirs />
 
         <Surface labelledBy="bitwill-heading">
-          <h2 id="bitwill-heading" className="type-h3">
-            BitWill inheritance plan
-          </h2>
-          <p className="type-body mt-2 max-w-[38rem] text-fathom">
-            Your Bitcoin passes to your heirs through a plan designed with BitWill, a
-            non-custodial inheritance firm. Check-ins are made with BitWill; this page shows
-            their status only.
-          </p>
+          <SignedHeading
+            sign={
+              <Reveal as="span" className="block">
+                <PortalMark name="bitwill" />
+              </Reveal>
+            }
+          >
+            <h2 id="bitwill-heading" className="type-h3">
+              BitWill inheritance plan
+            </h2>
+            <p className="type-body mt-2 max-w-[38rem] text-fathom">
+              Your Bitcoin passes to your heirs through a plan designed with BitWill, a
+              non-custodial inheritance firm. Check-ins are made with BitWill; this page shows
+              their status only.
+            </p>
+          </SignedHeading>
 
           <div className="mt-8">
             <h3 className="sr-only">Plan stages</h3>
@@ -66,13 +77,21 @@ export default function LegacyPage() {
         </Surface>
 
         <Surface labelledBy="directives-heading" quiet>
-          <h2 id="directives-heading" className="type-h3">
-            Will and directives
-          </h2>
-          <p className="type-body mt-2 max-w-[38rem] text-fathom">
-            What you want done, in writing: for your estate, for your care, and for your
-            preservation.
-          </p>
+          <SignedHeading
+            sign={
+              <Reveal as="span" className="block">
+                <PortalMark name="directives" />
+              </Reveal>
+            }
+          >
+            <h2 id="directives-heading" className="type-h3">
+              Will and directives
+            </h2>
+            <p className="type-body mt-2 max-w-[38rem] text-fathom">
+              What you want done, in writing: for your estate, for your care, and for your
+              preservation.
+            </p>
+          </SignedHeading>
           <ul className="mt-6 divide-y divide-abyss/10 border-y border-abyss/10">
             {directives.map((directive) => (
               <li

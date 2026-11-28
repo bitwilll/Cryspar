@@ -42,7 +42,7 @@ export function pageMetadata({
     url: "/opengraph-image",
     width: 1200,
     height: 630,
-    alt: "Cryspar. Stillness now. A second chance at life, if tomorrow allows.",
+    alt: "Cryspar. Beyond one lifetime. An afterlife of possibility, kept open for tomorrow.",
   };
   return {
     title: absoluteTitle ? { absolute: title } : title,

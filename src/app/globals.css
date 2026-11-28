@@ -287,6 +287,176 @@
   will-change: opacity, transform;
 }
 
+/*
+ * Illustrations (src/components/art): motion.
+ *
+ * Entrances play once. A drawing plays when an ancestor carries
+ * data-art="play": set in the markup for drawings visible when the page opens,
+ * or set by <Reveal> when a drawing further down scrolls into view. While it
+ * waits, <Reveal> sets data-art="armed", which holds the start state.
+ *
+ * Loops run for as long as the page is open, so they are slow and small, and
+ * they stop for the site's pause control (html[data-still]) and for visitors
+ * who ask their system for reduced motion.
+ */
+
+/* A line that draws itself. The element needs pathLength={1}. */
+@keyframes art-draw {
+  from {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* A wash or a filled shape arriving. */
+@keyframes art-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A small separate shape settling into place. */
+@keyframes art-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes art-breathe {
+  0%,
+  100% {
+    opacity: var(--art-low, 0.4);
+  }
+  50% {
+    opacity: var(--art-high, 1);
+  }
+}
+
+@keyframes art-drift {
+  0%,
+  100% {
+    transform: translateX(calc(var(--art-shift, 6px) * -1));
+  }
+  50% {
+    transform: translateX(var(--art-shift, 6px));
+  }
+}
+
+@keyframes art-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(var(--art-lift, -4px));
+  }
+}
+
+@keyframes art-ripple {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  30% {
+    opacity: var(--art-high, 0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+/* Dashes travelling along a line. Pair with stroke-dasharray="3 9". */
+@keyframes art-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes art-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Waiting to be seen. */
+  html:not([data-still]) [data-art="armed"] .art-draw {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+  }
+
+  html:not([data-still]) [data-art="armed"] :is(.art-fade, .art-rise) {
+    opacity: 0;
+  }
+
+  /* Playing. --art-i staggers the parts of one drawing. */
+  html:not([data-still]) [data-art="play"] :is(.art-draw, .art-fade, .art-rise) {
+    animation-duration: var(--art-dur, 1.4s);
+    animation-timing-function: var(--ease-calm);
+    animation-fill-mode: both;
+    animation-delay: calc(var(--art-wait, 0.15s) + var(--art-i, 0) * 0.12s);
+  }
+
+  html:not([data-still]) [data-art="play"] .art-draw {
+    animation-name: art-draw;
+  }
+
+  html:not([data-still]) [data-art="play"] .art-fade {
+    animation-name: art-fade;
+  }
+
+  html:not([data-still]) [data-art="play"] .art-rise {
+    animation-name: art-rise;
+    animation-duration: var(--art-dur, 0.9s);
+  }
+
+  /* Loops. */
+  .art-breathe {
+    animation: art-breathe var(--art-loop-dur, var(--art-dur, 7s)) ease-in-out var(--art-delay, 0s) infinite;
+  }
+
+  .art-drift {
+    animation: art-drift var(--art-loop-dur, var(--art-dur, 18s)) ease-in-out var(--art-delay, 0s) infinite;
+  }
+
+  .art-float {
+    animation: art-float var(--art-loop-dur, var(--art-dur, 9s)) ease-in-out var(--art-delay, 0s) infinite;
+  }
+
+  .art-ripple {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: art-ripple var(--art-loop-dur, var(--art-dur, 8s)) ease-out var(--art-delay, 0s) infinite;
+  }
+
+  .art-flow {
+    animation: art-flow var(--art-loop-dur, var(--art-dur, 3.5s)) linear var(--art-delay, 0s) infinite;
+  }
+
+  .art-turn {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: art-turn var(--art-loop-dur, var(--art-dur, 80s)) linear infinite;
+  }
+}
+
+/* A still ripple is drawn in full instead of mid-fade. */
+@media (prefers-reduced-motion: reduce) {
+  .art-ripple {
+    opacity: var(--art-rest, 0.5);
+  }
+}
+
+html[data-still] :is(.art-breathe, .art-drift, .art-float, .art-ripple, .art-flow, .art-turn) {
+  animation-play-state: paused;
+}
+
 @keyframes glint {
   0%,
   100% {
@@ -356,7 +526,7 @@
   }
 }
 
-/* The hero's pause control sets this on the root element. */
+/* The site's pause control sets this on the root element. */
 html[data-still] .glint,
 html[data-still] .horizon-glow {
   animation-play-state: paused;

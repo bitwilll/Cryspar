@@ -1,3 +1,6 @@
+import { Reveal } from "@/components/art/Reveal";
+import { ColdBelow } from "@/components/art/science/ColdBelow";
+import { ProblemMark } from "@/components/art/science/ProblemMarks";
 import { DescentDetail } from "@/components/site/DescentBand";
 import { EvidenceLedger } from "@/components/site/EvidenceLedger";
 import { IceAndGlass } from "@/components/site/IceAndGlass";
@@ -17,7 +20,11 @@ export const metadata = pageMetadata({
 export default function SciencePage() {
   return (
     <>
-      <PageIntro title={science.intro.title} lede={science.intro.lede} />
+      <PageIntro
+        title={science.intro.title}
+        lede={science.intro.lede}
+        art={<ColdBelow play className="lg:w-[26rem]" />}
+      />
 
       <Section id="vitrification" aria-labelledby="vitrification-title">
         <div className="grid gap-x-10 gap-y-12 lg:grid-cols-12">
@@ -62,14 +69,18 @@ export default function SciencePage() {
           None of the following exists today. Preservation is a way to wait for it, not a substitute
           for it.
         </SectionHeading>
-        <ul className="mt-14 grid gap-x-10 border-b border-abyss/14 md:grid-cols-2 lg:mt-20">
-          {science.openProblems.map((problem) => (
+        <Reveal
+          as="ul"
+          className="mt-14 grid gap-x-10 border-b border-abyss/14 md:grid-cols-2 lg:mt-20"
+        >
+          {science.openProblems.map((problem, index) => (
             <li key={problem.title} className="border-t border-abyss/14 py-8 lg:py-10">
+              <ProblemMark index={index} className="mb-5 block lg:size-14" />
               <h3 className="type-h3">{problem.title}</h3>
               <p className="type-body mt-3 max-w-[34rem] text-fathom">{problem.body}</p>
             </li>
           ))}
-        </ul>
+        </Reveal>
         <p className="type-body mt-10">
           <TextLink href="/research" className="font-medium">
             See the questions our gene-editing research is asking

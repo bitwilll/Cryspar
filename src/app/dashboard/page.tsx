@@ -1,7 +1,18 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { PortalMark, type PortalMarkName } from "@/components/art/portal/PortalMarks";
+import { Reveal } from "@/components/art/Reveal";
+import { TierMark } from "@/components/art/TierMarks";
 import { LegacySummaryFigures, Readiness } from "@/components/portal/overview";
-import { Caption, Day, figure, PageHeader, Unit } from "@/components/portal/primitives";
+import {
+  Caption,
+  Day,
+  figure,
+  PageHeader,
+  SignedHeading,
+  Unit,
+} from "@/components/portal/primitives";
+import type { TierId } from "@/content/types";
 import { cn } from "@/lib/cn";
 import { formatTemperature } from "@/lib/format";
 import { documents, member, vault } from "@/lib/portal/sample";
@@ -14,12 +25,15 @@ import { documents, member, vault } from "@/lib/portal/sample";
 function SectionSummary({
   href,
   title,
+  sign,
   quiet = false,
   className,
   children,
 }: {
   href: string;
   title: string;
+  /** The section's sign, the same one its own page uses. */
+  sign: PortalMarkName;
   quiet?: boolean;
   className?: string;
   children: ReactNode;
@@ -33,7 +47,8 @@ function SectionSummary({
         className,
       )}
     >
-      <h2 className="type-h4">
+      <PortalMark name={sign} play className="absolute top-4 right-4 sm:top-5 sm:right-5" />
+      <h2 className="type-h4 pr-14">
         <Link
           href={href}
           className="underline decoration-transparent decoration-1 underline-offset-[0.22em] transition-[text-decoration-color] duration-200 outline-none after:absolute after:inset-0 after:rounded-[1.25rem] after:content-[''] hover:decoration-current"
@@ -45,6 +60,9 @@ function SectionSummary({
     </section>
   );
 }
+
+/** The member's tier as the site's drawings know it. */
+const tierId = member.tier.toLowerCase() as TierId;
 
 export default function OverviewPage() {
   const attention = documents.filter((document) => document.needsAttention);
@@ -61,7 +79,7 @@ export default function OverviewPage() {
         </div>
 
         <div className="grid content-start gap-5 xl:col-span-5">
-          <SectionSummary href="/dashboard/vault" title="Vault">
+          <SectionSummary href="/dashboard/vault" title="Vault" sign="vault">
             <p className={cn(figure.large, "mt-5 text-abyss")}>
               {formatTemperature(vault.temperatureC)}
               <Unit>°C</Unit>
@@ -69,11 +87,11 @@ export default function OverviewPage() {
             <p className="type-body mt-3 text-fathom">Your place is reserved.</p>
           </SectionSummary>
 
-          <SectionSummary href="/dashboard/legacy" title="Legacy">
+          <SectionSummary href="/dashboard/legacy" title="Legacy" sign="legacy">
             <LegacySummaryFigures />
           </SectionSummary>
 
-          <SectionSummary href="/dashboard/documents" title="Documents" quiet>
+          <SectionSummary href="/dashboard/documents" title="Documents" sign="documents" quiet>
             <p className="mt-4 flex items-baseline gap-3">
               <span className={cn(figure.small, "text-abyss")}>{attention.length}</span>
               <span className="type-body text-abyss">
@@ -92,10 +110,18 @@ export default function OverviewPage() {
         className="glass-quiet mt-5 grid gap-8 rounded-[1.25rem] p-5 sm:p-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:p-10"
       >
         <div>
-          <h2 id="membership-heading" className="type-h4">
-            Your membership
-          </h2>
-          <Caption className="mt-5">Next annual review</Caption>
+          <SignedHeading
+            sign={
+              <Reveal as="span" className="block">
+                <TierMark tier={tierId} />
+              </Reveal>
+            }
+          >
+            <h2 id="membership-heading" className="type-h4">
+              Your membership
+            </h2>
+            <Caption className="mt-5">Next annual review</Caption>
+          </SignedHeading>
           <p className={cn(figure.medium, "mt-2 text-abyss")}>
             <Day day={member.nextAnnualReview} />
           </p>

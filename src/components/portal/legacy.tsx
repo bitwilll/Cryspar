@@ -9,6 +9,8 @@ import {
   type Ref,
 } from "react";
 import { flushSync } from "react-dom";
+import { PortalMark } from "@/components/art/portal/PortalMarks";
+import { Reveal } from "@/components/art/Reveal";
 import { Button, Check } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { bitwill, type Heir } from "@/lib/portal/sample";
@@ -29,7 +31,7 @@ import {
   useNotice,
 } from "./controls";
 import { CheckInDays } from "./overview";
-import { Day, figure, Unit } from "./primitives";
+import { Day, figure, SignedHeading, Unit } from "./primitives";
 
 const panel = "glass rounded-[1.25rem] p-5 sm:p-8 lg:p-10";
 
@@ -48,13 +50,15 @@ export function RevivalReserve() {
 
   return (
     <section aria-labelledby="reserve-heading" className={panel}>
-      <h2 id="reserve-heading" className="type-h3">
-        Revival reserve
-      </h2>
-      <p className="type-body mt-2 max-w-[38rem] text-fathom">
-        Part of your estate can go to your heirs now, and part can be held in
-        trust in case you are revived. You choose the balance.
-      </p>
+      <SignedHeading sign={<PortalMark name="reserve" play />}>
+        <h2 id="reserve-heading" className="type-h3">
+          Revival reserve
+        </h2>
+        <p className="type-body mt-2 max-w-[38rem] text-fathom">
+          Part of your estate can go to your heirs now, and part can be held in
+          trust in case you are revived. You choose the balance.
+        </p>
+      </SignedHeading>
 
       <dl className="mt-9 grid grid-cols-2 gap-6">
         <div>
@@ -308,18 +312,26 @@ export function Heirs() {
 
   return (
     <section aria-labelledby="heirs-heading" className={panel}>
-      <h2
-        id="heirs-heading"
-        ref={headingRef}
-        tabIndex={-1}
-        className="type-h3 outline-none"
+      <SignedHeading
+        sign={
+          <Reveal as="span" className="block">
+            <PortalMark name="heirs" />
+          </Reveal>
+        }
       >
-        Heirs
-      </h2>
-      <p className="type-body mt-2 max-w-[38rem] text-fathom">
-        Who receives the part of your estate that goes to heirs now. Shares are
-        of that part.
-      </p>
+        <h2
+          id="heirs-heading"
+          ref={headingRef}
+          tabIndex={-1}
+          className="type-h3 outline-none"
+        >
+          Heirs
+        </h2>
+        <p className="type-body mt-2 max-w-[38rem] text-fathom">
+          Who receives the part of your estate that goes to heirs now. Shares are
+          of that part.
+        </p>
+      </SignedHeading>
 
       {heirs.length === 0 ? (
         <p className="type-body mt-8 text-abyss">

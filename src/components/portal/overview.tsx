@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { ReadinessArc } from "@/components/art/portal/ReadinessArc";
 import { Check } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { readinessItems } from "@/lib/portal/sample";
@@ -34,31 +35,27 @@ export function Readiness() {
         What is in place for the day it is needed. Tick each one as it is done.
       </p>
 
-      <p className="mt-8 flex flex-wrap items-baseline gap-x-3">
-        <span className={cn(figure.large, "text-abyss")}>
-          {done}
-          <span className="text-[0.5em] text-fathom"> of {total}</span>
-        </span>
-        <span className="type-body text-fathom">in place</span>
-      </p>
+      {/* The count, and the same count drawn: one station on the arc for each item. */}
+      <div className="mt-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-7">
+        <p className="flex flex-wrap items-baseline gap-x-3">
+          <span className={cn(figure.large, "text-abyss")}>
+            {done}
+            <span className="text-[0.5em] text-fathom"> of {total}</span>
+          </span>
+          <span className="type-body text-fathom">in place</span>
+        </p>
+        <ReadinessArc
+          done={done}
+          total={total}
+          settled={ticked}
+          className="w-full max-w-[17.5rem] sm:w-[15rem] xl:w-[14rem]"
+        />
+      </div>
       <p role="status" className="sr-only">
         {ticked ? `${done} of ${total} in place` : ""}
       </p>
-      <div
-        aria-hidden="true"
-        className="mt-5 h-1 overflow-hidden rounded-full bg-abyss/10"
-      >
-        <div
-          className={cn(
-            "h-full rounded-full bg-tide",
-            ticked &&
-              "transition-[width] duration-500 ease-calm motion-reduce:transition-none",
-          )}
-          style={{ width: `${(done / total) * 100}%` }}
-        />
-      </div>
 
-      <ul className="mt-6 divide-y divide-abyss/10">
+      <ul className="mt-6 divide-y divide-abyss/10 border-t border-abyss/10">
         {readinessItems.map((item) => {
           const checked = inPlace.includes(item.id);
           return (
@@ -98,7 +95,7 @@ export function Readiness() {
                 <span className="type-body text-abyss">{item.label}</span>
                 <span
                   aria-hidden="true"
-                  className="type-label ml-auto pl-2 text-fathom"
+                  className="type-label ml-auto flex-none pl-2 text-fathom"
                 >
                   {checked ? "In place" : "To do"}
                 </span>

@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/lib/site";
+import { PlainSheet } from "@/components/art/pages/PlainSheet";
 import { PageIntro } from "@/components/site/PageParts";
 import { Container, TextLink } from "@/components/ui";
 
@@ -68,6 +69,11 @@ export default function DisclosuresPage() {
       <PageIntro
         title="Disclosures and privacy"
         lede="The limits of what we offer, stated plainly, and what this website does with your information."
+        art={
+          <div className="lg:w-[22rem] xl:w-[24rem]">
+            <PlainSheet play />
+          </div>
+        }
       />
       <div className="pt-12 pb-24 sm:pt-16">
         <Container>

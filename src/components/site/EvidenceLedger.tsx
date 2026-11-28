@@ -1,3 +1,5 @@
+import { EstablishedSign, UnknownSign } from "@/components/art/home/EvidenceSigns";
+import { Reveal } from "@/components/art/Reveal";
 import type { LedgerItem, Source } from "@/content/types";
 import { cn } from "@/lib/cn";
 import { SourceMarks } from "./SourceMarks";
@@ -35,6 +37,9 @@ function Items({
 /**
  * Two columns, deliberately unequal in weight. What is established sits on a
  * solid surface. What is unknown is left open on the sky, ruled with dashes.
+ * Each column opens with the same span drawn in its own way: finished and
+ * solid on the left, dashed and unfinished on the right. Each sign plays when
+ * it is reached, since on a phone the second column is far below the first.
  */
 export function EvidenceLedger({
   established,
@@ -57,8 +62,10 @@ export function EvidenceLedger({
         aria-labelledby="ledger-established"
         className="glass rounded-[1.25rem] p-7 sm:p-9 lg:p-10"
       >
-        <h3 id="ledger-established" className="type-h3 flex items-center gap-3">
-          <span aria-hidden="true" className="size-2.5 flex-none rounded-full bg-tide" />
+        <Reveal className="max-w-[20rem]">
+          <EstablishedSign />
+        </Reveal>
+        <h3 id="ledger-established" className="type-h3 mt-6">
           The evidence supports
         </h3>
         <div className="mt-8">
@@ -67,11 +74,10 @@ export function EvidenceLedger({
       </section>
 
       <section aria-labelledby="ledger-unknown" className="p-7 sm:p-9 lg:p-10">
-        <h3 id="ledger-unknown" className="type-h3 flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="size-2.5 flex-none rounded-full ring-[1.5px] ring-tide ring-inset"
-          />
+        <Reveal className="max-w-[20rem]">
+          <UnknownSign />
+        </Reveal>
+        <h3 id="ledger-unknown" className="type-h3 mt-6">
           Nobody knows yet
         </h3>
         <div className="mt-8">

@@ -7,13 +7,65 @@ import { formatDay } from "@/lib/format";
  * Anything interactive lives in controls.tsx.
  */
 
-/** The page title and the one line under it. */
-export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
+/**
+ * The page title and the one line under it. `art` is the page's opening
+ * drawing: beside the title on wide screens, under it on narrow ones.
+ */
+export function PageHeader({
+  title,
+  art,
+  children,
+}: {
+  title: string;
+  art?: ReactNode;
+  children?: ReactNode;
+}) {
   return (
-    <header className="mb-8 max-w-[46rem] sm:mb-10 lg:mb-12">
-      <h1 className="type-h1">{title}</h1>
-      {children ? <p className="type-lede mt-4 text-fathom lg:mt-5">{children}</p> : null}
+    <header className="mb-8 sm:mb-10 lg:mb-12">
+      <h1 className="type-h1 max-w-[46rem]">{title}</h1>
+      {art ? (
+        // The title keeps the full width; the drawing shares the row of the line under it.
+        <div className="mt-4 grid items-end gap-x-10 gap-y-6 md:grid-cols-[minmax(0,1fr)_auto] lg:mt-5">
+          {children ? <p className="type-lede max-w-[46rem] text-fathom">{children}</p> : null}
+          <div className="w-full max-w-[13rem] md:w-[13rem] lg:w-[15rem] lg:max-w-none">{art}</div>
+        </div>
+      ) : children ? (
+        <p className="type-lede mt-4 max-w-[46rem] text-fathom lg:mt-5">{children}</p>
+      ) : null}
     </header>
+  );
+}
+
+/**
+ * A panel's heading with its sign in the far corner. The heading and whatever
+ * sits under it keep the panel's left edge; the sign is for finding the panel
+ * at a glance.
+ *
+ * On phones the sign shares a row with the heading only (the first child), and
+ * everything after the heading runs the full width under both, so the sign
+ * never narrows a paragraph.
+ */
+export function SignedHeading({
+  sign,
+  className,
+  children,
+}: {
+  sign: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={cn(
+        "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 sm:flex sm:items-start sm:justify-between",
+        className,
+      )}
+    >
+      <div className="contents max-sm:[&>:not(:first-child)]:col-span-2 sm:block sm:min-w-0">
+        {children}
+      </div>
+      <div className="col-start-2 row-start-1 -my-1 flex-none sm:-mt-2 sm:mb-0">{sign}</div>
+    </div>
   );
 }
 

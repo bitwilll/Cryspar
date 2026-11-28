@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { HeroSky } from "@/components/art/home/HeroSky";
 import { ButtonLink, Container, TextLink } from "@/components/ui";
 import { site } from "@/content";
 import { MotionToggle } from "./MotionToggle";
@@ -56,6 +57,7 @@ function Horizon() {
           <span key={glint.key} className="glint" style={glint.style} />
         ))}
       </div>
+      <HeroSky />
       <div className="horizon-line" />
     </div>
   );
@@ -71,7 +73,7 @@ export function Hero() {
     >
       <Horizon />
 
-      <div className="relative flex min-h-[max(36rem,calc(100svh-var(--sea-h)))] flex-col justify-end pt-[calc(var(--header-h)+3rem)] pb-12 sm:pb-14">
+      <div className="relative flex min-h-[max(36rem,calc(100svh-var(--sea-h)))] flex-col justify-end pt-[calc(var(--header-h)+3rem)] pb-14">
         <Container>
           <h1 id="hero-title" className="type-display text-abyss">
             {hero.titleLines.map((line, index) => (

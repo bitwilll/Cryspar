@@ -3,8 +3,9 @@ import { addDays } from "@/lib/portal/dates";
 import type { TemperatureTrace } from "@/lib/portal/sample";
 
 /*
- * The vault’s two drawings, both plain SVG from fixed sample data, so they
- * render on the server and look the same on every visit.
+ * The vault’s temperature chart: plain SVG from fixed sample data, so it
+ * renders on the server and looks the same on every visit. The vessel and the
+ * refill drawings live with the other illustrations, in components/art/portal.
  */
 
 /** −195.8 with a real minus sign and one decimal. */
@@ -97,66 +98,5 @@ export function TemperatureTraceChart({ trace }: { trace: TemperatureTrace }) {
         changes; the latest reading was {formatTenths(last)} °C.
       </figcaption>
     </figure>
-  );
-}
-
-/* ───────────── Level gauge ───────────── */
-
-const BODY = { x: 22, y: 58, width: 76, height: 126 };
-
-/** A storage vessel in outline, filled to the nitrogen level. */
-export function VesselGauge({ percent, className }: { percent: number; className?: string }) {
-  const level = Math.min(100, Math.max(0, percent));
-  const surface = BODY.y + BODY.height * (1 - level / 100);
-
-  return (
-    <svg
-      viewBox="0 0 120 200"
-      role="img"
-      aria-label={`Vessel filled to ${level}%`}
-      className={className}
-    >
-      <defs>
-        <clipPath id="vessel-interior">
-          <rect x={BODY.x} y={BODY.y} width={BODY.width} height={BODY.height} rx="10" />
-        </clipPath>
-      </defs>
-      <g clipPath="url(#vessel-interior)">
-        <rect
-          x={BODY.x}
-          y={surface}
-          width={BODY.width}
-          height={BODY.y + BODY.height - surface}
-          fill="var(--color-zenith)"
-          fillOpacity="0.45"
-        />
-        <line
-          x1={BODY.x}
-          x2={BODY.x + BODY.width}
-          y1={surface}
-          y2={surface}
-          stroke="var(--color-tide)"
-          strokeWidth="1.5"
-        />
-      </g>
-      <g
-        fill="none"
-        stroke="var(--color-abyss)"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M44 10H76" />
-        <path d="M50 10V30C50 42 14 40 14 60V178A14 14 0 0 0 28 192H92A14 14 0 0 0 106 178V60C106 40 70 42 70 30V10" />
-        <rect
-          x={BODY.x}
-          y={BODY.y}
-          width={BODY.width}
-          height={BODY.height}
-          rx="10"
-          strokeOpacity="0.25"
-        />
-      </g>
-    </svg>
   );
 }

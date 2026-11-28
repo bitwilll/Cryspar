@@ -1,3 +1,6 @@
+import { Reveal } from "@/components/art/Reveal";
+import { CoolingProfile } from "@/components/art/science/CoolingProfile";
+import { ColdVapour, SurfaceLight } from "@/components/art/science/DeepDrift";
 import { Container } from "@/components/ui";
 import type { DescentStage, Source } from "@/content/types";
 import { formatTemperature } from "@/lib/format";
@@ -21,7 +24,14 @@ function DeepWater({
       className="on-deep relative bg-linear-to-b from-[#1e6f9b] via-[#0f4a6c] via-40% to-trench text-white"
     >
       <div className="absolute inset-x-0 top-0 h-px bg-white/90" aria-hidden="true" />
-      {children}
+      {/* The last of the surface light above the heading, cold vapour under the last stage. */}
+      <Reveal className="pointer-events-none absolute top-0 right-[4%] w-[25rem] max-w-[72%] lg:right-[9%]">
+        <SurfaceLight className="text-white!" />
+      </Reveal>
+      <Reveal className="pointer-events-none absolute right-[4%] bottom-2 w-[25rem] max-w-[78%] lg:right-[9%] lg:bottom-4">
+        <ColdVapour className="text-white!" />
+      </Reveal>
+      <div className="relative">{children}</div>
     </section>
   );
 }
@@ -77,6 +87,17 @@ export function DescentDetail({
     <DeepWater labelledBy="stages-title">
       <Container className="pt-24 pb-24 sm:pt-28 lg:pt-36 lg:pb-32">
         <BandHeading id="stages-title" title={title} lede={lede} />
+        {/*
+          The caption sits under the diagram on small screens. On wide ones it
+          takes the empty upper right of the plot, in the same column as the lede.
+        */}
+        <Reveal as="figure" className="relative mt-14 lg:mt-20">
+          <CoolingProfile stages={stages} />
+          <figcaption className="type-small mt-8 max-w-[26rem] text-white/90 lg:absolute lg:top-0 lg:left-[calc(58.333%+1.458rem)] lg:mt-0">
+            The temperature each stage ends at. Cooling is quick through the range where ice can
+            form, then slow below the glass transition, to limit cracking.
+          </figcaption>
+        </Reveal>
         <ol className="mt-16 lg:mt-24">
           {stages.map((stage, index) => (
             <li

@@ -17,8 +17,8 @@ export const site = {
   consultation: { href: "/consultation", label: "Request a consultation" },
 
   hero: {
-    titleLines: ["Stillness now.", "A second chance at life,", "if tomorrow allows."],
-    lede: "Cryspar preserves you at −196 °C after legal death, and helps you plan for the people and the things you leave behind. Revival may never be possible. If it ever is, the plan is there to try to keep something waiting for you.",
+    titleLines: ["Beyond one lifetime.", "An afterlife of possibility,", "kept open for tomorrow."],
+    lede: "Cryspar preserves you at −196 °C after legal death, and keeps a plan in place for the people and the things you leave behind. What comes after is unwritten: medicine not yet invented, a world not yet imagined. Revival is a possibility, never a promise.",
     primary: "Request a private consultation",
     secondary: "How preservation works",
     candor:
