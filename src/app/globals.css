@@ -384,6 +384,28 @@
   }
 }
 
+/* A slow wingbeat, for birds in the distance. */
+@keyframes art-flap {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.35);
+  }
+}
+
+/* A flock crossing a little of the sky and coming back. */
+@keyframes art-glide {
+  0%,
+  100% {
+    transform: translate(-14px, 3px);
+  }
+  50% {
+    transform: translate(16px, -5px);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* Waiting to be seen. */
   html:not([data-still]) [data-art="armed"] .art-draw {
@@ -439,6 +461,16 @@
     animation: art-flow var(--art-loop-dur, var(--art-dur, 3.5s)) linear var(--art-delay, 0s) infinite;
   }
 
+  .art-flap {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: art-flap var(--art-loop-dur, 2.6s) ease-in-out var(--art-delay, 0s) infinite;
+  }
+
+  .art-glide {
+    animation: art-glide var(--art-loop-dur, 22s) ease-in-out var(--art-delay, 0s) infinite;
+  }
+
   .art-turn {
     transform-box: fill-box;
     transform-origin: center;
@@ -453,7 +485,7 @@
   }
 }
 
-html[data-still] :is(.art-breathe, .art-drift, .art-float, .art-ripple, .art-flow, .art-turn) {
+html[data-still] :is(.art-flap, .art-glide, .art-breathe, .art-drift, .art-float, .art-ripple, .art-flow, .art-turn) {
   animation-play-state: paused;
 }
 
