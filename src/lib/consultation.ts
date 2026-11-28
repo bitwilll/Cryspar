@@ -13,7 +13,17 @@
 /** Resend's shared test sender. It can only deliver to the account's own address. */
 const TEST_SENDER = "Cryspar website <onboarding@resend.dev>";
 
-export type EmailChannel = { apiKey: string; to: string[]; from: string };
+export type EmailChannel = {
+  apiKey: string;
+  to: string[];
+  from: string;
+  /**
+   * True when a sender of our own is set (CONSULTATION_EMAIL_FROM), which
+   * means a verified domain. Only then can mail reach a visitor, so only then
+   * is the visitor sent an acknowledgement.
+   */
+  ownSender: boolean;
+};
 
 export type ConsultationChannels = {
   email: EmailChannel | null;
@@ -51,10 +61,12 @@ export function consultationChannels(): ConsultationChannels {
     .map((address) => address.trim())
     .filter(Boolean);
 
+  const sender = setting("CONSULTATION_EMAIL_FROM");
+
   return {
     email:
       apiKey && to.length > 0
-        ? { apiKey, to, from: setting("CONSULTATION_EMAIL_FROM") || TEST_SENDER }
+        ? { apiKey, to, from: sender || TEST_SENDER, ownSender: sender !== "" }
         : null,
     webhook: webhookSetting(),
   };

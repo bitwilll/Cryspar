@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { consultationChannels, type EmailChannel } from "@/lib/consultation";
+import { requestAcknowledgement, requestNotification, type EmailContent } from "@/lib/email";
 
 /**
  * Receives a consultation request and delivers it by email (through Resend),
@@ -157,35 +158,11 @@ function hint(message: unknown): string {
   return "";
 }
 
-/**
- * A plain-text email whose Reply-To is the address the visitor typed. Every
- * line of the visitor's message is quoted, so it cannot pass for part of the
- * template.
- */
-async function sendEmail(channel: EmailChannel, request: ConsultationRequest): Promise<void> {
-  const quoted = request.message
-    .split(/\r\n|[\r\n\u0085\u2028\u2029]/)
-    .map((row) => `> ${row}`)
-    .join("\n");
-
-  const text = [
-    "A consultation request was sent from the Cryspar website.",
-    "Everything below was typed by a visitor. Neither the name nor the email address has been verified.",
-    "",
-    `Name: ${request.name}`,
-    `Email: ${request.email}`,
-    request.phone ? `Phone: ${request.phone}` : null,
-    request.country ? `Country: ${request.country}` : null,
-    `Membership: ${request.interest}`,
-    `Received: ${request.receivedAt}`,
-    "",
-    request.message ? `Message, as typed by the visitor:\n${quoted}` : "No message was included.",
-    "",
-    `Replying to this email should address your reply to ${request.email}. Check the recipient before you send.`,
-  ]
-    .filter((part) => part !== null)
-    .join("\n");
-
+/** One email through Resend. Throws a DeliveryError that is safe to log. */
+async function deliver(
+  channel: EmailChannel,
+  message: EmailContent & { to: string[]; replyTo: string },
+): Promise<void> {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -196,10 +173,11 @@ async function sendEmail(channel: EmailChannel, request: ConsultationRequest): P
     },
     body: JSON.stringify({
       from: channel.from,
-      to: channel.to,
-      reply_to: request.email,
-      subject: `Consultation request from ${request.name}`,
-      text,
+      to: message.to,
+      reply_to: message.replyTo,
+      subject: message.subject,
+      html: message.html,
+      text: message.text,
     }),
     signal: AbortSignal.timeout(8000),
   });
@@ -211,6 +189,23 @@ async function sendEmail(channel: EmailChannel, request: ConsultationRequest): P
     const code =
       typeof detail?.name === "string" && /^[a-z_]{1,40}$/.test(detail.name) ? detail.name : "error";
     throw new DeliveryError(`status ${response.status} ${code}${hint(detail?.message)}`);
+  }
+}
+
+/**
+ * The request, to Cryspar's inbox, with the visitor's address as Reply-To.
+ * Once that is accepted, and only if Cryspar has a sender of its own, the
+ * visitor is sent an acknowledgement. That second email is a courtesy: if it
+ * fails, the request has still arrived, so the failure is logged and no more.
+ */
+async function sendEmail(channel: EmailChannel, request: ConsultationRequest): Promise<void> {
+  await deliver(channel, { ...requestNotification(request), to: channel.to, replyTo: request.email });
+
+  if (!channel.ownSender) return;
+  try {
+    await deliver(channel, { ...requestAcknowledgement(), to: [request.email], replyTo: channel.to[0] });
+  } catch (failure) {
+    console.error(`Consultation acknowledgement was not sent (${describe(failure)})`);
   }
 }
 

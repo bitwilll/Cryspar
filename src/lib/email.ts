@@ -1,0 +1,309 @@
+/**
+ * Cryspar's emails.
+ *
+ * Every email the site sends is built here, from one layout, so they look and
+ * read as one voice: the site's sky above a white sheet, the serif wordmark,
+ * one plain message, and the same honest footer.
+ *
+ * Email clients are old browsers. The layout is tables with inline styles, a
+ * solid colour behind every gradient, system fonts, and no images or scripts,
+ * so it holds up in Gmail, Outlook and Apple Mail, in dark mode, and with
+ * images switched off. Every email also carries a plain-text version.
+ *
+ * This file has no imports, so it can be rendered on its own for a preview.
+ */
+
+export type EmailContent = { subject: string; html: string; text: string };
+
+export type RequestDetails = {
+  receivedAt: string;
+  name: string;
+  email: string;
+  phone: string;
+  country: string;
+  interest: string;
+  message: string;
+};
+
+const SITE = "https://cryspar.com";
+
+/* The site's palette, as fixed values: email cannot read CSS variables. */
+const color = {
+  sky: "#b5ddf5",
+  zenith: "#86c7ee",
+  haze: "#d9eefa",
+  mist: "#f1f8fd",
+  tide: "#1b6a94",
+  abyss: "#0b3954",
+  fathom: "#3a5b70",
+  dawn: "#ffe8b8",
+  rule: "#dbe7ef",
+};
+
+const serif = "Georgia, 'Iowan Old Style', 'Times New Roman', serif";
+const sans = "-apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+
+/** Visitor text is shown as text, never as markup. */
+function escape(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/** A day and time a person can read, in UTC so it means the same to everyone. */
+function readableTime(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return `${new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "UTC",
+  }).format(date)} UTC`;
+}
+
+const paragraph = (html: string) =>
+  `<p style="margin:0 0 16px;font-family:${sans};font-size:16px;line-height:26px;color:${color.abyss};">${html}</p>`;
+
+const small = (html: string) =>
+  `<p style="margin:0 0 12px;font-family:${sans};font-size:13px;line-height:20px;color:${color.fathom};">${html}</p>`;
+
+function button(label: string, href: string): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;">
+  <tr>
+    <td bgcolor="${color.tide}" style="border-radius:999px;">
+      <a href="${href}" style="display:inline-block;padding:13px 26px;font-family:${sans};font-size:15px;line-height:20px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;">${label}</a>
+    </td>
+  </tr>
+</table>`;
+}
+
+/** Label and value rows, ruled like the ledgers on the site. */
+function ledger(rows: Array<[string, string]>): string {
+  const cells = rows
+    .map(
+      ([label, value]) => `<tr>
+    <td valign="top" width="128" style="padding:11px 16px 11px 0;border-top:1px solid ${color.rule};font-family:${sans};font-size:13px;line-height:20px;color:${color.fathom};">${label}</td>
+    <td valign="top" style="padding:11px 0;border-top:1px solid ${color.rule};font-family:${sans};font-size:15px;line-height:22px;color:${color.abyss};word-break:break-word;">${value}</td>
+  </tr>`,
+    )
+    .join("\n");
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 24px;border-bottom:1px solid ${color.rule};">
+${cells}
+</table>`;
+}
+
+/** Set apart, with a tide rule: the same shape as a disclosure on the site. */
+function aside(html: string): string {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">
+  <tr>
+    <td style="border-left:2px solid ${color.tide};padding:2px 0 2px 16px;font-family:${sans};font-size:15px;line-height:24px;color:${color.abyss};word-break:break-word;">${html}</td>
+  </tr>
+</table>`;
+}
+
+/**
+ * The frame every email shares: sky, wordmark, a horizon with the low sun, a
+ * white sheet for the message, and the footer.
+ */
+function layout({
+  preheader,
+  heading,
+  body,
+  footnote,
+}: {
+  /** The line shown beside the subject in an inbox. */
+  preheader: string;
+  heading: string;
+  body: string;
+  /** Why the reader received this. */
+  footnote: string;
+}): string {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>${heading}</title>
+</head>
+<body style="margin:0;padding:0;background-color:${color.haze};-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${preheader}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${color.haze}" style="background-color:${color.haze};">
+  <tr>
+    <td align="center" style="padding:28px 12px 40px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
+
+        <tr>
+          <td bgcolor="${color.sky}" style="background-color:${color.sky};background-image:linear-gradient(180deg,${color.zenith} 0%,${color.sky} 55%,${color.haze} 100%);border-radius:20px 20px 0 0;padding:30px 36px 0;">
+            <a href="${SITE}" style="font-family:${serif};font-size:24px;line-height:30px;color:${color.abyss};text-decoration:none;letter-spacing:0.2px;">Cryspar</a>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;">
+              <tr>
+                <td style="font-size:0;line-height:0;">&nbsp;</td>
+                <td width="64" valign="bottom" style="font-size:0;line-height:0;">
+                  <div style="width:64px;height:32px;background-color:${color.dawn};border-radius:32px 32px 0 0;">&nbsp;</div>
+                </td>
+                <td width="56" style="font-size:0;line-height:0;">&nbsp;</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td bgcolor="${color.tide}" height="2" style="background-color:${color.tide};font-size:0;line-height:0;height:2px;">&nbsp;</td>
+        </tr>
+
+        <tr>
+          <td bgcolor="#ffffff" style="background-color:#ffffff;padding:36px 36px 14px;">
+            <h1 style="margin:0 0 20px;font-family:${serif};font-weight:400;font-size:28px;line-height:35px;color:${color.abyss};">${heading}</h1>
+            ${body}
+          </td>
+        </tr>
+
+        <tr>
+          <td bgcolor="${color.mist}" style="background-color:${color.mist};border-radius:0 0 20px 20px;padding:22px 36px 26px;border-top:1px solid ${color.rule};">
+            ${small(footnote)}
+            ${small("Cryopreservation is experimental. Nobody has been revived after it, and Cryspar does not promise revival.")}
+            <p style="margin:0;font-family:${sans};font-size:13px;line-height:20px;color:${color.fathom};"><a href="${SITE}" style="color:${color.tide};text-decoration:underline;">cryspar.com</a> &nbsp;·&nbsp; <a href="${SITE}/disclosures" style="color:${color.tide};text-decoration:underline;">Disclosures and privacy</a></p>
+          </td>
+        </tr>
+
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>`;
+}
+
+const FOOTER_TEXT = [
+  "Cryopreservation is experimental. Nobody has been revived after it, and Cryspar does not promise revival.",
+  `${SITE}  |  ${SITE}/disclosures`,
+].join("\n");
+
+/* ───────────── The emails ───────────── */
+
+/**
+ * To Cryspar: a visitor has asked for a consultation. Replying answers the
+ * visitor. Everything the visitor typed is escaped and visibly set apart, so
+ * it cannot pass for part of the template.
+ */
+export function requestNotification(request: RequestDetails): EmailContent {
+  const received = readableTime(request.receivedAt);
+  const lines = request.message.split(/\r\n|[\r\n\u0085\u2028\u2029]/);
+
+  const rows: Array<[string, string]> = [
+    ["Name", escape(request.name)],
+    [
+      "Email",
+      `<a href="mailto:${escape(request.email)}" style="color:${color.tide};text-decoration:underline;">${escape(request.email)}</a>`,
+    ],
+  ];
+  if (request.phone) rows.push(["Phone", escape(request.phone)]);
+  if (request.country) rows.push(["Country", escape(request.country)]);
+  rows.push(["Membership", escape(request.interest)], ["Received", received]);
+
+  const html = layout({
+    preheader: `${request.name} asked for a private consultation.`.replace(/[<>&"']/g, ""),
+    heading: "A new consultation request",
+    body: [
+      paragraph("Someone has asked for a private consultation through the website."),
+      ledger(rows),
+      request.message
+        ? small("Their message, exactly as typed:") + aside(lines.map(escape).join("<br>"))
+        : paragraph("They did not include a message."),
+      button("Reply to them", `mailto:${escape(request.email)}`),
+      small(
+        `Replying to this email also goes to ${escape(request.email)}. Check the recipient before you send: the name and address above were typed by the visitor and have not been verified.`,
+      ),
+    ].join("\n"),
+    footnote:
+      "You are receiving this because this inbox is set to receive consultation requests from cryspar.com.",
+  });
+
+  const text = [
+    "A NEW CONSULTATION REQUEST",
+    "",
+    "Someone has asked for a private consultation through the website.",
+    "Everything below was typed by a visitor. Neither the name nor the email address has been verified.",
+    "",
+    `Name: ${request.name}`,
+    `Email: ${request.email}`,
+    request.phone ? `Phone: ${request.phone}` : null,
+    request.country ? `Country: ${request.country}` : null,
+    `Membership: ${request.interest}`,
+    `Received: ${received}`,
+    "",
+    request.message
+      ? `Their message, exactly as typed:\n${lines.map((row) => `> ${row}`).join("\n")}`
+      : "They did not include a message.",
+    "",
+    `Replying to this email should address your reply to ${request.email}. Check the recipient before you send.`,
+    "",
+    "--",
+    FOOTER_TEXT,
+  ]
+    .filter((part) => part !== null)
+    .join("\n");
+
+  return { subject: `Consultation request from ${request.name}`, html, text };
+}
+
+/**
+ * To the visitor: we have your request. It contains nothing the visitor
+ * typed, so the form cannot be used to send someone else a message under
+ * Cryspar's name.
+ */
+export function requestAcknowledgement(): EmailContent {
+  const html = layout({
+    preheader: "We have your request. A person will reply to arrange a private conversation.",
+    heading: "We have your request",
+    body: [
+      paragraph(
+        "Thank you for asking. Your request for a private consultation has reached us, and a person will reply to this address to arrange a time that suits you.",
+      ),
+      ledger([
+        ["What happens next", "We write back to arrange one private conversation."],
+        ["Who can join", "Your physician, your lawyer or your family are welcome."],
+        ["What it costs", "Nothing. There is no obligation, and nothing to sign."],
+      ]),
+      paragraph(
+        "Bring the hard questions. Deciding against it is as good an outcome of an honest conversation as deciding to join.",
+      ),
+      button("Read how preservation works", `${SITE}/science`),
+      small(
+        "We will never ask you for payment details, private keys or a seed phrase by email. If a message claiming to be from Cryspar does, do not act on it; reply here and tell us.",
+      ),
+    ].join("\n"),
+    footnote:
+      "You are receiving this because this address was entered in the consultation form on cryspar.com. If that was not you, ignore this email and nothing further will happen.",
+  });
+
+  const text = [
+    "WE HAVE YOUR REQUEST",
+    "",
+    "Thank you for asking. Your request for a private consultation has reached us, and a person will reply to this address to arrange a time that suits you.",
+    "",
+    "What happens next: we write back to arrange one private conversation.",
+    "Who can join: your physician, your lawyer or your family are welcome.",
+    "What it costs: nothing. There is no obligation, and nothing to sign.",
+    "",
+    "Bring the hard questions. Deciding against it is as good an outcome of an honest conversation as deciding to join.",
+    "",
+    `How preservation works: ${SITE}/science`,
+    "",
+    "We will never ask you for payment details, private keys or a seed phrase by email. If a message claiming to be from Cryspar does, do not act on it; reply here and tell us.",
+    "",
+    "You are receiving this because this address was entered in the consultation form on cryspar.com. If that was not you, ignore this email and nothing further will happen.",
+    "",
+    "--",
+    FOOTER_TEXT,
+  ].join("\n");
+
+  return { subject: "We have your request for a consultation", html, text };
+}
