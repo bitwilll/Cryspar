@@ -5,12 +5,13 @@ export type FeeSign = "standby" | "care" | "research" | "legacy";
 
 /**
  * One sign for each of the four things the fee pays for. They sit beside the
- * item's title, so they carry no label. None of them carries the dawn: the
- * fee pays for work, and none of it is a promise.
+ * item's title, so they carry no label. The research sign carries the dawn:
+ * research is the part of the fee that looks furthest ahead.
  *
- * Motion: each draws itself in four steps, and one part of three of them
- * keeps moving: the watch hand turns, the level in the vessel and the base
- * pair under study breathe. The signed document stays still.
+ * Motion: each draws itself in four steps (the research sign’s light comes
+ * up in a fifth), and one part of three of them keeps moving: the watch hand
+ * turns, the level in the vessel breathes and the light on the base pair
+ * under study breathes. The signed document stays still.
  *
  * `order` offsets the arrival so that the list plays in sequence.
  */
@@ -54,7 +55,7 @@ export function FeeMark({
   }
 
   if (sign === "care") {
-    /* A storage vessel: a flask within a flask, and the level kept inside it. */
+    /* A vessel for liquid nitrogen: a flask within a flask, and the level kept inside it. */
     return (
       <Mark className={className}>
         <path
@@ -99,9 +100,23 @@ export function FeeMark({
   }
 
   if (sign === "research") {
-    /* The double helix, with one base pair under study. */
+    /*
+     * The double helix, with one base pair under study and the dawn behind
+     * it. The light sits behind the strands, between them and clear of the
+     * next rung down.
+     */
     return (
       <Mark className={className}>
+        <g className="art-breathe" style={{ ...loop({ dur: 7 }), "--art-low": 0.6 } as CSSProperties}>
+          <circle
+            cx="24"
+            cy="21"
+            r="5"
+            stroke="none"
+            className="art-fade fill-dawn"
+            style={at(4)}
+          />
+        </g>
         <path
           d="M13 5C13 11.9 35 17.1 35 24S13 36.1 13 43"
           pathLength={1}
@@ -121,14 +136,7 @@ export function FeeMark({
           className="art-draw"
           style={at(2)}
         />
-        <g className="art-breathe" style={{ ...loop({ dur: 7 }), "--art-low": 0.25 } as CSSProperties}>
-          <path
-            d="M17.5 21h13"
-            pathLength={1}
-            className="art-draw"
-            style={{ ...at(3), "--art-dur": "1.4s" } as CSSProperties}
-          />
-        </g>
+        <path d="M17.5 21h13" pathLength={1} className="art-draw" style={at(3)} />
       </Mark>
     );
   }

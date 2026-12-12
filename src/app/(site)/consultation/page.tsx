@@ -7,7 +7,7 @@ import { Container } from "@/components/ui";
 export const metadata = pageMetadata({
   title: "Request a private consultation",
   description:
-    "One private conversation with Cryspar, with no obligation. Bring your physician, your lawyer or your doubts.",
+    "One private conversation with Cryspar, with no obligation. Bring your physician, your lawyer, your family and every question you have.",
   path: "/consultation",
 });
 
@@ -18,11 +18,11 @@ const steps = [
   },
   {
     title: "We arrange a private conversation",
-    body: "Private, at a time that suits you. Your physician, lawyer or family are welcome to join.",
+    body: "Private, at a time that suits you. Your physician, your lawyer and your family are welcome to join.",
   },
   {
     title: "You decide what happens next",
-    body: "Take as long as you need. Deciding against it is as good an outcome of an honest conversation as deciding to join.",
+    body: "Take as long as you need. Whatever you decide, you will decide it with the full picture.",
   },
 ];
 
@@ -36,8 +36,8 @@ export default function ConsultationPage() {
           <div className="lg:col-span-5">
             <h1 className="type-h1 text-abyss">Start with a conversation.</h1>
             <p className="type-lede mt-7 max-w-[30rem] text-abyss/90">
-              A consultation is private, unhurried and free of obligation. Ask us the hard
-              questions first.
+              A consultation is private, unhurried and free of obligation. Bring every question
+              you have, and anyone you would like beside you.
             </p>
 
             <ol className="mt-12 max-w-[30rem]">

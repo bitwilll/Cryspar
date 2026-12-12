@@ -1,30 +1,112 @@
 import type { ResearchContent } from "./types";
 
 /**
- * Research page: the gene-editing research program.
+ * Research page: the gene-editing research program. The intro lede also opens
+ * the research section on the home page, which shows each aim's title,
+ * question and maturity.
  *
  * Notes for whoever edits this file:
  * - Aims are written as directions and questions. Do not turn any of them
  *   into a result, a finding or a timeline unless Cryspar has published it.
  * - "maturity" and "maturityNote" describe the wider field, not Cryspar.
+ * - The pace steps are the wider field's history, drawn on a true scale of
+ *   years. Describe Casgevy and the 2025 infant by their measured results and
+ *   never call either a cure. Use "first" only where the source does.
+ * - Editing inside the body is in clinical trials, not yet routine medicine.
+ *   Wherever gillmore-2021 is cited, the page also states the therapy's
+ *   2025 safety holds, the patient's death and the lifting of both holds in
+ *   early 2026 (January and March), as aabb-2025, biospace-2026 and
+ *   intellia-2026 report them. Check the status of those trials before
+ *   changing that sentence.
  * - The principles are proposals for the founder to review. They name no
  *   committee, person or date on purpose.
- * - Only aims carry sourceIds. The regulator announcements are cited from
- *   the banking aim because the first approved CRISPR medicine starts from a
- *   patient’s own cells. jinek-2012 supports the primer and appears only in
- *   the full source list, because primer paragraphs cannot carry sourceIds.
- * - Source links and bibliographic details were checked on 2026-11-28.
+ * - Sources are listed in the order of their first citation on the page, so
+ *   the citation numbers run in reading order. Every source is cited at least
+ *   once. Links and bibliographic details were checked on 2026-11-28 and
+ *   2026-12-12.
  */
 export const research: ResearchContent = {
   intro: {
     title: "Why a preservation company studies gene editing",
-    lede: "Cryopreservation aims only to halt decay. If revival is ever possible, it would need ways to repair cells and tissues that do not exist today. Gene editing is one of the tools that may help build them, and it gives researchers better laboratory models now. It does not make revival possible today.",
+    lede: "Cryopreservation holds the body still. Repair would come after, and one of the tools it could draw on is moving fast: gene editing went from a 2012 discovery to a licensed medicine in eleven years. It already gives researchers better laboratory models, and it may help build repair tools that do not exist yet.",
   },
 
   primer: [
-    "CRISPR is a way to change DNA at a chosen place. It was adapted from a defense system that bacteria use against viruses. In 2012, researchers showed that its cutting protein, Cas9, could be steered to a chosen DNA sequence by a short guide made of RNA, a close chemical cousin of DNA. Base editing, reported in 2016, changes a single DNA letter. Prime editing, reported in 2019, writes small corrections without cutting through the DNA.",
-    "The first approved CRISPR medicine is exagamglogene autotemcel, sold as Casgevy. The UK’s medicines regulator authorized it in November 2023 for sickle-cell disease and transfusion-dependent beta-thalassemia, two inherited blood disorders. The US Food and Drug Administration approved it for sickle-cell disease in December 2023. Doctors collect a patient’s own blood stem cells, edit them in a laboratory and infuse them back after high-dose chemotherapy. Editing cells outside the body is a long way from editing a whole person.",
+    {
+      text: "CRISPR is a way to change DNA at a chosen place. It was adapted from a defense system that bacteria use against viruses. A protein called Cas9 cuts the DNA, and a short guide made of RNA, a close chemical cousin of DNA, steers it to the right sequence. Two newer tools change DNA without cutting through both of its strands: base editing rewrites a single letter, and prime editing writes small corrections.",
+      sourceIds: ["jinek-2012", "komor-2016", "anzalone-2019"],
+    },
+    {
+      text: "The first licensed CRISPR medicine is exagamglogene autotemcel, sold as Casgevy, for sickle cell disease and transfusion-dependent beta-thalassemia, two inherited blood disorders. Doctors collect a patient’s own blood stem cells, edit them in a laboratory and return them after chemotherapy. Editing inside the body has reached clinical trials. In 2025, an infant was treated with a base editor built for his own mutation, given inside his body.",
+      sourceIds: ["mhra-2023", "fda-2023", "gillmore-2021", "musunuru-2025"],
+    },
   ],
+
+  pace: {
+    steps: [
+      {
+        id: "cas9",
+        year: 2012,
+        title: "Cas9, steered to a chosen place",
+        body: "Researchers showed that the Cas9 enzyme, guided by a single engineered RNA, cuts DNA at a chosen site: the foundation of today’s CRISPR medicine.",
+        sourceIds: ["jinek-2012"],
+      },
+      {
+        id: "base-editing",
+        year: 2016,
+        title: "A single letter, changed",
+        body: "Researchers reported base editing, which changes a single letter of DNA at a chosen place without cutting through both of its strands.",
+        sourceIds: ["komor-2016"],
+      },
+      {
+        id: "prime-editing",
+        year: 2019,
+        title: "Search and replace, for DNA",
+        body: "Prime editing followed: a way to write small corrections into DNA, like a search and replace, again without cutting through both strands.",
+        sourceIds: ["anzalone-2019"],
+      },
+      {
+        id: "nobel",
+        year: 2020,
+        title: "A Nobel Prize, eight years on",
+        body: "Emmanuelle Charpentier and Jennifer Doudna received the Nobel Prize in Chemistry for CRISPR/Cas9 genome editing. The Royal Swedish Academy of Sciences noted it was already contributing to new cancer therapies.",
+        sourceIds: ["nobel-chemistry-2020"],
+      },
+      {
+        id: "inside-the-body",
+        year: 2021,
+        title: "Editing inside the body",
+        body: "One infusion edited a gene inside six patients, cutting a disease-causing protein by up to 96%. In 2025, its late-stage trials were paused after a patient’s severe liver injury; the patient later died. Regulators lifted both pauses in early 2026.",
+        sourceIds: ["gillmore-2021", "aabb-2025", "biospace-2026", "intellia-2026"],
+      },
+      {
+        id: "first-medicine",
+        year: 2023,
+        title: "The first licensed CRISPR medicine",
+        body: "Regulators in the UK and US approved Casgevy for sickle cell disease. In the pivotal study, 29 of 31 evaluable patients were free of severe pain crises for at least 12 months in a row.",
+        scope: "Cells are edited outside the body, then returned.",
+        sourceIds: ["mhra-2023", "fda-2023"],
+      },
+      {
+        id: "one-child",
+        year: 2025,
+        title: "Built for one child",
+        body: "A baby with a rare, often fatal metabolic disease was treated inside his body with a base editor built for his own mutation. Within seven weeks he could eat more protein on half his starting dose of a nitrogen-clearing medicine.",
+        scope: "One child, early results.",
+        sourceIds: ["musunuru-2025"],
+      },
+      {
+        id: "faster-path",
+        year: 2026,
+        title: "A faster path, proposed",
+        body: "The US FDA proposed a framework to speed the development of genome-editing and RNA therapies built for individual patients with ultra-rare diseases, where randomized trials are not feasible.",
+        scope: "Draft guidance; the final policy may differ.",
+        sourceIds: ["fda-2026"],
+      },
+    ],
+    close:
+      "These are milestones in science and medicine. They show how far one discovery has traveled in fourteen years, from a bacterial enzyme to treatments given inside the body.",
+  },
 
   aims: [
     {
@@ -36,7 +118,7 @@ export const research: ResearchContent = {
         "Some hibernating mammals cool their bodies below 10 °C and recover without injury. In human cells, the same cold can break down the scaffolding that holds each cell in shape. Our program asks which genes and cell processes explain the difference between hibernating and other species, and whether switching particular human genes on or off changes how human cells withstand cold and rewarming.",
       maturity: "early",
       maturityNote:
-        "Stem cells from a hibernating squirrel, and studies of how cold kills human cells, have given first laboratory results.",
+        "Stem cells from a hibernating squirrel, and studies of how cold injures human cells, have given first laboratory results.",
       sourceIds: ["ou-2018", "hattori-2017"],
     },
     {
@@ -57,7 +139,7 @@ export const research: ResearchContent = {
       question:
         "How can we measure more precisely what survives vitrification and rewarming?",
       approach:
-        "Judging how well vitrification and rewarming worked is hard. Candidate test systems include human cell lines engineered to report their own health, organoids, which are small lab-grown versions of organ tissue, and thin tissue slices. Precise editing tools can be used to build such reporter cells. Our program asks which of these test systems best predicts damage after rewarming.",
+        "Better preservation starts with better measurement. Candidate test systems include human cell lines engineered to report their own health, organoids, which are small lab-grown versions of organ tissue, and thin tissue slices. Precise editing tools can be used to build such reporter cells. Our program asks which of these test systems best predicts what survives rewarming.",
       maturity: "early",
       maturityNote:
         "Precise base and prime editing tools exist. In 2023, vitrified rat kidneys were rewarmed, transplanted into rats and sustained life.",
@@ -69,26 +151,32 @@ export const research: ResearchContent = {
       question:
         "What reference material from a member could be useful to future medicine?",
       approach:
-        "Our program asks how a member’s genome could be sequenced and their living cells stored, with consent, so future researchers would have a reference. The first approved CRISPR medicine starts from a patient’s own cells, and adult cells can be turned back into stem cells. A genome is not a person, though. It holds no memories, and stored cells are not a copy of anyone.",
+        "Our program asks how a member’s genome could be sequenced and their living cells stored, with consent, for future researchers. The first licensed CRISPR medicine starts from a patient’s own cells, and adult cells can be turned back into stem cells. A genome is a reference, not a replacement: it holds no memories, and stored cells are not a copy of anyone, but a resource future medicine could draw on.",
       maturity: "demonstrated",
       maturityNote:
-        "A human cell line’s genome was fully sequenced in 2022. Adult cells became stem cells in 2007. Use for revival is untested.",
+        "A complete human genome was sequenced in 2022; adult cells became stem cells in 2007. Use after preservation is an open question.",
       sourceIds: ["nurk-2022", "takahashi-2007", "mhra-2023", "fda-2023"],
     },
   ],
 
-  limits: [
+  frontier: [
     {
-      title: "It cannot repair preserved tissue",
-      body: "Gene editing changes the instructions written in DNA. It cannot mend cells broken by lack of oxygen, by cryoprotectant toxicity or by cracking during cooling. Repair of that kind, across a whole body, would need technology that does not exist today.",
+      id: "repair",
+      title: "Repair would take more than editing",
+      body: "Gene editing changes the instructions written in DNA. It does not mend cells injured by lack of oxygen, by cryoprotectant toxicity or by cracking during cooling. Repair across a whole body is the frontier, and gene editing may help build some of the tools it would need.",
+      sourceIds: [],
     },
     {
+      id: "delivery",
       title: "It cannot yet reach every cell",
-      body: "The first approved CRISPR medicine edits cells outside the body and returns them. Getting an editor safely into every cell of an adult body is unsolved, and nobody knows whether it can be done. Edits can also land in the wrong place, which remains an active safety concern.",
+      body: "The first licensed CRISPR medicine edits cells outside the body and returns them. Trials of editing inside the body are under way, and precision remains an active safety focus. Reaching every cell of an adult body is the frontier ahead.",
+      sourceIds: ["mhra-2023", "gillmore-2021", "biospace-2026"],
     },
     {
-      title: "It cannot restore memory or identity",
-      body: "Memory and identity seem to depend on the physical structure of the brain, not on genes alone. If that structure is lost, editing DNA cannot bring it back. Nobody knows how much of it survives preservation.",
+      id: "structure",
+      title: "Memory lives in structure",
+      body: "Memory and identity seem to live in the brain’s physical structure, not in genes alone, so preservation aims to hold that structure still; editing DNA would not rebuild it. How much of it a whole brain keeps is one of the field’s central questions; how to measure what survives vitrification is one of ours.",
+      sourceIds: [],
     },
   ],
 
@@ -103,7 +191,7 @@ export const research: ResearchContent = {
     },
     {
       title: "Publish what we find",
-      body: "We will publish our methods and any results, including negative results and experiments that do not work. Findings that are not shared cannot be checked, and a field this uncertain needs to know what fails as well as what works.",
+      body: "We will publish our methods and any results, including negative results and experiments that do not work. Findings that are not shared cannot be checked, and a young field moves fastest when it knows what fails as well as what works.",
     },
     {
       title: "Independent ethical review",
@@ -156,6 +244,65 @@ export const research: ResearchContent = {
         "FDA approves first gene therapies to treat patients with sickle cell disease",
       venue: "FDA press announcement, December 8, 2023",
       url: "https://www.fda.gov/news-events/press-announcements/fda-approves-first-gene-therapies-treat-patients-sickle-cell-disease",
+    },
+    {
+      id: "gillmore-2021",
+      authors: "Gillmore JD, Gane E, Taubel J, et al.",
+      year: 2021,
+      title: "CRISPR-Cas9 in vivo gene editing for transthyretin amyloidosis",
+      venue: "New England Journal of Medicine 385(6):493–502",
+      url: "https://doi.org/10.1056/NEJMoa2107454",
+    },
+    {
+      id: "musunuru-2025",
+      authors: "Musunuru K, Grandinette SA, Wang X, et al.",
+      year: 2025,
+      title: "Patient-specific in vivo gene editing to treat a rare genetic disease",
+      venue: "New England Journal of Medicine 392(22):2235–2243",
+      url: "https://doi.org/10.1056/NEJMoa2504747",
+    },
+    {
+      id: "nobel-chemistry-2020",
+      authors: "The Royal Swedish Academy of Sciences",
+      year: 2020,
+      title: "Press release: The Nobel Prize in Chemistry 2020",
+      venue: "NobelPrize.org, 7 October 2020",
+      url: "https://www.nobelprize.org/prizes/chemistry/2020/press-release/",
+    },
+    {
+      id: "aabb-2025",
+      authors: "AABB",
+      year: 2025,
+      title:
+        "FDA places clinical hold on Intellia’s gene therapy trials following patient hospitalization",
+      venue: "AABB News, November 3, 2025",
+      url: "https://www.aabb.org/news-resources/news/article/2025/11/03/fda-places-clinical-hold-on-intellia-s-gene-therapy-trials-following-patient-hospitalization",
+    },
+    {
+      id: "biospace-2026",
+      authors: "Samorodnitsky D",
+      year: 2026,
+      title: "FDA lifts one of two clinical holds on Intellia’s ATTR gene editing program",
+      venue: "BioSpace, January 27, 2026",
+      url: "https://www.biospace.com/fda/fda-lifts-one-of-two-clinical-holds-on-intellias-attr-gene-editing-program",
+    },
+    {
+      id: "intellia-2026",
+      authors: "Intellia Therapeutics",
+      year: 2026,
+      title:
+        "Intellia Therapeutics announces FDA lift of clinical hold on MAGNITUDE Phase 3 clinical trial in ATTR-CM",
+      venue: "Company press release, March 2, 2026 (SEC Form 8-K, Exhibit 99.2)",
+      url: "https://www.sec.gov/Archives/edgar/data/1652130/000119312526084309/d101756dex992.htm",
+    },
+    {
+      id: "fda-2026",
+      authors: "US Food and Drug Administration",
+      year: 2026,
+      title:
+        "FDA launches framework for accelerating development of individualized therapies for ultra-rare diseases",
+      venue: "FDA press announcement, February 23, 2026",
+      url: "https://www.fda.gov/news-events/press-announcements/fda-launches-framework-accelerating-development-individualized-therapies-ultra-rare-diseases",
     },
     {
       id: "ou-2018",

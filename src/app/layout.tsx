@@ -20,7 +20,7 @@ const albert = Albert_Sans({
 });
 
 const description =
-  "Cryopreservation at −196 °C after legal death, and help planning what you leave behind. Revival is not promised. From $1,000,000; Bitcoin accepted.";
+  "Cryopreservation at −196 °C after legal death, gene-editing research and a legacy plan for the people you love, payable in US dollars or Bitcoin.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

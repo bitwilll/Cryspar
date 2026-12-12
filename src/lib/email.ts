@@ -3,7 +3,7 @@
  *
  * Every email the site sends is built here, from one layout, so they look and
  * read as one voice: the site's sky above a white sheet, the serif wordmark,
- * one plain message, and the same honest footer.
+ * one plain message, and the same footer statement as the website's.
  *
  * Email clients are old browsers. The layout is tables with inline styles, a
  * solid colour behind every gradient, system fonts, and no images or scripts,
@@ -43,6 +43,14 @@ const color = {
 const serif = "Georgia, 'Iowan Old Style', 'Times New Roman', serif";
 const sans = "-apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 
+/**
+ * The status of the procedure, as the first two sentences of the website's
+ * footer, word for word. Both emails carry it in their footer, with the link
+ * to the Disclosures page, and say it nowhere else.
+ */
+const STATUS =
+  "Cryopreservation is an experimental procedure carried out after legal death, not a medical treatment. Revival is not possible with today’s medicine, and no one can promise it.";
+
 /** Visitor text is shown as text, never as markup. */
 function escape(value: string): string {
   return value
@@ -81,6 +89,11 @@ function button(label: string, href: string): string {
     </td>
   </tr>
 </table>`;
+}
+
+/** A link on a line of its own, for a second, quieter way on beside a button. */
+function textLink(label: string, href: string): string {
+  return `<p style="margin:0 0 24px;font-family:${sans};font-size:15px;line-height:22px;"><a href="${href}" style="color:${color.tide};text-decoration:underline;">${label}</a></p>`;
 }
 
 /** Label and value rows, ruled like the ledgers on the site. */
@@ -168,7 +181,7 @@ function layout({
         <tr>
           <td bgcolor="${color.mist}" style="background-color:${color.mist};border-radius:0 0 20px 20px;padding:22px 36px 26px;border-top:1px solid ${color.rule};">
             ${small(footnote)}
-            ${small("Cryopreservation is experimental. Nobody has been revived after it, and Cryspar does not promise revival.")}
+            ${small(STATUS)}
             <p style="margin:0;font-family:${sans};font-size:13px;line-height:20px;color:${color.fathom};"><a href="${SITE}" style="color:${color.tide};text-decoration:underline;">cryspar.com</a> &nbsp;·&nbsp; <a href="${SITE}/disclosures" style="color:${color.tide};text-decoration:underline;">Disclosures and privacy</a></p>
           </td>
         </tr>
@@ -181,10 +194,7 @@ function layout({
 </html>`;
 }
 
-const FOOTER_TEXT = [
-  "Cryopreservation is experimental. Nobody has been revived after it, and Cryspar does not promise revival.",
-  `${SITE}  |  ${SITE}/disclosures`,
-].join("\n");
+const FOOTER_TEXT = [STATUS, `${SITE}  |  Disclosures and privacy: ${SITE}/disclosures`].join("\n");
 
 /* ───────────── The emails ───────────── */
 
@@ -227,7 +237,7 @@ export function requestNotification(request: RequestDetails): EmailContent {
   });
 
   const text = [
-    "A NEW CONSULTATION REQUEST",
+    "A new consultation request",
     "",
     "Someone has asked for a private consultation through the website.",
     "Everything below was typed by a visitor. Neither the name nor the email address has been verified.",
@@ -269,13 +279,14 @@ export function requestAcknowledgement(): EmailContent {
       ),
       ledger([
         ["What happens next", "We write back to arrange one private conversation."],
-        ["Who can join", "Your physician, your lawyer or your family are welcome."],
+        ["Who can join", "Your physician, your lawyer and your family are all welcome."],
         ["What it costs", "Nothing. There is no obligation, and nothing to sign."],
       ]),
       paragraph(
-        "Bring the hard questions. Deciding against it is as good an outcome of an honest conversation as deciding to join.",
+        "Bring every question you have. Whatever you decide, you will decide it with the full picture.",
       ),
-      button("Read how preservation works", `${SITE}/science`),
+      button("Read why hope is reasonable", `${SITE}/hope`),
+      textLink("How preservation works", `${SITE}/science`),
       small(
         "We will never ask you for payment details, private keys or a seed phrase by email. If a message claiming to be from Cryspar does, do not act on it; reply here and tell us.",
       ),
@@ -285,16 +296,17 @@ export function requestAcknowledgement(): EmailContent {
   });
 
   const text = [
-    "WE HAVE YOUR REQUEST",
+    "We have your request",
     "",
     "Thank you for asking. Your request for a private consultation has reached us, and a person will reply to this address to arrange a time that suits you.",
     "",
     "What happens next: we write back to arrange one private conversation.",
-    "Who can join: your physician, your lawyer or your family are welcome.",
+    "Who can join: your physician, your lawyer and your family are all welcome.",
     "What it costs: nothing. There is no obligation, and nothing to sign.",
     "",
-    "Bring the hard questions. Deciding against it is as good an outcome of an honest conversation as deciding to join.",
+    "Bring every question you have. Whatever you decide, you will decide it with the full picture.",
     "",
+    `Why hope is reasonable: ${SITE}/hope`,
     `How preservation works: ${SITE}/science`,
     "",
     "We will never ask you for payment details, private keys or a seed phrase by email. If a message claiming to be from Cryspar does, do not act on it; reply here and tell us.",

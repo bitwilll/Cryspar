@@ -3,9 +3,14 @@
 /*
  * Cryspar design tokens.
  *
- * Palette: one sky, one sea. Everything is a blue between zenith and trench,
- * resolving to white. "Dawn" is the only warm value and appears once, as the
- * light on the hero horizon.
+ * Palette: one sky, one sea, and first light. Everything is a blue between
+ * zenith and trench, resolving to white. "Dawn" is the warm value and the
+ * site's sign of hope: light arriving, never an outcome. It is the one warm
+ * shape in a drawing, and it grows as a visit goes on, from the sun on the
+ * hero's horizon to the closing scene, the warmest point.
+ * "Sunrise" is a deeper warm for the low sky in sunrise gradients only (the
+ * closing panel, the glow behind a rising sun). Never for text, never for a
+ * line, never inside a drawing.
  */
 @theme static {
   --color-zenith: #86c7ee;
@@ -18,6 +23,7 @@
   --color-trench: #072a40;
   --color-fathom: #3a5b70;
   --color-dawn: #ffe8b8;
+  --color-sunrise: #ffd08f;
 
   --color-amber-ink: #8a5300;
   --color-amber-wash: #fff4d9;
@@ -297,7 +303,11 @@
  *
  * Loops run for as long as the page is open, so they are slow and small, and
  * they stop for the site's pause control (html[data-still]) and for visitors
- * who ask their system for reduced motion.
+ * who ask their system for reduced motion. Either way a drawing shows its end
+ * state: every line drawn, the sun in place, the stars faint.
+ *
+ * Motion goes forward, toward the horizon and the light. Nothing drains,
+ * cracks, empties or counts down.
  */
 
 /* A line that draws itself. The element needs pathLength={1}. */
@@ -319,11 +329,18 @@
   }
 }
 
-/* A small separate shape settling into place. */
+/* A separate shape settling into place; --art-rise sets how far it travels. */
 @keyframes art-rise {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(var(--art-rise, 6px));
+  }
+}
+
+/* A shape giving way to the light: from --art-from down to its own opacity. */
+@keyframes art-wane {
+  from {
+    opacity: var(--art-from, 1);
   }
 }
 
@@ -417,8 +434,12 @@
     opacity: 0;
   }
 
+  html:not([data-still]) [data-art="armed"] .art-wane {
+    opacity: var(--art-from, 1);
+  }
+
   /* Playing. --art-i staggers the parts of one drawing. */
-  html:not([data-still]) [data-art="play"] :is(.art-draw, .art-fade, .art-rise) {
+  html:not([data-still]) [data-art="play"] :is(.art-draw, .art-fade, .art-rise, .art-wane) {
     animation-duration: var(--art-dur, 1.4s);
     animation-timing-function: var(--ease-calm);
     animation-fill-mode: both;
@@ -436,6 +457,10 @@
   html:not([data-still]) [data-art="play"] .art-rise {
     animation-name: art-rise;
     animation-duration: var(--art-dur, 0.9s);
+  }
+
+  html:not([data-still]) [data-art="play"] .art-wane {
+    animation-name: art-wane;
   }
 
   /* Loops. */

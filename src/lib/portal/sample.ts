@@ -217,24 +217,33 @@ export const documents: PortalDocument[] = [
 
 /* ───────────── Letters ───────────── */
 
+/**
+ * Who a letter can be for. `prompt` is the question shown above the letter;
+ * `placeholder` is a first line, in the writer’s own voice, shown in the empty
+ * letter until they start writing.
+ */
 export const letterRecipients = [
   {
     id: "myself",
     label: "Myself",
     salutation: "To myself",
     prompt: "What would you want to be reminded of?",
+    placeholder: "What matters to me now, and what I hope for.",
   },
   {
     id: "family",
     label: "My family",
     salutation: "To my family",
     prompt: "What should they hear from you, in your own words?",
+    placeholder: "What I want you to know.",
   },
   {
+    // The id predates the wording and is kept so saved letters still match.
     id: "waker",
-    label: "Whoever wakes me",
-    salutation: "To whoever wakes me",
+    label: "Whoever is there",
+    salutation: "To whoever is there",
     prompt: "What should the people there know about you?",
+    placeholder: "If you are reading this one day, here is who I was.",
   },
 ] as const;
 

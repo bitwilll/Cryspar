@@ -17,12 +17,14 @@ const place = (index: number, part: number) => index * 2 + part;
  *
  * What each drawing claims, and where src/content/legacy.ts says it:
  * - You: the key and the seed phrase (rows of short words) stay inside a
- *   closed ring. ("Your keys stay with you.")
+ *   closed ring. ("Your keys stay with you: nobody at Cryspar will ask for
+ *   them or for a seed phrase, and BitWill never holds them.")
  * - BitWill: three locked slips, apart from each other. No key anywhere.
  *   ("It holds encrypted instructions that it cannot read, and these are split
  *   and distributed across independent infrastructure.")
  * - Cryspar: plain copies of sheets, and a status line. No key, no slip.
- *   ("Copies of your will, directives and written wishes"; "plan status only".)
+ *   ("Copies of your will, directives and written wishes"; "The Cryspar
+ *   portal shows only the status of your plan.")
  * - Your own counsel: the sealed originals. ("Your will and trusts rest with
  *   your own lawyers and trustees.")
  * The HTML captions beside the drawings say all of this, so the drawings

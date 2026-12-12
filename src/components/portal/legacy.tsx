@@ -56,7 +56,7 @@ export function RevivalReserve() {
         </h2>
         <p className="type-body mt-2 max-w-[38rem] text-fathom">
           Part of your estate can go to your heirs now, and part can be held in
-          trust in case you are revived. You choose the balance.
+          trust in case you return. You choose the balance.
         </p>
       </SignedHeading>
 

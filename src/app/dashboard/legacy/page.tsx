@@ -14,10 +14,9 @@ export const metadata: Metadata = {
 export default function LegacyPage() {
   return (
     <>
-      <PageHeader title="Plan for both outcomes" art={<TwoOutcomes play />}>
-        If revival never comes, the people you love are provided for. If it ever does, the
-        revival reserve is the attempt to keep something waiting. This page holds both halves of
-        the plan.
+      <PageHeader title="Both halves of your plan" art={<TwoOutcomes play />}>
+        The people you love are provided for now. If revival ever comes, the revival reserve
+        keeps something waiting for you. This page holds both halves of the plan.
       </PageHeader>
 
       <div className="grid gap-5">
@@ -38,8 +37,7 @@ export default function LegacyPage() {
             </h2>
             <p className="type-body mt-2 max-w-[38rem] text-fathom">
               Your Bitcoin passes to your heirs through a plan designed with BitWill, a
-              non-custodial inheritance firm. Check-ins are made with BitWill; this page shows
-              their status only.
+              non-custodial inheritance firm.
             </p>
           </SignedHeading>
 
@@ -61,8 +59,8 @@ export default function LegacyPage() {
 
           <div className="mt-10 rounded-xl bg-haze/70 p-5 sm:p-6">
             <p className="type-body text-abyss">
-              Status only. This portal never holds keys, seed phrases or transaction data, and
-              BitWill cannot move your Bitcoin.
+              Your keys stay with you, and BitWill cannot move your Bitcoin. This portal shows the
+              plan’s status only; it holds no keys, seed phrases or transaction data.
             </p>
             <a
               href={bitwill.url}

@@ -1,59 +1,61 @@
 import type { CSSProperties } from "react";
-import { Mark, loop, step } from "../primitives";
+import { Mark, Sun, loop, step } from "../primitives";
 
 /**
  * One sign for each of the four open problems on the science page, in the
- * order they appear in src/content/science.ts. They accompany each problem's
- * title, so they are decorative and carry no label.
+ * order they appear in src/content/science.ts (frontier.problems). They
+ * accompany each problem's title, so they are decorative and carry no label.
  *
- * Each shows the thing that is missing, never the thing achieved: every mark
- * keeps one part dashed or broken, because none of this exists today.
+ * Each shows work in progress, never the thing achieved: one part of every
+ * mark is still being drawn, in dashes, and its one loop moves forward.
+ * Nothing in them breaks, drains or counts down.
  */
 export function ProblemMark({ index, className }: { index: number; className?: string }) {
   if (index === 0) {
     /*
-     * Rewarming at human scale: warmth shown at a small scale, inside the
-     * outline of a far larger one it has not filled. A ring of warmth keeps
-     * widening from the middle and fades before it reaches the edge.
+     * Rewarming at human scale: warmth at the centre of a far larger outline,
+     * only dashed in. One looping idea, the warmth: its halo breathes, and
+     * rings of it keep travelling outward, each reaching the outline as it
+     * fades. The work reaching further.
      */
     return (
       <Mark className={className}>
         <circle
           cx="24"
           cy="24"
-          r="18"
-          opacity="0.55"
+          r="19"
+          opacity="0.3"
           strokeDasharray="2.5 4.5"
           className="art-fade"
           style={step(0)}
         />
-        <circle
-          cx="24"
-          cy="24"
-          r="10"
-          opacity="0.55"
-          className="art-ripple"
-          style={{ ...loop({ dur: 7 }), "--art-rest": 0 } as CSSProperties}
-        />
-        <circle cx="24" cy="24" r="5" stroke="none" className="art-fade fill-dawn" style={step(3)} />
-        <circle
-          cx="24"
-          cy="24"
-          r="5"
-          transform="rotate(-90 24 24)"
-          pathLength={1}
-          className="art-draw"
-          style={step(1)}
-        />
+        {[0, 1].map((ring) => (
+          <circle
+            key={ring}
+            cx="24"
+            cy="24"
+            r="14"
+            className="art-ripple"
+            style={
+              {
+                ...loop({ dur: 6, delay: -ring * 3 }),
+                "--art-rest": 0,
+                "--art-high": 0.55,
+              } as CSSProperties
+            }
+          />
+        ))}
+        <Sun cx={24} cy={24} r={4.5} halo={1.5} order={1} edge />
       </Mark>
     );
   }
 
   if (index === 1) {
     /*
-     * Removing cryoprotectant: a vessel with the chemical in it. The dots
-     * keep travelling along the vessel and out of it, the way a washout by
-     * perfusion carries a solution through the body's own blood vessels.
+     * Gentler chemistry: a vessel with the solution in it. The dots keep
+     * travelling along the vessel, the way perfusion carries a solution
+     * through the body's own blood vessels, and the way the search for gentler
+     * mixtures is moving.
      */
     return (
       <Mark className={className}>
@@ -84,29 +86,33 @@ export function ProblemMark({ index, className }: { index: number; className?: s
 
   if (index === 2) {
     /*
-     * Repair at the scale of cells: one cell, split by a fracture. The
-     * fracture is the part that keeps drawing the eye.
+     * Repair at the scale of cells: a cell, most of its outline whole, the
+     * rest still being drawn in. Short dashes keep travelling along the gap,
+     * stitch by stitch, from top to bottom.
      */
     return (
       <Mark className={className}>
         <path
-          d="M22 7.1A17 17 0 0 0 18 39.9"
+          d="M34.93 10.98A17 17 0 1 0 34.93 37.02"
           pathLength={1}
           className="art-draw"
           style={step(0)}
         />
-        <path
-          d="M30 8.1A17 17 0 0 1 26 40.9"
+        <circle
+          cx="22"
+          cy="24"
+          r="5.5"
+          opacity="0.55"
           pathLength={1}
           className="art-draw"
           style={step(1)}
         />
-        <g className="art-breathe" style={{ ...loop({ dur: 8 }), "--art-low": 0.45 } as CSSProperties}>
+        <g className="art-fade" style={step(3)}>
           <path
-            d="M27.5 5l-3.5 7 3 3.5-4.5 6 3.5 4-4 5.5 2 4-3 8"
-            pathLength={1}
-            className="art-draw"
-            style={step(2)}
+            d="M34.93 10.98A17 17 0 0 1 34.93 37.02"
+            strokeDasharray="2 4"
+            className="art-flow"
+            style={loop({ dur: 6 })}
           />
         </g>
       </Mark>
@@ -114,23 +120,44 @@ export function ProblemMark({ index, className }: { index: number; className?: s
   }
 
   /*
-   * A way to tell if it worked: a gauge with its scale drawn and no reading.
-   * The needle is only dashed in, and it comes and goes.
+   * Knowing what preservation keeps: a lens over a small piece of wiring. Two
+   * connections are traced; the next is still being followed, its dashes
+   * moving on from one point to the next.
    */
   return (
     <Mark className={className}>
-      <path d="M8.4 37a18 18 0 1 1 31.2 0" pathLength={1} className="art-draw" style={step(0)} />
+      <circle cx="21" cy="21" r="14" pathLength={1} className="art-draw" style={step(0)} />
+      <path d="M30.9 30.9L42 42" pathLength={1} className="art-draw" style={step(1)} />
       <path
-        d="M6 28h4M24 10v4M42 28h-4"
+        d="M14 23L20 14L27 20"
         opacity="0.55"
         pathLength={1}
         className="art-draw"
-        style={step(1)}
+        style={step(2)}
       />
-      <circle cx="24" cy="28" r="2" stroke="none" fill="currentColor" className="art-fade" style={step(2)} />
-      <g className="art-breathe" style={{ ...loop({ dur: 7 }), "--art-low": 0.15 } as CSSProperties}>
-        <path d="M24 28l7-11.5" strokeDasharray="2 3.5" className="art-fade" style={step(3)} />
+      <g className="art-fade" opacity="0.55" style={step(4)}>
+        <path
+          d="M27 20L21 28L14 23"
+          strokeDasharray="2 4"
+          className="art-flow"
+          style={loop({ dur: 7 })}
+        />
       </g>
+      <g stroke="none" fill="currentColor" className="art-fade" style={step(3)}>
+        <circle cx="14" cy="23" r="1.7" />
+        <circle cx="20" cy="14" r="1.7" />
+        <circle cx="27" cy="20" r="1.7" />
+      </g>
+      <circle
+        cx="21"
+        cy="28"
+        r="1.7"
+        stroke="none"
+        fill="currentColor"
+        opacity="0.45"
+        className="art-fade"
+        style={step(4)}
+      />
     </Mark>
   );
 }

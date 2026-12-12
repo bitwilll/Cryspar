@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { HeroSky } from "@/components/art/home/HeroSky";
 import { ButtonLink, Container, TextLink } from "@/components/ui";
 import { site } from "@/content";
+import { HomeMarks } from "./home/parts";
 import { MotionToggle } from "./MotionToggle";
 
 /* A small seeded generator: the water must be identical on server and client. */
@@ -94,21 +95,34 @@ export function Hero() {
             className="rise mt-9 flex flex-wrap items-center gap-x-7 gap-y-4"
             style={{ "--i": 4.4 } as CSSProperties}
           >
-            <ButtonLink href="/consultation">{hero.primary}</ButtonLink>
-            <TextLink href="/science" className="font-medium">
-              {hero.secondary}
+            <ButtonLink href={site.consultation.href}>{hero.primary}</ButtonLink>
+            <TextLink href={hero.secondary.href} className="font-medium">
+              {hero.secondary.label}
             </TextLink>
           </div>
         </Container>
       </div>
 
+      {/*
+       * The sea band holds one true line of hope, with its source, numbered
+       * from the home page's source list like every other mark on the page.
+       */}
       <div className="relative flex h-(--sea-h) items-center">
         <Container>
           <p
             className="rise max-w-[25rem] font-serif text-[1.1875rem] leading-[1.45] font-light text-abyss italic sm:text-[1.3125rem]"
             style={{ "--i": 6 } as CSSProperties}
           >
-            {hero.candor}
+            {hero.band.lines.map((line, index) => (
+              <span key={line} className="block">
+                {line}
+                {index === hero.band.lines.length - 1 ? (
+                  <span className="not-italic">
+                    <HomeMarks ids={[...hero.band.sourceIds]} />
+                  </span>
+                ) : null}
+              </span>
+            ))}
           </p>
         </Container>
       </div>

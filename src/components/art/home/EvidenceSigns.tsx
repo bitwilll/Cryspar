@@ -1,6 +1,4 @@
-import { useId, type CSSProperties } from "react";
-import { Plate, loop, step } from "../primitives";
-import { arrive } from "./timing";
+import { Onward, Plate, Sun, step } from "../primitives";
 
 /**
  * The two signs at the head of the evidence ledger. They are the same span
@@ -9,20 +7,27 @@ import { arrive } from "./timing";
  *
  * - Established: one unbroken line from a post to a post, on firm ground.
  *   The result has been carried all the way across.
- * - Unknown: the same line leaves the same post in dashes and gives out in
- *   the open, where the ground has turned to dashes too. There is no far post.
+ * - Frontier: the same span, still being built. It leaves the same post as a
+ *   solid line as far as the work has reached, its crown, and carries on in
+ *   dashes toward the far post, where a point of dawn light waits. A bridge
+ *   under construction, not a line running out: the dashes are the line being
+ *   extended.
  *
- * They sit above the column headings and repeat them, so they carry no label.
+ * They sit above the column headings ("What has been shown", "The frontier")
+ * and repeat them, so they carry no label.
  *
  * Motion: the established span draws itself across, its far post and its wash
  * arrive as it lands, and then it stays still, as a settled thing does. The
- * open span never settles: its dashes keep travelling outward along the line.
+ * frontier span draws as far as it has been built; then its dashes keep
+ * travelling forward along the rest of the line, toward the light at the far
+ * post, which breathes.
  */
 
 /* The span is part of one circle: chord 264, rise 40, centre (160, 251.8). */
 const SPAN = "M28 54A237.8 237.8 0 0 1 292 54";
-/* The same circle, given up a little past its highest point. */
-const OPEN_SPAN = "M28 54A237.8 237.8 0 0 1 232 25";
+/* The same circle split at its crown: the part already built, and the part ahead. */
+const BUILT = "M28 54A237.8 237.8 0 0 1 160 14";
+const AHEAD = "M160 14A237.8 237.8 0 0 1 292 54";
 
 export function EstablishedSign({ className }: { className?: string }) {
   return (
@@ -32,7 +37,7 @@ export function EstablishedSign({ className }: { className?: string }) {
         d={`${SPAN}L288 58H32z`}
         stroke="none"
         className="art-fade fill-haze"
-        style={arrive(10, 0.9)}
+        style={step(10, 0.9)}
       />
       <path
         d="M6 58h18M32 58h256M296 58h18"
@@ -42,55 +47,48 @@ export function EstablishedSign({ className }: { className?: string }) {
         style={step(0)}
       />
       <circle cx="28" cy="58" r="4" pathLength={1} className="art-draw" style={step(1)} />
-      <path
-        d={SPAN}
-        pathLength={1}
-        className="art-draw"
-        style={{ ...step(2), "--art-dur": "1.8s" } as CSSProperties}
-      />
+      <path d={SPAN} pathLength={1} className="art-draw" style={step(2, 1.8)} />
       <circle
         cx="292"
         cy="58"
         r="4"
         pathLength={1}
         className="art-draw"
-        style={arrive(10, 0.9)}
+        style={step(10, 0.9)}
       />
     </Plate>
   );
 }
 
-export function UnknownSign({ className }: { className?: string }) {
-  const fade = useId();
+export function FrontierSign({ className }: { className?: string }) {
   return (
     <Plate viewBox="0 0 320 72" className={className}>
-      <defs>
-        {/* The one pen, running out of ink: the same colour, less and less of it. */}
-        <linearGradient id={fade} gradientUnits="userSpaceOnUse" x1="28" y1="0" x2="232" y2="0">
-          <stop offset="0" stopColor="currentColor" />
-          <stop offset="0.45" stopColor="currentColor" />
-          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-
-      <path d="M6 58h18M32 58h64" opacity="0.55" pathLength={1} className="art-draw" style={step(0)} />
+      {/* Firm ground under the built half; the ground ahead is surveyed, in dashes. */}
+      <path d="M6 58h18M32 58h128" opacity="0.55" pathLength={1} className="art-draw" style={step(0)} />
       <path
-        d="M106 58h208"
+        d="M168 58h120M296 58h18"
         opacity="0.3"
         strokeDasharray="2 8"
         className="art-fade"
-        style={step(2)}
+        style={step(3)}
       />
       <circle cx="28" cy="58" r="4" pathLength={1} className="art-draw" style={step(1)} />
-      <g className="art-fade" style={step(3)}>
-        <path
-          d={OPEN_SPAN}
-          stroke={`url(#${fade})`}
-          strokeDasharray="3 9"
-          className="art-flow"
-          style={loop({ dur: 7 })}
-        />
-      </g>
+      <path d={BUILT} pathLength={1} className="art-draw" style={step(2, 1.1)} />
+
+      {/* The rest of the span, being drawn on: its dashes travel toward the far post. */}
+      <Onward d={AHEAD} order={7} dur={6} opacity={1} />
+
+      {/* The far post, not yet reached: a point of dawn light inside a faint dashed ring. */}
+      <Sun cx={292} cy={58} r={4} halo={1.6} order={8} />
+      <circle
+        cx="292"
+        cy="58"
+        r="4"
+        opacity="0.55"
+        strokeDasharray="1.6 2.6"
+        className="art-fade"
+        style={step(8, 0.9)}
+      />
     </Plate>
   );
 }

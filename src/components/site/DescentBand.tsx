@@ -1,8 +1,9 @@
 import { Reveal } from "@/components/art/Reveal";
 import { CoolingProfile } from "@/components/art/science/CoolingProfile";
 import { ColdVapour, SurfaceLight } from "@/components/art/science/DeepDrift";
-import { Container } from "@/components/ui";
+import { Container, TextLink } from "@/components/ui";
 import type { DescentStage, Source } from "@/content/types";
+import { cn } from "@/lib/cn";
 import { formatTemperature } from "@/lib/format";
 import { Descent } from "./Descent";
 import { SourceMarks } from "./SourceMarks";
@@ -54,18 +55,37 @@ export function DescentBand({
   title,
   lede,
   stages,
+  action,
 }: {
   title: string;
   lede: string;
   stages: DescentStage[];
+  /** A text link after the stages, to the page that tells them in full. */
+  action?: { href: string; label: string };
 }) {
   return (
     <DeepWater labelledBy="descent-title">
-      <Container className="pt-24 pb-16 sm:pt-28 lg:pt-36 lg:pb-24">
+      {/*
+        The cold vapour lies in the bottom 112px of the band (120px on wide
+        screens). With a link under the stages, the padding keeps it clear.
+      */}
+      <Container
+        className={cn("pt-24 sm:pt-28 lg:pt-36", action ? "pb-32 lg:pb-36" : "pb-16 lg:pb-24")}
+      >
         <BandHeading id="descent-title" title={title} lede={lede} />
         <div className="mt-10 lg:mt-20">
           <Descent stages={stages} />
         </div>
+        {action ? (
+          // Under the stage column on wide screens, so it follows the last stage.
+          <div className="mt-10 lg:mt-12 lg:grid lg:grid-cols-12 lg:gap-x-10">
+            <p className="type-body pl-6 sm:pl-8 lg:col-span-6 lg:col-start-7">
+              <TextLink href={action.href} className="font-medium text-white">
+                {action.label}
+              </TextLink>
+            </p>
+          </div>
+        ) : null}
       </Container>
     </DeepWater>
   );

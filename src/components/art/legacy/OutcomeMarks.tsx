@@ -1,28 +1,31 @@
 import type { CSSProperties } from "react";
-import { Mark, loop, step } from "../primitives";
+import { Mark, Onward, loop, step } from "../primitives";
 import { arrive } from "./motion";
 
 /**
- * One sign for each of the three outcomes, in the order of `outcomes` in
- * src/content/legacy.ts. They accompany each outcome's heading, so they carry
- * no label.
+ * One sign for each of the three cases the plan holds through, in the order
+ * of `outcomes` in src/content/legacy.ts. They accompany each case's heading,
+ * so they carry no label.
  *
- * - Never revived: one line divides and reaches three ends. Every end is
- *   filled in: this is the outcome the plan can be sure of.
- * - Revived: the closed box, and a broken line toward an empty ring. The box
- *   is the reserve that waits; the broken line and the empty ring are what has
- *   never been tested. Nothing is shown arriving or opening.
- * - A company no longer exists: a line runs from one point to another, past a
- *   place that is only an outline. The line is whole; the outline is not.
+ * - Provided for, from the start: one line divides and reaches three ends,
+ *   each filled in. This is what the plan secures first: the people it
+ *   provides for.
+ * - If you return: the closed box, and a line still being drawn toward open
+ *   sky. The box is the reserve that waits. Nothing is shown arriving or
+ *   opening, and nothing comes back along the line. There is no dawn here:
+ *   dawn never pictures an outcome, and none of the three signs is warmer
+ *   than the others.
+ * - If a company no longer exists: a line runs whole from one point to the
+ *   next, past a place that is only an outline. The plan does not pass
+ *   through the outline, so it does not depend on it.
  *
- * Motion: the three draw one after another. Then the empty ring and the
- * outline keep breathing, because they are the uncertain parts.
+ * Motion: the three draw one after another. Then the dashes from the reserve
+ * keep travelling out toward open sky, and the outline of the company comes
+ * and goes while the line stays whole.
  */
 export function OutcomeMark({ index, className }: { index: number; className?: string }) {
   const place = (part: number) => index * 2.5 + part * 0.8;
   const at = (part: number) => step(place(part));
-  const uncertain = (delay: number) =>
-    ({ ...loop({ dur: 8, delay }), "--art-low": 0.45, "--art-high": 1 }) as CSSProperties;
 
   if (index === 0) {
     return (
@@ -54,28 +57,18 @@ export function OutcomeMark({ index, className }: { index: number; className?: s
           style={at(0)}
         />
         <path d="M3 21.5h20M13 21.5v4.5" pathLength={1} className="art-draw" style={at(1)} />
-        {/*
-          Untested: the line does not join, and its end is the same size as the
-          ends in the signs either side of this one, but empty.
-        */}
-        <path d="M26.5 24h8" strokeDasharray="2 4" className="art-fade" style={at(2)} />
-        <g className="art-breathe" style={uncertain(0)}>
-          <circle
-            cx="41.5"
-            cy="24"
-            r="3.5"
-            pathLength={1}
-            className="art-draw"
-            style={arrive(place(3))}
-          />
-        </g>
+        {/* A line still being drawn, out toward open sky. */}
+        <Onward d="M26.5 24H46" order={place(2)} dur={5} />
       </Mark>
     );
   }
 
   return (
     <Mark className={className}>
-      <g className="art-breathe" style={uncertain(-4)}>
+      <g
+        className="art-breathe"
+        style={{ ...loop({ dur: 8, delay: -4 }), "--art-low": 0.45, "--art-high": 1 } as CSSProperties}
+      >
         <circle
           cx="24"
           cy="24"

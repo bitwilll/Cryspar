@@ -8,14 +8,14 @@ import { ClosingCall, Disclosure, PageIntro } from "@/components/site/PageParts"
 import { TierLedger } from "@/components/site/TierLedger";
 import { Check, Section, SectionHeading } from "@/components/ui";
 import { membership } from "@/content";
-import { pageMetadata } from "@/lib/site";
+import type { FaqTopic, Source } from "@/content/types";
 import { cn } from "@/lib/cn";
-import type { FaqTopic } from "@/content/types";
+import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Membership",
   description:
-    "Three memberships from $1,000,000, payable in US dollars or Bitcoin. Membership pays for preservation and long-term care, not for a promise of revival.",
+    "Three memberships from US$1,000,000, payable in US dollars or Bitcoin, covering preservation, long-term care, research and legacy planning.",
   path: "/membership",
 });
 
@@ -49,6 +49,43 @@ function ComparisonValue({ value }: { value: string }) {
   return <span className="text-abyss">{value}</span>;
 }
 
+/**
+ * The publications behind a group of answers, listed under them. The answers
+ * themselves are plain text, so the list names what they rest on.
+ */
+function AnswerSources({ sources }: { sources: Source[] }) {
+  return (
+    <div className="mt-8">
+      <h4 className="type-label text-abyss">Sources for these answers</h4>
+      <ul className="mt-3 space-y-3">
+        {sources.map((source) => (
+          <li
+            key={source.id}
+            id={`source-${source.id}`}
+            className="type-small scroll-mt-28 text-fathom target:text-abyss"
+          >
+            {source.authors} ({source.year}).{" "}
+            <a
+              href={source.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link text-abyss"
+            >
+              {source.title}
+            </a>
+            . {source.venue}.
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/*
+ * The order follows the questions a visitor brings: what it costs, what the
+ * fee buys, how joining works, then how the money moves, and last every
+ * remaining question.
+ */
 export default function MembershipPage() {
   return (
     <>
@@ -63,6 +100,13 @@ export default function MembershipPage() {
           The three memberships
         </h2>
         <TierLedger tiers={membership.tiers} />
+        {/*
+         * The terms, beside the prices: the same size as the note above them,
+         * at full contrast, and never folded away.
+         */}
+        <div className="mt-8">
+          <Disclosure>{membership.disclosure}</Disclosure>
+        </div>
       </Section>
 
       <Section id="compare" aria-labelledby="compare-title" rule>
@@ -105,34 +149,6 @@ export default function MembershipPage() {
               ))}
             </tbody>
           </table>
-        </div>
-      </Section>
-
-      <Section id="payment" aria-labelledby="payment-title" rule>
-        <div className="grid gap-x-10 gap-y-10 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <h2 id="payment-title" className="type-h2">
-              {membership.payment.title}
-            </h2>
-            <Reveal className="mt-10 max-w-[18rem] sm:max-w-[23rem] lg:mt-14">
-              <TwoWays />
-            </Reveal>
-          </div>
-          <div className="lg:col-span-6 lg:col-start-7">
-            <div className="prose-flow type-body max-w-[38rem] text-abyss/90">
-              {membership.payment.paragraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-            <dl className="mt-10 grid gap-x-10 border-b border-abyss/14 sm:grid-cols-2">
-              {membership.payment.methods.map((method) => (
-                <div key={method.name} className="border-t border-abyss/14 py-6">
-                  <dt className="type-h4">{method.name}</dt>
-                  <dd className="type-small mt-2 text-fathom">{method.detail}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
         </div>
       </Section>
 
@@ -230,6 +246,34 @@ export default function MembershipPage() {
         </Reveal>
       </Section>
 
+      <Section id="payment" aria-labelledby="payment-title" rule>
+        <div className="grid gap-x-10 gap-y-10 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <h2 id="payment-title" className="type-h2">
+              {membership.payment.title}
+            </h2>
+            <Reveal className="mt-10 max-w-[18rem] sm:max-w-[23rem] lg:mt-14">
+              <TwoWays />
+            </Reveal>
+          </div>
+          <div className="lg:col-span-6 lg:col-start-7">
+            <div className="prose-flow type-body max-w-[38rem] text-abyss/90">
+              {membership.payment.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+            <dl className="mt-10 grid gap-x-10 border-b border-abyss/14 sm:grid-cols-2">
+              {membership.payment.methods.map((method) => (
+                <div key={method.name} className="border-t border-abyss/14 py-6">
+                  <dt className="type-h4">{method.name}</dt>
+                  <dd className="type-small mt-2 text-fathom">{method.detail}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </Section>
+
       <Section id="questions" aria-labelledby="questions-title" rule>
         <h2 id="questions-title" className="type-h2">
           Questions, answered plainly
@@ -238,18 +282,19 @@ export default function MembershipPage() {
           {topics.map((topic) => {
             const items = membership.faq.filter((item) => item.topic === topic.id);
             if (items.length === 0) return null;
+            const cited = membership.sources.filter((source) =>
+              items.some((item) => item.sourceIds?.includes(source.id)),
+            );
             return (
               <div key={topic.id} className="grid gap-x-10 gap-y-5 lg:grid-cols-12">
                 <h3 className="type-h3 text-fathom lg:col-span-4">{topic.title}</h3>
                 <div className="lg:col-span-7 lg:col-start-6">
                   <Faq items={items} />
+                  {cited.length > 0 ? <AnswerSources sources={cited} /> : null}
                 </div>
               </div>
             );
           })}
-        </div>
-        <div className="mt-16">
-          <Disclosure>{membership.disclosure}</Disclosure>
         </div>
       </Section>
 

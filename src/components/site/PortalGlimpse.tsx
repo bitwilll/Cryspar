@@ -1,23 +1,45 @@
-import { ButtonLink } from "@/components/ui";
+import { Status, TextLink } from "@/components/ui";
+import { site } from "@/content";
+import { cn } from "@/lib/cn";
+import { formatTemperature } from "@/lib/format";
+import { initialReadiness, initialReserveShare, readinessItems, vault } from "@/lib/portal/sample";
 
-const figures = [
-  { value: "−196", unit: "°C", label: "Your place in the vault" },
-  { value: "35", unit: "%", label: "Held in reserve for you" },
-  { value: "5", unit: "of 7", label: "Readiness steps in place" },
-];
+/**
+ * A still from the member portal preview. The figures are read from the
+ * preview's own sample data, so the still always matches what the preview
+ * opens with, and it is marked as sample data before anything else.
+ */
+export function PortalGlimpse({
+  action,
+  className,
+}: {
+  /** The link into the preview, set under the figures. */
+  action: { href: string; label: string };
+  className?: string;
+}) {
+  const words = site.portalGlimpse;
+  const figures = [
+    { value: formatTemperature(vault.temperatureC), unit: "°C", label: words.vault },
+    { value: String(initialReserveShare), unit: "%", label: words.reserve },
+    {
+      value: String(initialReadiness.length),
+      unit: `of ${readinessItems.length}`,
+      label: words.readiness,
+    },
+  ];
 
-/** A still from the member portal, using the same sample figures the preview opens with. */
-export function PortalGlimpse() {
   return (
-    <div className="glass rounded-[1.25rem] p-7 sm:p-10">
-      <dl className="grid gap-8 sm:grid-cols-3 sm:gap-6">
+    <div className={cn("glass rounded-[1.25rem] p-7 sm:p-9", className)}>
+      <Status tone="muted">{words.sample}</Status>
+      <dl className="mt-7 grid gap-7 sm:grid-cols-3 sm:gap-6">
         {figures.map((figure) => (
           <div
             key={figure.label}
-            className="border-t border-abyss/12 pt-6 first:border-t-0 first:pt-0 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6 sm:first:border-l-0 sm:first:pl-0"
+            className="flex flex-col border-t border-abyss/12 pt-6 first:border-t-0 first:pt-0 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6 sm:first:border-l-0 sm:first:pl-0"
           >
-            <dt className="type-small order-2 text-fathom">{figure.label}</dt>
-            <dd className="type-figure mt-2 text-[clamp(2.5rem,1.8rem+2.4vw,3.75rem)] leading-none text-abyss">
+            {/* The figure reads first; the label stays first for assistive technology. */}
+            <dt className="type-small order-2 mt-2 text-fathom">{figure.label}</dt>
+            <dd className="type-figure text-[clamp(2.25rem,1.7rem+1.8vw,3.25rem)] leading-none text-abyss">
               {figure.value}
               <span className="ml-1.5 align-baseline font-sans text-[0.3em] font-medium tracking-normal text-fathom">
                 {figure.unit}
@@ -26,12 +48,11 @@ export function PortalGlimpse() {
           </div>
         ))}
       </dl>
-      <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-abyss/10 pt-7">
-        <ButtonLink href="/dashboard" variant="quiet">
-          Open the portal preview
-        </ButtonLink>
-        <p className="type-small text-fathom">Sample data. Nothing you enter leaves your browser.</p>
-      </div>
+      <p className="type-body mt-8 border-t border-abyss/10 pt-6">
+        <TextLink href={action.href} className="font-medium">
+          {action.label}
+        </TextLink>
+      </p>
     </div>
   );
 }

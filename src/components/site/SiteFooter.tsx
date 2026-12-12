@@ -5,27 +5,18 @@ import { Container } from "@/components/ui";
 import { site } from "@/content";
 import { MotionSwitch } from "./MotionToggle";
 
-const columns = [
-  {
-    title: "Cryspar",
-    links: [
-      { href: "/science", label: "Science" },
-      { href: "/research", label: "Research" },
-      { href: "/membership", label: "Membership" },
-      { href: "/legacy", label: "Legacy" },
-    ],
-  },
+type FooterColumn = { title: string; links: ReadonlyArray<{ href: string; label: string }> };
+
+/* The Cryspar column is the main navigation, so the two never disagree. */
+const columns: FooterColumn[] = [
+  { title: "Cryspar", links: site.nav },
   {
     title: "Members",
-    links: [
-      { href: "/dashboard", label: "Member portal" },
-      { href: "/sign-in", label: "Sign in" },
-      { href: "/consultation", label: "Request a consultation" },
-    ],
+    links: [site.portal, site.signIn, site.consultation],
   },
   {
-    title: "Fine print",
-    links: [{ href: "/disclosures", label: "Disclosures and privacy" }],
+    title: "Legal",
+    links: [site.disclosureLink],
   },
 ];
 
@@ -77,7 +68,17 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <p className="type-small mt-16 max-w-[52rem] text-fathom">{site.disclosure}</p>
+        {/*
+         * The site-wide statement of the experimental status: the same size
+         * and color as the footer text around it, never folded away, and
+         * followed by the page that says more.
+         */}
+        <p className="type-small mt-16 max-w-[52rem] text-fathom">
+          {site.disclosure}{" "}
+          <Link href={site.disclosureLink.href} className="link text-abyss">
+            {site.disclosureLink.label}
+          </Link>
+        </p>
         <div className="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
           <p className="type-label text-fathom">
             © {site.year} {site.name}

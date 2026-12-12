@@ -9,12 +9,27 @@ import type { MembershipContent } from "./types";
  * - Where an answer says the membership agreement sets something out, the
  *   real terms were not available to the writer. Those answers are
  *   placeholders for facts only the founder can supply.
+ *
+ * Fixed wording:
+ * - `disclosure` (the terms beside the prices) and the answer to “Will this
+ *   work?” are two of the site’s agreed statements of the experimental
+ *   status, word for word. Keep them consistent with the footer, the
+ *   consultation consent and /disclosures, and do not restate the status
+ *   anywhere else in this file. In every answer, “yet” is only for
+ *   milestones in the field, never for revival.
+ *
+ * Waiting for the founder, so not on the page yet:
+ * - a “From the day you join” band listing what a member has in life;
+ * - one line offering plain help when time is short.
+ *
+ * `home` numbers the six questions the home page shows, in order. The sources
+ * use the same ids and details as the site’s other source lists.
  */
 
 export const membership: MembershipContent = {
   intro: {
-    title: "Membership buys preservation, not a promise",
-    lede: "Membership is an arrangement you make in life for care that begins after legal death. It pays for a team on standby, whole-body cryopreservation and long-term care in liquid nitrogen. It cannot pay for revival. No human has been revived after whole-body cryopreservation, and nobody knows whether anyone ever will be.",
+    title: "Membership, arranged in life",
+    lede: "Membership is an arrangement you make in life for care that begins after legal death. It pays for a team on standby, whole-body cryopreservation and long-term care in liquid nitrogen, and it funds research and a legacy plan for the people you love.",
   },
 
   tiers: [
@@ -122,7 +137,7 @@ export const membership: MembershipContent = {
     title: "How payment works",
     paragraphs: [
       "Prices are in US dollars. You can pay by bank wire or in Bitcoin. We agree on the funding terms with you during onboarding and write them into your membership agreement. If you pay in Bitcoin, the amount is fixed at the exchange rate agreed on the settlement day, so you know the exact figure before you send it.",
-      "This website never publishes a payment address. We issue payment details to you privately during onboarding and confirm them with you directly before anything is sent. If payment details ever reach you any other way, do not use them, and confirm with us before you send. Nobody at Cryspar will ever ask for your keys or a seed phrase, and BitWill never holds them.",
+      "We issue payment details to you privately during onboarding and confirm them with you directly before anything is sent. This website never publishes a payment address, so if details reach you any other way, check with us before you send anything. Your keys stay with you: nobody at Cryspar will ask for them or for a seed phrase, and BitWill never holds them.",
     ],
     methods: [
       {
@@ -140,23 +155,23 @@ export const membership: MembershipContent = {
 
   feeCovers: {
     title: "What the fee pays for",
-    lede: "Four things: a team that stands ready, long-term care, research and the work of putting your affairs in order. None of them is a promise of revival.",
+    lede: "Four things: a team that stands ready, long-term care, research and the work of putting your affairs in order.",
     items: [
       {
         title: "Standby and the procedure",
-        body: "The fee keeps a standby team prepared to begin once legal death has been pronounced. It pays for stabilization, transport, vitrification and cooling to −196 °C. This part depends most on timing, which is why standby reach differs between packages.",
+        body: "The fee keeps a standby team prepared and pays for the procedure itself: stabilization, transport, vitrification and cooling to −196 °C. Timing matters most in this part, which is why standby reach differs between packages.",
       },
       {
         title: "Long-term care",
-        body: "The fee pays for storage in liquid nitrogen, the monitoring and upkeep it needs, and the people who do that work. Nobody can say how long care must last. The membership agreement sets out how long-term care is funded.",
+        body: "The fee pays for care in liquid nitrogen at −196 °C, the monitoring and upkeep it needs, and the people who do that work. Because care may need to last for decades or longer, the membership agreement sets out how it is funded.",
       },
       {
         title: "Gene-editing research",
-        body: "Part of the fee funds Cryspar’s gene-editing research program. It is research: it asks questions and may not answer them. Nobody can say whether its findings will ever bear on revival. You are funding the inquiry, not buying a result.",
+        body: "Part of the fee funds Cryspar’s gene-editing research program, the part of membership that looks furthest ahead. It asks how human cells withstand cold and cryoprotectants, how to measure what survives rewarming, and what a member’s cells and genome could offer future medicine.",
       },
       {
         title: "Legacy planning",
-        body: "The fee pays for coordinating your will and directives with your counsel. Depending on your package, it also covers a BitWill inheritance plan and the design of a revival reserve. BitWill is non-custodial: it never holds your keys.",
+        body: "The fee pays for coordinating your will and directives with your counsel. Depending on your package, it also covers a BitWill inheritance plan and the design of a revival reserve: provision for the people you love now, and something set aside in case you return.",
       },
     ],
   },
@@ -165,22 +180,22 @@ export const membership: MembershipContent = {
     {
       title: "Private consultation",
       window: "First conversation",
-      body: "We begin with a private conversation about what membership is and what it is not. You ask what you need to ask. We walk you through the membership agreement, including the questions this page leaves to it. Where nobody knows the answer, we say so.",
+      body: "We begin with a private conversation about what membership is and how it works. We walk you through the membership agreement, including the questions this page leaves to it. Bring every question you have, and we answer plainly, from what is established to where the frontier is.",
     },
     {
       title: "Medical and legal review",
       window: "Before you sign",
-      body: "Your health, where you live and where you travel shape what standby can do. So do the laws on death and on moving a body in each place. We review both with you, your physician and your counsel, and tell you what limits we find.",
+      body: "Your health, where you live and where you travel shape what standby can do. So do the laws on death and on moving a body in each place. We review both with you, your physician and your counsel, and shape your standby plan around what we find.",
     },
     {
       title: "Agreement and funding",
       window: "On signing",
-      body: "You sign the membership agreement, which sets out your package and the funding terms. We issue payment details to you privately and confirm them with you directly before anything is sent. Nobody at Cryspar will ever ask for your keys or a seed phrase, and BitWill never holds them.",
+      body: "You sign the membership agreement once you and your counsel have read it. It sets out your package and the funding terms. We issue payment details to you privately and confirm them with you directly before anything is sent.",
     },
     {
       title: "Readiness",
       window: "Within the first months",
-      body: "We prepare for a day nobody can schedule. We write your standby plan with you, issue your medical alert details and set up your member portal when it opens. We coordinate your legacy documents with your counsel and, where your package includes it, with BitWill.",
+      body: "We prepare with you for whenever the day comes. We write your standby plan together, issue your medical alert details and set up your member portal when it opens. We coordinate your legacy documents with your counsel and, where your package includes it, with BitWill.",
     },
     {
       title: "Annual review",
@@ -192,18 +207,21 @@ export const membership: MembershipContent = {
   faq: [
     {
       topic: "science",
+      home: 1,
       q: "Will this work?",
-      a: "Nobody knows. No human and no other mammal has been revived after whole-body cryopreservation, and no method for doing so exists. Preservation causes damage that cannot be repaired today. What is established is narrower: at −196 °C, biological activity effectively stops, so decay is halted for practical purposes. Whether that is enough to bring a person back is an open question. Revival may never be possible. We will not tell you otherwise.",
+      a: "No one can promise it, and it is not possible with today’s medicine: no person has been revived after cryopreservation. Here is what has been shown. At −196 °C, biological change effectively stops. Animal kidneys have been vitrified, rewarmed and transplanted, and a 2026 preprint reports human-sized pig kidneys making urine after the same steps. Rewarming and repairing a whole body remain the frontier.",
+      sourceIds: ["mazur-1984", "fahy-2009", "han-2023", "han-2026"],
     },
     {
       topic: "science",
+      home: 2,
       q: "When does the procedure begin?",
-      a: "Only after legal death has been pronounced, by a physician or another person the law authorizes where you are. Nothing begins before that. Once it has happened, the standby team can begin stabilization and cooling. A sudden death, a death in a remote place or a required autopsy can delay that start, and delay harms preservation. Your standby plan is there to reduce that risk. It cannot remove it.",
+      a: "Once legal death has been pronounced, by a physician or another person the law authorizes where you are. From that moment, the standby team can begin stabilization and cooling. A sudden death, a remote place or a required autopsy can delay that start, and time matters. Your standby plan exists to shorten any delay, which is why we review your health, home and travel with you in advance.",
     },
     {
       topic: "science",
-      q: "Who will decide to attempt revival, and when?",
-      a: "Not you, and nobody can say when. No method of revival exists, and one may never exist, so membership cannot promise an attempt. Because you could not decide for yourself at the time, who decides for you matters. The membership agreement sets out how that decision would be made and by whom. We walk you through it in the private consultation.",
+      q: "Who would decide to attempt revival, and when?",
+      a: "Since you could not decide for yourself at the time, the membership agreement sets out who would decide, and how. There is no date, because no method of revival exists. We walk you through the decision process in the private consultation, before you sign.",
     },
     {
       topic: "membership",
@@ -212,46 +230,87 @@ export const membership: MembershipContent = {
     },
     {
       topic: "membership",
+      home: 4,
       q: "Can I change my mind?",
       a: "Yes. You make this arrangement in life, and while you are able to decide for yourself, your directives are yours to change or withdraw. What happens to fees you have already paid is a separate question. The membership agreement sets out how a membership ends and what follows. We go through those terms with you in the private consultation, before you sign.",
     },
     {
       topic: "membership",
       q: "What happens if Cryspar ceases to exist?",
-      a: "The membership agreement sets out what happens to you, and to everyone in our care, if Cryspar cannot continue. We walk you through it in the private consultation. No company can promise to last as long as this care may need to, and we do not. Few parts of the agreement matter more, so read it with your counsel before you sign.",
+      a: "The membership agreement sets out what happens to you, and to everyone in our care, if Cryspar cannot continue. We walk you through it in the private consultation. Your will and trusts rest with your own lawyers, and a BitWill inheritance plan is designed not to depend on either company. Few parts of the agreement matter more, so read it with your counsel before you sign.",
     },
     {
       topic: "money",
+      home: 3,
       q: "Why does it cost what it costs?",
-      a: "Because it pays for more than the procedure. The fee covers a standby team, the procedure itself, long-term care for a length of time nobody can predict, a research program and legacy planning. Cryopreservation alone is offered elsewhere for much less, and it is fair to compare. A higher package buys wider reach and more support, not a better procedure. Nobody can tell you it improves the odds.",
+      a: "Because it pays for more than the procedure. The fee covers a standby team, the procedure, long-term care that may need to last for decades or longer, a research program and legacy planning. A higher package buys wider reach and more support, and the procedure is the same in all three. Cryopreservation alone is offered elsewhere for much less, and it is fair to compare.",
     },
     {
       topic: "money",
       q: "Can I pay in Bitcoin?",
-      a: "Yes. You pay on-chain, and the amount is fixed at the exchange rate agreed on the settlement day. We issue the address privately during onboarding and confirm it with you directly before you send, never on this website. Nobody at Cryspar will ever ask for your keys or a seed phrase, and BitWill never holds them. In many countries, paying in Bitcoin is taxed as a sale, which is a question for your tax advisor.",
+      a: "Yes. You pay on-chain, and the amount is fixed at the exchange rate agreed on the settlement day. We issue the address privately during onboarding and confirm it with you directly before you send, never on this website. Your keys stay with you. In many countries, paying in Bitcoin is taxed as a sale, which is a question for your tax advisor.",
     },
     {
       topic: "money",
       q: "What happens to my assets?",
-      a: "They pass as anyone’s would. In law, a cryopreserved person has died, so your estate follows your will and the law that applies to it. Any inheritance plan you make with BitWill is non-custodial: it never holds your keys. A revival reserve, with Meridian and Continuum, makes provision in case you are ever revived. Nobody knows how the law would treat a revived person, and the reserve may never be used.",
+      a: "They pass as anyone’s would. In law, a cryopreserved person has died, so your estate follows your will and the law that applies to it. With Meridian and Continuum, a revival reserve also sets something aside, in case you return. How the law would treat a revived person is new legal ground, so your counsel designs the reserve with a fallback to your heirs or chosen charities.",
     },
     {
       topic: "family",
-      q: "What should I tell my family?",
-      a: "The truth, early, in your own words. Tell them it is experimental and may never work, and that you chose it knowing that. Tell them what it means in practice: a standby team can begin its work once your death is pronounced, and there is no burial or cremation. It is easier to hear from you than to find in a document. Bring their questions to us.",
-    },
-    {
-      topic: "family",
+      home: 5,
       q: "Can my family join?",
-      a: "Yes. Family members can each hold Horizon or Meridian in their own name, and Continuum covers a family or household under one private arrangement. Each adult who is able to decide gives their own consent. For children, or for a relative who can no longer decide, the answer depends on the law and the circumstances. We go through it with you in the private consultation.",
+      a: "Yes, and you can arrange it together. Family members can each hold Horizon or Meridian in their own name, and Continuum covers a family or household under one private arrangement. Each adult who is able to decide gives their own consent. For children, or for a relative who can no longer decide, the answer depends on the law and the circumstances. We go through it with you in the private consultation.",
+    },
+    {
+      topic: "family",
+      home: 6,
+      q: "What should I tell my family?",
+      a: "Tell them what you hope for and why, what has been shown and what is still the frontier, and what it means in practice: a standby team can begin its work once your death is pronounced, and there is no burial or cremation. Do it early, in your own words: it is easier to hear from you than to find in a document. You are welcome to bring them, and their questions, to the consultation.",
     },
     {
       topic: "family",
       q: "What if someone in my family objects?",
-      a: "An objection can delay a preservation, so it is better to hear it while you can still answer it. In many places, next of kin have a say over what happens to a body, and disputes with relatives have reached court. Two things help: telling your family yourself, and having your wishes in writing. Every package includes coordinating your will and directives with your counsel.",
+      a: "Hear it early, while you can answer it yourself. In many places, next of kin have a say over what happens to a body, and disputes with relatives have reached court, so an objection can delay a preservation. Two things help: telling your family yourself, and having your wishes in writing. Every package includes coordinating your will and directives with your counsel.",
     },
   ],
 
   disclosure:
-    "Human cryopreservation is experimental. It is not a medical treatment, and it begins only after legal death has been pronounced. No human and no other mammal has been revived after whole-body cryopreservation, and revival may never be possible. Membership pays for preservation and care. It does not promise revival. Nothing on this page is medical, legal, tax or financial advice.",
+    "Cryopreservation is an experimental procedure carried out after legal death, not a medical treatment. Revival is not possible with today’s medicine, and no membership can promise it. Membership pays for standby, preservation, long-term care, research and legacy planning, on the terms of your signed agreement. Nothing here is medical, legal, tax or financial advice.",
+
+  sources: [
+    {
+      id: "mazur-1984",
+      authors: "Mazur P",
+      year: 1984,
+      title: "Freezing of living cells: mechanisms and implications",
+      venue: "American Journal of Physiology – Cell Physiology 247(3):C125–C142",
+      url: "https://doi.org/10.1152/ajpcell.1984.247.3.C125",
+    },
+    {
+      id: "fahy-2009",
+      authors: "Fahy GM, Wowk B, Pagotan R, et al.",
+      year: 2009,
+      title: "Physical and biological aspects of renal vitrification",
+      venue: "Organogenesis 5(3):167–175",
+      url: "https://doi.org/10.4161/org.5.3.9974",
+    },
+    {
+      id: "han-2023",
+      authors: "Han Z, Rao JS, Gangwar L, et al.",
+      year: 2023,
+      title:
+        "Vitrification and nanowarming enable long-term organ cryopreservation and life-sustaining kidney transplantation in a rat model",
+      venue: "Nature Communications 14:3407",
+      url: "https://doi.org/10.1038/s41467-023-38824-8",
+    },
+    {
+      id: "han-2026",
+      authors: "Han Z, Namsrai B, Chimedtseren A, et al.",
+      year: 2026,
+      title:
+        "Functional recovery of vitrified and nanowarmed human-scale pig kidneys",
+      venue: "bioRxiv preprint, not peer reviewed",
+      url: "https://doi.org/10.64898/2026.10.07.756990",
+    },
+  ],
 };

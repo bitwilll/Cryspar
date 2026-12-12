@@ -1,7 +1,9 @@
 import type { LegacyContent } from "./types";
 
 /**
- * Legacy page: wills, directives and asset continuity, with BitWill.
+ * Legacy page: one plan that provides for the people you love now and keeps
+ * a possibility open for later. Wills, directives and asset continuity, with
+ * BitWill.
  *
  * Notes for whoever edits this file:
  * - Every statement about BitWill is limited to the facts approved in the
@@ -9,19 +11,55 @@ import type { LegacyContent } from "./types";
  *   against bitwill.com and the brief first.
  * - Statements about BitWill use "designed to" on purpose. They describe a
  *   design, not a guarantee, and they are attributed to BitWill.
- * - Legal statements are general and hedged on purpose. Do not sharpen
- *   "some jurisdictions" into a named place, or "untested" into a prediction.
+ * - Legal statements are general on purpose. Do not sharpen "some
+ *   jurisdictions" into a named place, and never predict how a court would
+ *   rule. Open legal questions are new questions no court has had to answer.
+ *   Never "yet" about a revived person: it would imply that one will exist.
+ * - Wherever the copy says the reserve goes to heirs or charity, it states
+ *   the condition ("if revival does not come"), so the outcomes never
+ *   contradict "If you return".
+ * - "Return" is always conditional: "if you return", "in case you return",
+ *   "the person who might one day return". Never "when you return" or "your
+ *   return".
+ * - The keys line appears twice on this page, word for word: in the BitWill
+ *   principles and in the questions. Do not add it anywhere else here.
+ * - This page does not restate the experimental status. The site footer
+ *   carries it.
+ * - `continuity` opens #premise and is written to stand on its own, so any
+ *   other page that shows it says exactly what this one does.
  * - Source links were checked on 2026-11-28.
  */
 export const legacy: LegacyContent = {
   intro: {
-    title: "Plan for every outcome",
-    lede: "Cryopreservation begins only after legal death, and no one knows whether revival will ever be possible. So your legacy has to work either way. It must provide for the people you leave now and, as far as the law allows, keep something waiting for the person who might one day return.",
+    title: "Provided for now, kept open for later",
+    lede: "Cryopreservation begins after legal death, so a legacy plan has two jobs: provide for the people you love now and, as far as the law allows, keep something waiting for the person who might one day return.",
+  },
+
+  continuity: {
+    title: "Two kinds of continuity",
+    lede: "One begins with the plan you make now: the people you love, provided for. The other is the possibility you keep open. A good plan holds both.",
+    now: {
+      title: "What you put in place now",
+      items: [
+        "Your will and directives, drafted by your own counsel",
+        "Your Bitcoin, passed on through a BitWill plan designed so that no one takes custody",
+        "Your wishes, in writing",
+        "Letters to the people you love, in your own words",
+      ],
+    },
+    open: {
+      title: "What you keep open",
+      items: [
+        "Preservation at −196 °C, and long-term care",
+        "A revival reserve designed with your counsel, with a fallback to heirs or charity",
+        "A letter to yourself, in case you read it one day",
+      ],
+    },
   },
 
   premise: [
-    "Preservation can begin only after you have been declared legally dead. From that moment the law treats you as it treats anyone who has died. Your will takes effect. Your estate is settled and your property passes to others. Sole-name accounts are usually frozen, then paid out under your will or beneficiary designations. Bitcoin held under keys that only you can use may pass to your heirs on paper, but without the keys nobody can move it.",
-    "If you hope to return, you therefore need one plan that does two things. It provides for the people you leave, now, as any estate plan does. And it sets something aside to wait, in a form meant to last for decades. Here the law runs out. Nobody has ever been revived, so no court has had to decide what a revived person owns, or whether they are legally the person who died.",
+    "At legal death, the law treats you as it treats anyone who has died. Your will takes effect. Your estate is settled and your property passes to your heirs. Accounts in your sole name are usually held, then paid out under your will or beneficiary designations. Bitcoin secured by keys only you can use may pass to your heirs on paper. In practice, it reaches them only if your plan provides the way.",
+    "So one plan does two things. It provides for the people you love, now, as any estate plan does. And, in case you return, it sets something aside to wait, in a form meant to last for decades. This is new legal ground: no court has had to decide what a revived person owns, or whether they are legally the person who died. Good planning works within that open question.",
   ],
 
   instruments: [
@@ -32,10 +70,10 @@ export const legacy: LegacyContent = {
       summary:
         "Your own lawyers draft your will, advance healthcare directive, healthcare proxy and written preservation wishes under the law that applies to you. Cryspar coordinates with them and will keep copies in your member portal once it opens.",
       points: [
-        "Your will provides for your heirs and names who carries it out",
+        "Your will provides for the people you love and names who carries it out",
         "Your directive and healthcare proxy apply while you are alive but cannot decide for yourself",
-        "Counsel confirms who has legal authority over your remains; written wishes alone may not bind",
-        "Copies will sit in your member portal once it opens",
+        "Written wishes alone may not bind, so counsel confirms who has legal authority over your remains",
+        "Your wishes, in writing, let your family hear your choice in your own words",
       ],
     },
     {
@@ -56,12 +94,12 @@ export const legacy: LegacyContent = {
       name: "Revival reserve",
       provider: "counsel",
       summary:
-        "Assets set aside in case you are ever revived, typically in a long-duration trust drafted by your counsel, with a fallback to heirs or charity. Whether a revived person could claim it has never been tested.",
+        "Assets set aside for you, in case you return, typically in a long-duration trust drafted by your counsel. No court has had to rule on a revived person’s claim, so counsel builds in a fallback to heirs or charity.",
       points: [
         "Some jurisdictions, including several US states, let a trust run for centuries or without limit",
-        "Members of cryonics organizations have set up such trusts; nobody has been revived to claim one",
-        "Open questions: who decides revival has happened, and whether you are legally the same person",
-        "Whether Bitcoin can wait in the reserve is an open question for your counsel",
+        "Members of cryonics organizations have already set up such trusts",
+        "Counsel plans for who would confirm a revival, and whether the law would recognize you",
+        "Holding Bitcoin in the reserve is a design question for your counsel",
       ],
     },
     {
@@ -72,12 +110,12 @@ export const legacy: LegacyContent = {
       // Cryspar's, and Cryspar never touches keys.
       provider: "shared",
       summary:
-        "Two separate safeguards against things going missing. BitWill’s Key Assure addresses lost access to Bitcoin without any party holding a complete key. Cryspar’s member portal keeps your documents where the right people can find them.",
+        "Two safeguards that keep what matters within reach. BitWill’s Key Assure addresses lost access to Bitcoin without any party holding a complete key. Cryspar’s member portal will keep copies of your documents where the right people can find them.",
       points: [
         "Key Assure, from BitWill: designed to rebuild lost access from distributed fragments",
         "Document vault, from Cryspar: copies of your will, directives and written wishes",
-        "The portal shows plan status only; it never holds keys or transaction data",
-        "Cryspar never asks for your keys or seed phrase (a wallet’s backup words); BitWill never holds them",
+        "Signed originals stay with your counsel and your trustees",
+        "Your annual review brings your documents up to date as your life changes",
       ],
     },
   ],
@@ -87,22 +125,22 @@ export const legacy: LegacyContent = {
     lede: "BitWill, Cryspar’s partner, has provided non-custodial Bitcoin inheritance since 2018 and delivers this part of the legacy service. The design below is as BitWill describes it, and BitWill briefs your lawyers and estate planners directly, so they can put their own questions.",
     principles: [
       {
-        title: "No keys held",
-        body: "You create and sign the transactions on your own device, and your keys stay with you. BitWill never holds them and cannot move your coins. Cryspar will never ask for your keys or seed phrase.",
+        title: "Non-custodial by design",
+        body: "You create and sign the transactions on your own device, and BitWill cannot move your coins. Your keys stay with you: nobody at Cryspar will ask for them or for a seed phrase, and BitWill never holds them.",
       },
       {
-        title: "No view of your holdings",
+        title: "Your holdings stay private",
         body: "BitWill cannot see your balances. It holds encrypted instructions that it cannot read, and these are split and distributed across independent infrastructure. The Cryspar portal shows only the status of your plan.",
       },
       {
         title: "Designed not to depend on either company",
-        body: "BitWill designs each plan to execute even if BitWill itself shuts down, and provides fallback documentation at setup. The plan does not rely on Cryspar either: the portal holds no keys and no transaction data. Ask your counsel to review the fallback.",
+        body: "BitWill designs each plan to execute even if BitWill itself shuts down, and provides fallback documentation at setup. Nor does the plan rely on Cryspar: nothing it needs is kept in the Cryspar portal. Your counsel can review the fallback with you.",
       },
     ],
     steps: [
       {
         title: "Private introduction",
-        body: "Cryspar introduces you to BitWill, and you begin with a private, one-to-one consultation. BitWill’s pricing is a setup fee and an annual maintenance fee; what your membership covers depends on your package. Cryspar will not ask for your keys, now or later, and BitWill does not hold them.",
+        body: "Cryspar introduces you to BitWill, and you begin with a private, one-to-one consultation. BitWill’s pricing is a setup fee and an annual maintenance fee; what your membership covers depends on your package.",
       },
       {
         title: "Plan design",
@@ -110,54 +148,61 @@ export const legacy: LegacyContent = {
       },
       {
         title: "Signing on your own device",
-        body: "You create and sign the transactions yourself, on your own device. They are then encrypted, split and distributed across independent infrastructure. Your keys stay with you throughout, and BitWill provides fallback documentation at this stage.",
+        body: "You create and sign the transactions yourself, on your own device. They are then encrypted, split and distributed across independent infrastructure, and BitWill provides fallback documentation at this stage.",
       },
       {
         title: "Regular review",
-        body: "Review the plan with your counsel regularly. If your wishes change, beneficiaries can be changed in a guided re-signing session. The Cryspar portal shows the plan’s status only. It never holds keys or transaction data.",
+        body: "Review the plan with your counsel regularly, so it keeps pace with your life. If your wishes change, or your family grows, beneficiaries can be changed in a guided re-signing session.",
       },
     ],
   },
 
   outcomes: [
     {
-      title: "If you are never revived",
-      body: "Plan for this outcome first. It may be the only one. Your will takes effect at legal death and your Bitcoin plan runs once its conditions are met, so provision for your heirs does not wait on revival. The revival reserve then follows its fallback clause, which directs what remains to the heirs or charities you named.",
+      title: "Provided for, from the start",
+      body: "Your will takes effect at legal death, and your Bitcoin plan runs once its conditions are met, so the people you love are provided for without waiting on anything. If revival does not come, the reserve passes to the heirs or charities you named, under the fallback clause your counsel drafts.",
     },
     {
-      title: "If you are revived",
-      body: "Nobody can say this will happen. If it did, you would return to a legal system that has never had to decide who you are or what you own. Assume that what passed to your heirs stays with them. The revival reserve is the attempt to have something waiting; whether a court would honor it is untested.",
+      title: "If you return",
+      body: "You would return to a legal system meeting a new question: who you are, and what you own. A good plan assumes that what passed to your heirs stays with them. The revival reserve is how you keep something waiting for yourself, drafted by your counsel to give a future court the clearest instructions you can leave.",
     },
     {
       title: "If Cryspar or BitWill no longer exists",
-      body: "Your Bitcoin plan is designed not to depend on either company. BitWill builds it to execute even if BitWill shuts down, with fallback documentation provided at setup, and the Cryspar portal holds nothing the plan needs. Your will and trusts rest with your own lawyers and trustees. Your preservation itself is a separate question to raise with Cryspar.",
+      body: "Your Bitcoin plan is designed not to depend on either company: BitWill builds it to execute even if BitWill shuts down, and the Cryspar portal holds nothing it needs. Your will and trusts rest with your own lawyers and trustees. Your membership agreement sets out what happens to your preservation, and we walk you through it before you sign.",
     },
   ],
+
+  letters: {
+    title: "Some of what you leave is not property",
+    body: "A will passes on what you own. A letter passes on who you are. Write to the people you love, or to yourself, in case you read it one day.",
+    action: "Write a letter in the portal preview",
+    note: "The preview uses sample data, and what you write is saved only in this browser.",
+  },
 
   faq: [
     {
       q: "Am I legally dead while I am preserved?",
-      a: "Yes. Preservation can begin only after you have been declared legally dead, and the law then treats you as dead: your will takes effect and your estate passes to others. No one has ever been revived, and we know of no legal system that treats a preserved person as alive. Your plan has to start from that fact.",
+      a: "Yes. In law, a preserved person has died: your will takes effect and your estate passes to your heirs. We know of no legal system that treats a preserved person as alive, so a good plan starts there. It provides for the people you love now and sets aside, in a form meant to last, anything you want kept waiting for you.",
     },
     {
       q: "Can a trust hold assets for me in case I am revived?",
-      a: "A trust can hold them; whether you could ever claim them is untested. Some jurisdictions, including several US states, allow trusts that last for centuries or without limit, and members of cryonics organizations have set up such trusts. Nobody has been revived to claim one. Open questions include who decides that revival has happened, and whether the law would treat you as the same person. Your counsel drafts a fallback to heirs or charity.",
+      a: "A trust can hold them. Some jurisdictions, including several US states, allow trusts that last for centuries or without limit, and members of cryonics organizations have already set them up. No court has had to decide a revived person’s claim, so your counsel plans for who would confirm a revival and drafts a fallback to heirs or charity.",
     },
     {
       q: "Could Bitcoin be kept waiting for a possible revival?",
-      a: "Possibly, but there is no standard answer, and BitWill’s Inheritance Protocol is built to pass Bitcoin to heirs. If you want Bitcoin in a revival reserve, raise it with your counsel; BitWill can brief them. Bitcoin’s own rules do support time-locked spending, where coins cannot move before a set time. A time lock only delays spending: when it expires, a working key or a transaction signed in advance must still exist, and it settles none of the legal questions.",
+      a: "Possibly, and it is a design question for your counsel; BitWill can brief them. BitWill’s Inheritance Protocol is built to pass Bitcoin to heirs, so a reserve needs its own design. Bitcoin’s rules support time-locked spending, where coins cannot move before a set time. A time lock delays spending: a working key or a pre-signed transaction must still exist when it expires, and it is the trust, not the lock, that addresses the legal questions.",
     },
     {
       q: "Does Cryspar or BitWill ever hold my Bitcoin or my keys?",
-      a: "No. BitWill is non-custodial: it never holds your keys, cannot see your balances and cannot move your coins. The Cryspar portal shows plan status only and holds no keys or transaction data. Cryspar will never ask for your keys or seed phrase. If someone asks in either company’s name, do not answer. Paying a membership fee in Bitcoin is different: that is a payment, not custody.",
+      a: "No. BitWill is non-custodial: it cannot see your balances or move your coins. Your keys stay with you: nobody at Cryspar will ask for them or for a seed phrase, and BitWill never holds them. If anyone asks in either company’s name, do not answer. Paying a membership fee in Bitcoin is different: that is a payment, not custody.",
     },
     {
       q: "What if the law changes?",
-      a: "Expect it to. A plan meant to last for decades cannot assume that trust law, tax law or even Bitcoin’s software will stay as it is today. Your counsel can build in ways to adapt, such as naming who may replace a trustee or update the arrangements, and the plan should be reviewed regularly while you are alive. Nobody can promise how a future court or legislature will treat documents signed today.",
+      a: "Expect it to, and plan for it. Trust law, tax law and even Bitcoin’s software may all change over the decades a plan is meant to last. Your counsel can build in ways to adapt, such as naming who may replace a trustee or update the arrangements. Review the plan regularly, so it changes as the law does.",
     },
     {
       q: "Can my family contest this?",
-      a: "Yes, and no document can rule that out. Relatives can challenge a will, and in many countries the law limits how far you can disinherit a child or a spouse. Families have also gone to court over cryopreservation itself. Clear documents, signed while your capacity is not in doubt, and relatives who already know your wishes are the usual safeguards. Your counsel advises on what local law allows.",
+      a: "They can, as with any will. Relatives may challenge it, and in many countries the law limits how far you can disinherit a child or a spouse. Families have also gone to court over cryopreservation itself. Your counsel advises on what local law allows. The usual safeguards are clear documents, signed while your capacity is not in doubt, and a family that already knows your wishes, from you.",
     },
     {
       q: "What does my own lawyer do?",
@@ -165,12 +210,12 @@ export const legacy: LegacyContent = {
     },
     {
       q: "What about assets that are not Bitcoin?",
-      a: "They follow the usual route. Property, companies, securities and other digital assets are dealt with by your will and by any trusts your counsel sets up; BitWill’s Inheritance Protocol is built for Bitcoin. Make sure your counsel knows about every asset that depends on a password, key or device only you control. The same problem applies: what nobody can open, nobody can inherit in practice.",
+      a: "They follow the usual route. Property, companies, securities and other digital assets are dealt with by your will and by any trusts your counsel sets up; BitWill’s Inheritance Protocol is built for Bitcoin. Make sure your counsel knows about every asset that depends on a password, key or device only you control, so each one has a way to reach the people you love.",
     },
   ],
 
   disclosure:
-    "This page is general information, not legal, tax or financial advice. It promises no legal or tax outcome. Human cryopreservation is experimental, and no one has ever been revived. Laws differ by country and change over time; your own counsel drafts and advises. BitWill is Cryspar’s partner. What membership includes depends on your package. Cryspar will never ask for your keys or seed phrase, and BitWill never holds them.",
+    "This page is general information, not legal, tax or financial advice, and it promises no legal or tax outcome. Laws differ by country and change over time; your own counsel drafts and advises. BitWill is Cryspar’s partner, and what membership includes depends on your package.",
 
   sources: [
     {

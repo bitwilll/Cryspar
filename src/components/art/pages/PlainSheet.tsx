@@ -1,24 +1,44 @@
-import { Plate, loop, step } from "../primitives";
+import { useId } from "react";
+import { Plate, Sun, loop, step } from "../primitives";
 
-/** The sheet's reflection, row by row: broken level strokes as wide as the sheet. */
+/** The horizon the sheet stands on. */
+const HORIZON = 236;
+
+/** A low sun on the horizon, to the right of the sheet. */
+const SUN = { cx: 316, r: 12 };
+
+/**
+ * Light on the water, row by row: the sheet's reflection, broken level strokes
+ * as wide as the sheet, and beside it the first light of the low sun.
+ */
 const reflection = [
-  { d: "M146 246h40M196 246h58", opacity: 0.5 },
-  { d: "M152 256h26M188 256h44M240 256h10", opacity: 0.38 },
-  { d: "M162 268h34M208 268h30", opacity: 0.25 },
+  { d: "M146 246h40M196 246h58M311 246h10", opacity: 0.5 },
+  { d: "M152 256h26M188 256h44M240 256h10M307 256h18", opacity: 0.38 },
+  { d: "M162 268h34M208 268h30M303 268h26", opacity: 0.25 },
 ];
 
 /**
  * The fine print as one plain sheet standing on the horizon: a few short
  * headings, each with its lines under it, and its reflection in the water
- * below. No sun: this page promises nothing. Decorative, so it carries no
- * label.
+ * below. A low sun sits on the horizon beside it, so even the fine print
+ * belongs to the same morning as the rest of the site. Decorative, so it
+ * carries no label.
  *
  * Motion: the horizon and the sheet draw, the headings and their lines are
- * written in order, and the reflection under the sheet shimmers.
+ * written in order, the light reaches the water and the low sun arrives last.
+ * The sun breathes and the light on the water shimmers.
  */
 export function PlainSheet({ className, play }: { className?: string; play?: boolean }) {
+  const sky = useId();
   return (
     <Plate viewBox="0 40 400 250" className={className} play={play}>
+      <defs>
+        {/* Everything above the horizon, so the sun shows only its upper half. */}
+        <clipPath id={sky}>
+          <rect x="0" y="40" width="400" height={HORIZON - 40} />
+        </clipPath>
+      </defs>
+
       <path
         d="M140 236V62h102l18 18v156z"
         stroke="none"
@@ -61,6 +81,18 @@ export function PlainSheet({ className, play }: { className?: string; play?: boo
           </g>
         </g>
       ))}
+
+      {/* The low sun: its disc and halo, cut off at the horizon, and its edge drawn in. */}
+      <g clipPath={`url(#${sky})`}>
+        <Sun cx={SUN.cx} cy={HORIZON} r={SUN.r} order={7.5} />
+      </g>
+      <path
+        d={`M${SUN.cx - SUN.r} ${HORIZON}a${SUN.r} ${SUN.r} 0 0 1 ${SUN.r * 2} 0`}
+        opacity="0.55"
+        pathLength={1}
+        className="art-draw"
+        style={step(7.5)}
+      />
     </Plate>
   );
 }

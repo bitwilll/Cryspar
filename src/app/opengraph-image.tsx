@@ -13,7 +13,21 @@ const spectralLight = await readFile(
 
 const HORIZON = 452;
 
-/** The share image: the same horizon the home page opens on. */
+/*
+ * The low sun, as on the home page: a half disc on the horizon with its edge
+ * drawn in, and its first light on the water. It stands to the right, clear
+ * of the words.
+ */
+const SUN = { x: 1010, r: 54 };
+
+/* Light on the water under the sun: [y below the horizon, x1, x2, opacity], widening toward the viewer. */
+const LIGHT: Array<[number, number, number, number]> = [
+  [11, -8, 8, 0.6],
+  [21, -16, 13, 0.48],
+  [33, -23, 28, 0.36],
+];
+
+/** The share image: the same morning the home page opens on. */
 export default function OpenGraphImage() {
   return new ImageResponse(
     (
@@ -43,7 +57,7 @@ export default function OpenGraphImage() {
         <div
           style={{
             position: "absolute",
-            left: 470,
+            left: SUN.x - 330,
             top: HORIZON - 330,
             width: 660,
             height: 660,
@@ -61,6 +75,32 @@ export default function OpenGraphImage() {
             backgroundImage: "linear-gradient(180deg, #c5e3f6 0%, #d9edfa 42%, #f1f8fd 100%)",
           }}
         />
+
+        {/* The sun on the horizon, and its light on the water. */}
+        <svg
+          width={SUN.r * 2 + 8}
+          height={SUN.r + 48}
+          viewBox={`${-SUN.r - 4} ${-SUN.r - 4} ${SUN.r * 2 + 8} ${SUN.r + 48}`}
+          fill="none"
+          stroke="#1b6a94"
+          strokeLinecap="round"
+          style={{ position: "absolute", left: SUN.x - SUN.r - 4, top: HORIZON - SUN.r - 4 }}
+        >
+          <path
+            d={`M${-SUN.r} 0A${SUN.r} ${SUN.r} 0 0 1 ${SUN.r} 0Z`}
+            fill="#ffe8b8"
+            stroke="none"
+          />
+          <path
+            d={`M${-SUN.r} 0A${SUN.r} ${SUN.r} 0 0 1 ${SUN.r} 0`}
+            strokeWidth="2"
+            opacity="0.55"
+          />
+          {LIGHT.map(([y, x1, x2, opacity]) => (
+            <path key={y} d={`M${x1} ${y}H${x2}`} strokeWidth="2" opacity={opacity} />
+          ))}
+        </svg>
+
         <div
           style={{
             position: "absolute",
@@ -118,7 +158,7 @@ export default function OpenGraphImage() {
             color: "#3a5b70",
           }}
         >
-          Cryopreservation after legal death. Revival is not promised.
+          Cryopreservation, research and legacy planning, for an open future.
         </div>
       </div>
     ),

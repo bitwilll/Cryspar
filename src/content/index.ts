@@ -5,6 +5,7 @@
  * is passed through once so the number and its unit can never be split across
  * two lines. Import content from "@/content", not from the individual files.
  */
+import { hope as rawHope } from "./hope";
 import { legacy as rawLegacy } from "./legacy";
 import { membership as rawMembership } from "./membership";
 import { research as rawResearch } from "./research";
@@ -33,3 +34,4 @@ export const science = polish(rawScience);
 export const research = polish(rawResearch);
 export const membership = polish(rawMembership);
 export const legacy = polish(rawLegacy);
+export const hope = polish(rawHope);

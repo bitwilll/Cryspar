@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Button, ButtonLink } from "@/components/ui";
+import { Button, ButtonLink, TextLink } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
 const interests = [
@@ -73,6 +73,7 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
   const tier = useTierFromUrl();
   const id = useId();
   const errorId = `${id}-error`;
+  const statusId = `${id}-status`;
   const formRef = useRef<HTMLFormElement>(null);
   const sentRef = useRef<HTMLHeadingElement>(null);
   const alertRef = useRef<HTMLParagraphElement>(null);
@@ -140,9 +141,14 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
           We will reply to <span className="text-abyss">{state.email}</span> to arrange a private
           conversation. Nothing else happens until you hear from us, and you owe us nothing.
         </p>
-        <ButtonLink href="/" variant="quiet" className="mt-8">
-          Back to the home page
-        </ButtonLink>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <ButtonLink href="/hope" variant="quiet">
+            Read why hope is reasonable
+          </ButtonLink>
+          <TextLink href="/" className="type-small inline-flex min-h-11 items-center text-abyss">
+            Back to the home page
+          </TextLink>
+        </div>
       </div>
     );
   }
@@ -290,7 +296,9 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
               name="consent"
               required
               aria-invalid={errorField === "consent" || undefined}
-              aria-describedby={describedBy("consent")}
+              aria-describedby={
+                errorField === "consent" ? `${statusId} ${errorId}` : statusId
+              }
               className="mt-1 size-5 flex-none accent-tide"
             />
             <span>
@@ -301,6 +309,15 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
               .
             </span>
           </label>
+          {/*
+           * One of the four places the site states the procedure’s status. It sits
+           * under the consent, in the consent’s own size and colour, and it asks for
+           * nothing: there is no second box to tick. Indented to the consent’s text.
+           */}
+          <p id={statusId} className="type-small mt-3 pl-8 text-abyss">
+            Cryopreservation is an experimental procedure carried out after legal death. Asking
+            commits you to nothing.
+          </p>
         </div>
       </fieldset>
 

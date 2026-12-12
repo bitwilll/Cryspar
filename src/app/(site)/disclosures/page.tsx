@@ -6,17 +6,23 @@ import { Container, TextLink } from "@/components/ui";
 export const metadata = pageMetadata({
   title: "Disclosures and privacy",
   description:
-    "What Cryspar does and does not promise, how payment works, and what this website does with your information.",
+    "The status of cryopreservation, prices and payment, BitWill, the portal preview and privacy, stated plainly.",
   path: "/disclosures",
 });
 
+/*
+ * “About cryopreservation” is the full statement of the procedure’s status,
+ * one of the four places the site states it. Keep its wording as it is: the
+ * footer, the membership terms and the consultation consent say the same in
+ * fewer words.
+ */
 const sections = [
   {
     id: "cryopreservation",
     title: "About cryopreservation",
     paragraphs: [
       "Cryopreservation is an experimental procedure. It is not a recognized medical treatment.",
-      "No person, and no other mammal, has been revived after whole-body cryopreservation. Cryspar does not promise that revival will ever be possible, or that it will be attempted.",
+      "No person, and no other mammal, has been revived after whole-body cryopreservation, and revival is not possible with today’s medicine. Cryspar does not promise that revival will become possible, or that it will be attempted.",
       "Preservation can begin only after legal death has been pronounced. The law on the care of human remains differs between countries, and your own circumstances are reviewed before you join.",
     ],
   },
@@ -33,14 +39,14 @@ const sections = [
     paragraphs: [
       "Prices on this website are in US dollars, and Continuum is agreed privately. The terms that bind you and Cryspar are the ones in a signed membership agreement, and nothing here is an offer capable of acceptance.",
       "Bitcoin figures are indicative conversions from a public price feed. The amount paid is fixed at the rate agreed on the day of settlement.",
-      "We never publish a payment address on this website, and nobody at Cryspar will ever ask for your keys or a seed phrase. BitWill never holds them. If someone asks in our name, it is not us.",
+      "We never publish a payment address on this website. Your keys stay with you: nobody at Cryspar will ask for them or for a seed phrase, and BitWill never holds them. If someone asks in our name, it is not us.",
     ],
   },
   {
     id: "bitwill",
     title: "BitWill",
     paragraphs: [
-      "Bitcoin inheritance is delivered with BitWill, Cryspar’s partner, under BitWill’s own terms. Wills, directives and trusts are drafted by your own lawyers. BitWill does not hold its clients’ keys, and Cryspar does not hold them either.",
+      "Bitcoin inheritance is delivered with BitWill, Cryspar’s partner, under BitWill’s own terms. BitWill’s plans are non-custodial: you sign the transactions in advance, on your own device. Wills, directives and trusts are drafted by your own lawyers.",
     ],
   },
   {
@@ -68,13 +74,28 @@ export default function DisclosuresPage() {
     <>
       <PageIntro
         title="Disclosures and privacy"
-        lede="The limits of what we offer, stated plainly, and what this website does with your information."
+        lede="What we offer, stated plainly, and what this website does with your information."
         art={
           <div className="lg:w-[22rem] xl:w-[24rem]">
             <PlainSheet play />
           </div>
         }
-      />
+      >
+        <nav aria-labelledby="contents-title" className="max-w-[40rem]">
+          <p id="contents-title" className="type-label text-fathom">
+            On this page
+          </p>
+          <ul className="type-small mt-3 flex flex-wrap gap-x-6 gap-y-2 text-abyss">
+            {sections.map((section) => (
+              <li key={section.id}>
+                <a href={`#${section.id}`} className="link">
+                  {section.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </PageIntro>
       <div className="pt-12 pb-24 sm:pt-16">
         <Container>
           <div className="border-b border-abyss/14">

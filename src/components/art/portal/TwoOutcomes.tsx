@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { Plate, Sun, step } from "../primitives";
+import { Plate, Sun, loop, step } from "../primitives";
 
 /** A place in the arrival, with its own length in seconds. */
 function timed(index: number, dur: number): CSSProperties {
@@ -7,14 +7,15 @@ function timed(index: number, dur: number): CSSProperties {
 }
 
 /**
- * "Plan for both outcomes": one line that becomes two. The upper branch ends
- * now, shared out among heirs. The lower branch runs on as a broken line,
- * because nothing about it is certain, toward something kept waiting.
+ * "Both halves of your plan": one line that becomes two. The upper branch
+ * reaches the people you love now, shared out among heirs. The lower branch
+ * is a line still being drawn toward the light kept waiting.
  *
  * It accompanies the page title, so it carries no label.
  *
  * Motion: the line draws from today, forks, and each branch finishes in turn.
- * The light at the far end breathes.
+ * Then the dashes of the lower branch travel on toward the light, and the
+ * light breathes.
  */
 export function TwoOutcomes({ className, play }: { className?: string; play?: boolean }) {
   return (
@@ -39,15 +40,11 @@ export function TwoOutcomes({ className, play }: { className?: string; play?: bo
         />
       ))}
 
-      {/* Held in reserve: a broken line, and the light it is kept for. */}
+      {/* Held in reserve: a line still being drawn, travelling on toward the light it is kept for. */}
       <path d="M84 62C108 62 104 100 128 100H150" pathLength={1} className="art-draw" style={timed(3, 0.8)} />
-      <path
-        d="M158 100H200"
-        opacity="0.55"
-        strokeDasharray="2 7"
-        className="art-fade"
-        style={step(7)}
-      />
+      <g opacity="0.55" className="art-fade" style={step(7)}>
+        <path d="M158 100H200" strokeDasharray="2 6" className="art-flow" style={loop({ dur: 6 })} />
+      </g>
       <Sun cx={216} cy={100} r={6.5} order={8} />
     </Plate>
   );

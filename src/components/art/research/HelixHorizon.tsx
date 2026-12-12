@@ -14,8 +14,9 @@ const twist = helix({
 
 /**
  * Research page opening: a double helix held in the still air above a level
- * horizon, with the low sun on the line. Preservation is the stillness; the
- * helix is the tool being studied. It accompanies the page title, so it
+ * horizon, with the sun at first light on the line. Preservation is the
+ * stillness; the helix is the tool being studied, and the morning is the
+ * possibility the work keeps open. It accompanies the page title, so it
  * carries no label.
  *
  * Motion: the horizon draws, the two strands draw and their near halves
