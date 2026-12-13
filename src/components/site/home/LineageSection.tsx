@@ -1,6 +1,6 @@
 import { Lineage } from "@/components/art/hope/Lineage";
 import { Reveal } from "@/components/art/Reveal";
-import { Section, SectionHeading } from "@/components/ui";
+import { Section } from "@/components/ui";
 import { hope } from "@/content";
 import { CloseLine, DatedMoments } from "./parts";
 import { lineageMoments } from "./sources";
@@ -11,6 +11,10 @@ import { lineageMoments } from "./sources";
  * from hope.ts: no member counts and no other organization named. It sits just
  * before the questions, at the moment of decision. Renders nothing if hope.ts
  * leaves the lineage out.
+ *
+ * Laid out as the line keeps moving is, near the top of the page: from `xl`
+ * the timeline under the title, beside the lede, and below that in its own
+ * row after the lede; then the moments it marks.
  */
 export function LineageSection() {
   const { lineage } = hope;
@@ -26,13 +30,18 @@ export function LineageSection() {
 
   return (
     <Section id="lineage" aria-labelledby="lineage-title" rule>
-      <SectionHeading id="lineage-title" title={lineage.title}>
-        {lineage.lede}
-      </SectionHeading>
-
-      <Reveal className="mt-14 max-w-[40rem] lg:mt-20">
-        <Lineage label={label} />
-      </Reveal>
+      <div className="grid gap-6 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-0">
+        <h2 id="lineage-title" className="type-h2 lg:col-span-6">
+          {lineage.title}
+        </h2>
+        <p className="type-lede max-w-[36rem] text-fathom lg:col-span-5 lg:col-start-8 lg:pt-2 xl:row-span-2">
+          {lineage.lede}
+        </p>
+        {/* Never wider than its 600-unit canvas, so the pen stays near 1.5 px. */}
+        <Reveal className="mt-8 max-w-[37.5rem] lg:col-span-12 lg:mt-16 xl:col-span-6 xl:row-start-2 xl:mt-12">
+          <Lineage label={label} />
+        </Reveal>
+      </div>
 
       <DatedMoments moments={ordered} columns={5} className="mt-10 lg:mt-12" />
 

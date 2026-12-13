@@ -4,6 +4,7 @@ import { FrontierSection } from "@/components/site/hope/FrontierSection";
 import { HopeIntro, type HopeContentsEntry } from "@/components/site/hope/HopeIntro";
 import { LettersSection } from "@/components/site/hope/LettersSection";
 import { LineageSection } from "@/components/site/hope/LineageSection";
+import { NextSection } from "@/components/site/hope/NextSection";
 import { OnceImpossibleSection } from "@/components/site/hope/OnceImpossibleSection";
 import { SOURCES_ID, SourcesSection } from "@/components/site/hope/SourcesSection";
 import { TheColdSection } from "@/components/site/hope/TheColdSection";
@@ -16,7 +17,7 @@ import { pageMetadata } from "@/lib/site";
 export const metadata = pageMetadata({
   title: hope.intro.title,
   description:
-    "How medicine has changed what it can restore, what the cold already keeps and how fast the science is moving, with sources.",
+    "The evidence for hope, fact by fact: how medicine keeps moving the line, what the cold already keeps and the work at the frontier, every claim with its source.",
   path: "/hope",
 });
 
@@ -24,13 +25,15 @@ export const metadata = pageMetadata({
  * /hope, "Why hope is reasonable": the long-form case for hope, the page a
  * visitor could send to a skeptical spouse or lawyer. Built only from the
  * verified history and science in src/content/hope.ts, every claim marked
- * with its source, in the order of the spine: the line has moved, much of
- * medicine was once impossible, what the cold already keeps, the frontier,
- * the vision, continuity, letters, words for others, and the lineage. The
- * sources follow, and the page ends in light, with the closing invitation.
+ * with its source, in the order of the spine: three figures to hold on to,
+ * the line has moved, much of medicine was once impossible, what the cold
+ * already keeps, the frontier, the vision, continuity (the two futures a
+ * plan provides for), letters, words for others, and the lineage. Then where
+ * to go next (/the-choice, /how-it-works, /families), the sources, and the
+ * closing invitation, which ends the page in light.
  */
 export default function HopePage() {
-  const { words, lineage, closing } = hope;
+  const { words, lineage, next, closing } = hope;
 
   const contents: HopeContentsEntry[] = [
     hope.line,
@@ -42,6 +45,7 @@ export default function HopePage() {
     hope.letters,
     words,
     lineage,
+    next,
   ]
     .filter((section) => section !== undefined)
     .map((section) => ({ id: section.anchor, title: section.title }));
@@ -59,6 +63,7 @@ export default function HopePage() {
       <LettersSection />
       {words ? <WordsSection words={words} /> : null}
       {lineage ? <LineageSection lineage={lineage} /> : null}
+      <NextSection />
       <SourcesSection />
       <ClosingCall
         title={closing.title}

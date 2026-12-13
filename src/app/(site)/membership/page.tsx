@@ -1,21 +1,28 @@
 import { Reveal } from "@/components/art/Reveal";
 import { FeeMark, type FeeSign } from "@/components/art/membership/FeeMarks";
 import { JourneyLine, JourneyRing } from "@/components/art/membership/JourneyRail";
+import { NowAndLater } from "@/components/art/membership/NowAndLater";
 import { ThreeArcs } from "@/components/art/membership/ThreeArcs";
 import { TwoWays } from "@/components/art/membership/TwoWays";
 import { Faq } from "@/components/site/Faq";
+import { MemberVoices } from "@/components/site/MemberVoices";
 import { ClosingCall, Disclosure, PageIntro } from "@/components/site/PageParts";
 import { TierLedger } from "@/components/site/TierLedger";
-import { Check, Section, SectionHeading } from "@/components/ui";
+import { Check, Section, SectionHeading, TextLink } from "@/components/ui";
 import { membership } from "@/content";
-import type { FaqTopic, Source } from "@/content/types";
+import type {
+  FaqTopic,
+  MembershipSectionHeading,
+  MembershipValueItem,
+  Source,
+} from "@/content/types";
 import { cn } from "@/lib/cn";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Membership",
   description:
-    "Three memberships from US$1,000,000, payable in US dollars or Bitcoin, covering preservation, long-term care, research and legacy planning.",
+    "Three memberships from US$1,000,000, payable in US dollars or Bitcoin: a plan for the people you love now, and preservation at −196 °C, long-term care and research for later.",
   path: "/membership",
 });
 
@@ -81,12 +88,74 @@ function AnswerSources({ sources }: { sources: Source[] }) {
   );
 }
 
+/**
+ * A section's heading and lede, laid out as SectionHeading lays them out,
+ * with the one link that leads on from the section under the lede.
+ */
+function HeadingWithLink({ id, heading }: { id: string; heading: MembershipSectionHeading }) {
+  return (
+    <div className="grid gap-6 lg:grid-cols-12 lg:gap-10">
+      <h2 id={id} className="type-h2 lg:col-span-6">
+        {heading.title}
+      </h2>
+      <div className="max-w-[36rem] lg:col-span-5 lg:col-start-8 lg:pt-2">
+        <p className="type-lede text-fathom">{heading.lede}</p>
+        {heading.link ? (
+          // Balanced, so a long label breaks between phrases rather than at a hyphen.
+          <p className="type-body mt-5 text-balance">
+            <TextLink href={heading.link.href} className="font-medium">
+              {heading.link.label}
+            </TextLink>
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** One side of the value section: its heading, then each thing it holds. */
+function ValueColumn({
+  id,
+  heading,
+  items,
+}: {
+  id: string;
+  heading: string;
+  items: MembershipValueItem[];
+}) {
+  return (
+    <div>
+      <h3 id={id} className="type-h3">
+        {heading}
+      </h3>
+      <ul aria-labelledby={id} className="mt-6 border-b border-abyss/14">
+        {items.map((item) => (
+          <li key={item.title} className="border-t border-abyss/14 py-7">
+            <h4 className="type-h4">{item.title}</h4>
+            <p className="type-body mt-2 max-w-[34rem] text-fathom">{item.body}</p>
+            {item.link ? (
+              <p className="type-small mt-3">
+                <TextLink href={item.link.href} className="font-medium text-abyss">
+                  {item.link.label}
+                </TextLink>
+              </p>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /*
- * The order follows the questions a visitor brings: what it costs, what the
- * fee buys, how joining works, then how the money moves, and last every
+ * The order follows the questions a visitor brings: what it costs, what it
+ * gives in life and what it keeps for later, how the three differ, where the
+ * fee goes, how joining works, then how the money moves, and last every
  * remaining question.
  */
 export default function MembershipPage() {
+  const { headings, value } = membership;
+
   return (
     <>
       <PageIntro
@@ -109,16 +178,41 @@ export default function MembershipPage() {
         </div>
       </Section>
 
+      {/*
+       * What membership gives, in the order a member has it: first what is
+       * theirs in life, then what is kept for later. The drawing is centred,
+       * so its middle falls between the two columns and each half stands over
+       * the column it pictures. The two futures close the section.
+       */}
+      <Section id="value" aria-labelledby="value-title" rule>
+        <SectionHeading id="value-title" title={value.title}>
+          {value.lede}
+        </SectionHeading>
+        <Reveal className="mx-auto mt-14 max-w-[34rem] lg:mt-20">
+          <NowAndLater />
+        </Reveal>
+        <div className="mt-10 grid gap-x-10 gap-y-14 md:grid-cols-2 lg:mt-14">
+          <ValueColumn id="value-now" heading={value.now.heading} items={value.now.items} />
+          <ValueColumn id="value-later" heading={value.later.heading} items={value.later.items} />
+        </div>
+        <div className="mt-14 max-w-[44rem] lg:mt-20">
+          <p className="type-lede text-abyss">{value.close}</p>
+          <p className="type-body mt-5">
+            <TextLink href={value.link.href} className="font-medium">
+              {value.link.label}
+            </TextLink>
+          </p>
+        </div>
+      </Section>
+
       <Section id="compare" aria-labelledby="compare-title" rule>
-        <h2 id="compare-title" className="type-h2">
-          Side by side
-        </h2>
+        <HeadingWithLink id="compare-title" heading={headings.compare} />
         {/* relative: keeps the visually hidden labels inside the scroll area */}
-        <p className="type-small mt-4 text-fathom md:hidden">Scroll sideways to see all three.</p>
+        <p className="type-small mt-10 text-fathom md:hidden">Scroll sideways to see all three.</p>
         <div
           className="relative mt-6 overflow-x-auto md:mt-12 lg:mt-16"
           role="region"
-          aria-labelledby="compare-title"
+          aria-label="The three memberships, side by side"
           tabIndex={0}
         >
           <table className="w-full min-w-[44rem] border-collapse text-left">
@@ -186,9 +280,7 @@ export default function MembershipPage() {
       </Section>
 
       <Section id="joining" aria-labelledby="joining-title" rule>
-        <SectionHeading id="joining-title" title="How joining works">
-          Five steps, taken at your pace. You can stop at any of them.
-        </SectionHeading>
+        <HeadingWithLink id="joining-title" heading={headings.joining} />
         {/*
          * The path: a ring beside each step and a line down to the next. The
          * ring sits level with the step's title; --ring-top is its offset from
@@ -246,6 +338,13 @@ export default function MembershipPage() {
         </Reveal>
       </Section>
 
+      {/*
+       * Members, their families and advisers, in their own words, once real,
+       * consented words exist in voices.ts. Until then this renders nothing,
+       * and nothing on this page stands in for it.
+       */}
+      <MemberVoices title={headings.voices.title} lede={headings.voices.lede} />
+
       <Section id="payment" aria-labelledby="payment-title" rule>
         <div className="grid gap-x-10 gap-y-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
@@ -275,10 +374,8 @@ export default function MembershipPage() {
       </Section>
 
       <Section id="questions" aria-labelledby="questions-title" rule>
-        <h2 id="questions-title" className="type-h2">
-          Questions, answered plainly
-        </h2>
-        <div className="mt-12 space-y-14 lg:mt-16">
+        <HeadingWithLink id="questions-title" heading={headings.questions} />
+        <div className="mt-14 space-y-14 lg:mt-20">
           {topics.map((topic) => {
             const items = membership.faq.filter((item) => item.topic === topic.id);
             if (items.length === 0) return null;

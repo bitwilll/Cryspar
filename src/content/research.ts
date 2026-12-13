@@ -20,6 +20,12 @@ import type { ResearchContent } from "./types";
  *   changing that sentence.
  * - The principles are proposals for the founder to review. They name no
  *   committee, person or date on purpose.
+ * - The intro's last sentence, that part of every membership fee funds this
+ *   research, restates membership.ts (feeCovers, "Gene-editing research").
+ *   If the fee terms change there, change it here too.
+ * - The section headings live in `headings`, so every line of copy on the
+ *   page is in this file. Ledes say why a section matters to the reader;
+ *   they make no claim the section itself does not source.
  * - Sources are listed in the order of their first citation on the page, so
  *   the citation numbers run in reading order. Every source is cited at least
  *   once. Links and bibliographic details were checked on 2026-11-28 and
@@ -27,8 +33,8 @@ import type { ResearchContent } from "./types";
  */
 export const research: ResearchContent = {
   intro: {
-    title: "Why a preservation company studies gene editing",
-    lede: "Cryopreservation holds the body still. Repair would come after, and one of the tools it could draw on is moving fast: gene editing went from a 2012 discovery to a licensed medicine in eleven years. It already gives researchers better laboratory models, and it may help build repair tools that do not exist yet.",
+    title: "What gene editing could do for preservation",
+    lede: "Preservation holds the body still; repair would come after, and one tool it could draw on is moving fast. Gene editing went from a 2012 discovery to a licensed medicine in eleven years. Part of every membership fee funds our own research into how it could help.",
   },
 
   primer: [
@@ -198,6 +204,32 @@ export const research: ResearchContent = {
       body: "We will submit research that involves human cells, samples or data to independent ethical review before it begins. We will follow the law of each country where the work takes place, and will report what the reviewers ask us to change.",
     },
   ],
+
+  headings: {
+    primer: { title: "What gene editing is, and what it already does" },
+    pace: {
+      title: "Eleven years from discovery to medicine",
+      lede: "Preservation is a way of giving medicine time. Here is what one field has done since 2012, drawn to scale, every step with its source.",
+    },
+    questions: {
+      title: "Four questions we are pursuing, and why",
+      lede: "Three aim at what preservation still needs: less injury from cold and cryoprotectants, and better measures of what survives. The fourth asks what future medicine could use. Beside each, how far the field has come.",
+      link: { href: "/science#open-problems", label: "See the four open problems in preservation" },
+    },
+    frontier: {
+      title: "What gene editing cannot do yet",
+      lede: "The limits matter as much as the pace. Here are three frontiers the field has yet to cross, and where the work stands on each.",
+    },
+    principles: {
+      title: "How the research is conducted",
+      lede: "The rules we hold ourselves to, whatever the science turns out to allow.",
+    },
+  },
+
+  closing: {
+    body: "A private consultation is one conversation with no obligation. Ask about the research, or anything else here, and bring your physician or anyone whose judgment you trust.",
+    secondary: { href: "/the-choice", label: "See how a plan provides for both\u00a0futures" },
+  },
 
   sources: [
     {

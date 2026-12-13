@@ -1,28 +1,46 @@
 import { LetterForward } from "@/components/art/legacy/LetterForward";
 import { OnePlanTwoBranches } from "@/components/art/legacy/OnePlanTwoBranches";
 import { Reveal } from "@/components/art/Reveal";
-import { Faq } from "@/components/site/Faq";
 import {
+  Cite,
+  CompanyCase,
   ContinuityColumns,
+  FutureCases,
   InstrumentList,
-  OutcomeList,
+  MembershipPlans,
   PlanSteps,
   WhoHoldsWhat,
 } from "@/components/site/LegacyParts";
+import { Faq } from "@/components/site/Faq";
+import { MemberVoices } from "@/components/site/MemberVoices";
 import { ClosingCall, Disclosure, PageIntro, SourceList } from "@/components/site/PageParts";
-import { ButtonLink, Section, SectionHeading, buttonStyles } from "@/components/ui";
-import { legacy } from "@/content";
+import { ButtonLink, Section, SectionHeading, TextLink, buttonStyles } from "@/components/ui";
+import { legacy, membership } from "@/content";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Legacy planning",
   description:
-    "Wills, directives, non-custodial Bitcoin inheritance with BitWill, and a revival reserve: a plan for the people you love now, and for the future you hope to see.",
+    "A plan that provides for the people you love first, with your own counsel and BitWill, and keeps something waiting in case you return, as far as the law allows.",
   path: "/legacy",
 });
 
+/**
+ * /legacy. The page leads with what the reader wants: the people they love,
+ * provided for in either future. Then the law that shapes the plan, the parts
+ * and who keeps each one, what each membership puts in place, BitWill, the
+ * letters, and the questions a family and a lawyer will ask.
+ *
+ * Section ids other pages may link to: outcomes, premise, instruments,
+ * memberships, bitwill, letters, questions, sources.
+ */
 export default function LegacyPage() {
-  const { bitwill, continuity, letters } = legacy;
+  const { futures, continuity, bitwill, byMembership, letters, questions, closing, sources } = legacy;
+
+  /* The comparison rows the page names, in its order. A row renamed on /membership simply drops out. */
+  const planRows = byMembership.rows.flatMap((label) =>
+    membership.comparison.filter((row) => row.label === label),
+  );
 
   return (
     <>
@@ -41,13 +59,32 @@ export default function LegacyPage() {
       </PageIntro>
 
       {/*
-       * The two kinds of continuity open the section; the legal reasoning
-       * behind them follows, for the reader and for their counsel.
+       * The two futures come first: whichever one comes, the people you love
+       * are provided for.
        */}
-      <Section id="premise" aria-labelledby="premise-title">
+      <Section id="outcomes" aria-labelledby="outcomes-title">
+        <SectionHeading id="outcomes-title" title={futures.title}>
+          {futures.lede}
+        </SectionHeading>
+        <FutureCases cases={futures.cases} sources={sources} className="mt-14 lg:mt-20" />
+        <div className="mt-10 grid gap-x-10 gap-y-5 lg:mt-12 lg:grid-cols-12">
+          <p className="type-lede max-w-[40rem] text-abyss lg:col-span-7">{futures.note}</p>
+          <div className="lg:col-span-4 lg:col-start-9 lg:pt-1.5">
+            <TextLink href={futures.link.href} className="font-medium">
+              {futures.link.label}
+            </TextLink>
+          </div>
+        </div>
+      </Section>
+
+      {/*
+       * The two kinds of continuity, then the legal reasoning behind them, for
+       * the reader and for their counsel.
+       */}
+      <Section id="premise" aria-labelledby="premise-title" rule>
         <div className="grid gap-x-10 gap-y-6 lg:grid-cols-12">
           <h2 id="premise-title" className="type-h2 lg:col-span-5">
-            Why a legacy plan has two parts
+            {continuity.title}
           </h2>
           <p className="type-lede max-w-[36rem] text-fathom lg:col-span-6 lg:col-start-7 lg:pt-2">
             {continuity.lede}
@@ -58,20 +95,38 @@ export default function LegacyPage() {
           <h3 className="type-h3 lg:col-span-5">Where the law stands</h3>
           <div className="prose-flow type-body max-w-[38rem] text-abyss/90 lg:col-span-6 lg:col-start-7">
             {legacy.premise.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
+              <p key={paragraph.text}>
+                {paragraph.text}
+                <Cite ids={paragraph.sourceIds} sources={sources} />
+              </p>
             ))}
           </div>
         </div>
       </Section>
 
       <Section id="instruments" aria-labelledby="instruments-title" rule>
-        <SectionHeading id="instruments-title" title="The four parts of a plan">
-          Each part has a clear keeper, and none of them is asked to hold more than it should.
+        <SectionHeading id="instruments-title" title={legacy.instrumentsHeading.title}>
+          {legacy.instrumentsHeading.lede}
         </SectionHeading>
         <div className="mt-14 lg:mt-20">
-          <InstrumentList instruments={legacy.instruments} detailed />
+          <InstrumentList instruments={legacy.instruments} sources={sources} detailed />
         </div>
         <WhoHoldsWhat className="mt-16 lg:mt-24" />
+        <CompanyCase item={legacy.companies} sources={sources} className="mt-16 lg:mt-24" />
+      </Section>
+
+      <Section id="memberships" aria-labelledby="memberships-title" rule>
+        <SectionHeading id="memberships-title" title={byMembership.title}>
+          {byMembership.lede}
+        </SectionHeading>
+        <MembershipPlans tiers={membership.tiers} rows={planRows} className="mt-14 lg:mt-20" />
+        <div className="mt-9 flex flex-wrap gap-x-8 gap-y-3">
+          {byMembership.links.map((link) => (
+            <TextLink key={link.href} href={link.href} className="font-medium">
+              {link.label}
+            </TextLink>
+          ))}
+        </div>
       </Section>
 
       <Section id="bitwill" aria-labelledby="bitwill-title">
@@ -81,7 +136,10 @@ export default function LegacyPage() {
               <h2 id="bitwill-title" className="type-h2">
                 {bitwill.title}
               </h2>
-              <p className="type-lede mt-6 text-fathom">{bitwill.lede}</p>
+              <p className="type-lede mt-6 text-fathom">
+                {bitwill.lede}
+                <Cite ids={bitwill.sourceIds} sources={sources} />
+              </p>
               <a
                 href="https://bitwill.com"
                 target="_blank"
@@ -111,17 +169,11 @@ export default function LegacyPage() {
         </div>
       </Section>
 
-      <Section id="outcomes" aria-labelledby="outcomes-title" rule>
-        <SectionHeading id="outcomes-title" title="A plan that holds, whatever comes">
-          Built to work in every case, starting with the people you love.
-        </SectionHeading>
-        <OutcomeList outcomes={legacy.outcomes} />
-      </Section>
-
       {/*
        * Letters: the one thing on this page a visitor can do today, in the
-       * portal preview. The drawing stands first on wide screens; the words
-       * come first everywhere else, and first for assistive technology.
+       * portal preview, and the conversation that comes before any letter.
+       * The drawing stands first on wide screens; the words come first
+       * everywhere else, and first for assistive technology.
        */}
       <Section id="letters" aria-labelledby="letters-title" rule>
         <div className="grid items-center gap-x-10 gap-y-12 lg:grid-cols-12">
@@ -134,6 +186,12 @@ export default function LegacyPage() {
               {letters.action}
             </ButtonLink>
             <p className="type-small mt-4 max-w-[34rem] text-fathom">{letters.note}</p>
+            <div className="mt-10 max-w-[34rem] border-t border-abyss/12 pt-8">
+              <p className="type-body text-abyss/90">{letters.family.text}</p>
+              <TextLink href={letters.family.link.href} className="mt-3 inline-block font-medium">
+                {letters.family.link.label}
+              </TextLink>
+            </div>
           </div>
           <Reveal className="max-w-[24rem] sm:max-w-[28rem] lg:col-span-5 lg:col-start-1 lg:row-start-1 lg:max-w-none">
             <LetterForward />
@@ -141,13 +199,19 @@ export default function LegacyPage() {
         </div>
       </Section>
 
+      {/* Consented words from members and their families. Renders nothing until there are some. */}
+      <MemberVoices limit={2} />
+
       <Section id="questions" aria-labelledby="questions-title" rule>
         <div className="grid gap-10 lg:grid-cols-12">
           <h2 id="questions-title" className="type-h2 lg:col-span-4">
-            Questions your lawyer will ask
+            {questions.title}
           </h2>
           <div className="lg:col-span-7 lg:col-start-6">
-            <Faq items={legacy.faq} />
+            <Faq items={legacy.faq} sources={sources} basePath="/legacy" />
+            <TextLink href={questions.link.href} className="mt-8 inline-block font-medium">
+              {questions.link.label}
+            </TextLink>
             <div className="mt-14">
               <Disclosure>{legacy.disclosure}</Disclosure>
             </div>
@@ -155,20 +219,25 @@ export default function LegacyPage() {
         </div>
       </Section>
 
-      {legacy.sources.length > 0 ? (
+      {sources.length > 0 ? (
         <Section id="sources" aria-labelledby="sources-title" rule>
           <div className="grid gap-x-10 gap-y-10 lg:grid-cols-12">
             <h2 id="sources-title" className="type-h2 lg:col-span-4">
               Sources
             </h2>
             <div className="lg:col-span-7 lg:col-start-6">
-              <SourceList sources={legacy.sources} />
+              <SourceList sources={sources} />
             </div>
           </div>
         </Section>
       ) : null}
 
-      <ClosingCall />
+      <ClosingCall
+        title={closing.title}
+        body={closing.body}
+        action={closing.action}
+        secondary={closing.secondary}
+      />
     </>
   );
 }

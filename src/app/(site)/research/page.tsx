@@ -1,6 +1,7 @@
 import { Reveal } from "@/components/art/Reveal";
 import { GuidedEdit } from "@/components/art/research/GuidedEdit";
 import { HelixHorizon } from "@/components/art/research/HelixHorizon";
+import { PrincipleMark } from "@/components/art/research/PrincipleMarks";
 import { ClosingCall, PageIntro, SourceList } from "@/components/site/PageParts";
 import { AimList, FrontierList, PaceTimeline } from "@/components/site/ResearchParts";
 import { SourceMarks } from "@/components/site/SourceMarks";
@@ -11,11 +12,12 @@ import { pageMetadata } from "@/lib/site";
 export const metadata = pageMetadata({
   title: "Gene-editing research",
   description:
-    "Why a preservation company studies gene editing: four research questions, the pace of the wider field and the frontier ahead, with sources.",
+    "What gene editing could do for preservation: four research questions, the pace of the wider field and the frontier ahead, with sources.",
   path: "/research",
 });
 
 export default function ResearchPage() {
+  const { headings } = research;
   return (
     <>
       <PageIntro
@@ -27,7 +29,7 @@ export default function ResearchPage() {
       <Section id="primer" aria-labelledby="primer-title">
         <div className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
           <h2 id="primer-title" className="type-h2 lg:col-span-5">
-            What gene editing is
+            {headings.primer.title}
           </h2>
           <div className="prose-flow type-body max-w-[38rem] text-abyss/90 lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:pt-3">
             {research.primer.map((paragraph) => (
@@ -50,9 +52,8 @@ export default function ResearchPage() {
       </Section>
 
       <Section id="pace" aria-labelledby="pace-title" rule>
-        <SectionHeading id="pace-title" title="Eleven years from discovery to medicine">
-          How far the wider field has come, step by step and drawn to scale. Every step is
-          published, with its source.
+        <SectionHeading id="pace-title" title={headings.pace.title}>
+          {headings.pace.lede}
         </SectionHeading>
         <div className="mt-14 lg:mt-20">
           <PaceTimeline
@@ -67,17 +68,22 @@ export default function ResearchPage() {
       </Section>
 
       <Section id="questions" aria-labelledby="questions-title" rule>
-        <SectionHeading id="questions-title" title="Four questions we are pursuing">
-          Beside each one is how far the wider field has already come.
+        <SectionHeading id="questions-title" title={headings.questions.title}>
+          {headings.questions.lede}
         </SectionHeading>
         <div className="mt-14 lg:mt-20">
           <AimList aims={research.aims} sources={research.sources} />
         </div>
+        <p className="type-body mt-10">
+          <TextLink href={headings.questions.link.href} className="font-medium">
+            {headings.questions.link.label}
+          </TextLink>
+        </p>
       </Section>
 
       <Section id="frontier" aria-labelledby="frontier-title" rule>
-        <SectionHeading id="frontier-title" title="What gene editing cannot do yet">
-          Three frontiers the field has yet to cross, and where the work stands on each.
+        <SectionHeading id="frontier-title" title={headings.frontier.title}>
+          {headings.frontier.lede}
         </SectionHeading>
         <div className="mt-14 lg:mt-20">
           <FrontierList items={research.frontier} sources={research.sources} />
@@ -85,17 +91,18 @@ export default function ResearchPage() {
       </Section>
 
       <Section id="principles" aria-labelledby="principles-title" rule>
-        <SectionHeading id="principles-title" title="How the research is conducted">
-          The rules we hold ourselves to, whatever the science turns out to allow.
+        <SectionHeading id="principles-title" title={headings.principles.title}>
+          {headings.principles.lede}
         </SectionHeading>
-        <ul className="mt-14 grid gap-x-10 border-b border-abyss/14 md:grid-cols-2 lg:mt-20">
-          {research.principles.map((principle) => (
+        <Reveal as="ul" className="mt-14 grid gap-x-10 border-b border-abyss/14 md:grid-cols-2 lg:mt-20">
+          {research.principles.map((principle, index) => (
             <li key={principle.title} className="border-t border-abyss/14 py-8 lg:py-10">
+              <PrincipleMark index={index} order={index * 1.5} className="mb-5 size-14" />
               <h3 className="type-h3">{principle.title}</h3>
               <p className="type-body mt-3 max-w-[34rem] text-fathom">{principle.body}</p>
             </li>
           ))}
-        </ul>
+        </Reveal>
       </Section>
 
       <Section id="sources" aria-labelledby="sources-title" rule>
@@ -118,7 +125,7 @@ export default function ResearchPage() {
         </div>
       </Section>
 
-      <ClosingCall />
+      <ClosingCall body={research.closing.body} secondary={research.closing.secondary} />
     </>
   );
 }

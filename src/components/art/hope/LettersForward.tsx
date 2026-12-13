@@ -14,8 +14,8 @@ const SUN_X = 318;
  * opening or being read, and no one is drawn. The words beside the drawing
  * say what it stands for, so it carries no label.
  *
- * Used beside "Letters forward" on the home page and on /hope. (The portal
- * keeps `LetterAfloat`.)
+ * Used beside the letters section on the home page and on /hope. (The
+ * portal keeps `LetterAfloat`.)
  *
  * Motion: the horizon draws, then the letter, its flap, its folds and its
  * reflection, then the seal and the wake behind it; last the sun rises and

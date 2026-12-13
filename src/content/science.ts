@@ -57,12 +57,16 @@ import type { ScienceContent } from "./types";
 
 export const science: ScienceContent = {
   intro: {
-    title: "How preservation holds time still",
-    lede: "Cryopreservation tries to hold the structure of the brain and body so still, for so long, that a future medicine might one day repair it. At −196 °C the chemistry of decay effectively stops, so what has been preserved can wait for decades or longer.",
+    title: "Holding time still while medicine moves forward",
+    lede: "Preservation is a way of giving medicine time. At −196 °C the chemistry of decay effectively stops, so what has been preserved can wait for decades or longer, for a medicine that might one day repair it. Here is how it is done, what has been shown and what is still being worked on.",
   },
 
   vitrification: {
-    title: "Why ice is the problem, and glass the aim",
+    title: "Ice harms tissue. Glass holds it still.",
+    lede: {
+      text: "The whole procedure rests on this principle, which is already routine at small scale: fertility clinics use it to store human eggs and embryos.",
+      sourceIds: ["asrm-2013", "rienzi-2017"],
+    },
     paragraphs: [
       {
         text: "Water expands and forms crystals as it freezes. In living tissue, ice usually forms first outside the cells. It draws water out of them and leaves them crowded into narrowing channels of concentrated salts, which injures them. If cooling is too fast for water to leave, ice forms inside the cells instead, which is usually lethal. In an organ, growing crystals also disrupt the fine structure between cells.",
@@ -80,8 +84,12 @@ export const science: ScienceContent = {
   },
 
   stagesHeading: {
-    title: "Four stages, in order",
-    lede: "Each stage is colder than the last, and each protects the one after it.",
+    title: "What happens, stage by stage",
+    lede: "Here is how that principle becomes a procedure. Once legal death has been pronounced, four stages follow, each colder than the last and each protecting the one after it.",
+    link: {
+      href: "/how-it-works",
+      label: "How it works, from a first conversation to long-term care",
+    },
   },
 
   stages: [
@@ -145,7 +153,7 @@ export const science: ScienceContent = {
 
   scale: {
     title: "From a single cell to whole organs",
-    lede: "Each rung is a reported result, with its source, ordered by size from single cells to whole organs.",
+    lede: "The first question is whether life can come through deep cold at all. Each rung is a reported result in which it did, with its source, smallest first.",
     rungs: [
       {
         id: "sperm",
@@ -215,12 +223,12 @@ export const science: ScienceContent = {
       },
     ],
     close:
-      "These are results from single cells to whole organs in animals. They show that the cold already holds life and structure still.",
+      "These are results in human cells and embryos, and in animal tissue and organs. They show that the cold can already hold life still, at a scale that keeps growing.",
   },
 
   evidence: {
     title: "What has been shown, and where the frontier is",
-    lede: "Every claim links to its source. One column holds what has been shown; the other, the open questions researchers are working on now.",
+    lede: "Every claim links to its source, so you and your physician can check it. One column holds what has been shown; the other, what researchers are working on now.",
   },
 
   ledger: {
@@ -297,8 +305,12 @@ export const science: ScienceContent = {
   },
 
   frontier: {
-    title: "Four open problems, and where each stands",
-    lede: "The work ahead, problem by problem. Preservation keeps the possibility open while it goes on.",
+    title: "Four open problems, and the progress on each",
+    lede: "What would still need solving, and how far each problem has come. Preservation holds the possibility open while the work goes on.",
+    link: {
+      href: "/research#questions",
+      label: "See the four questions our gene-editing research is asking",
+    },
     problems: [
       {
         id: "rewarming",
@@ -343,6 +355,11 @@ export const science: ScienceContent = {
     title: "Why hope is reasonable",
     body: "This page shows what the cold already keeps. The wider case, from the history of medicine to the work under way now, is set out with its sources on one page.",
     action: "Read the case for hope",
+  },
+
+  closing: {
+    body: "A private consultation is one conversation with no obligation. Bring your physician and every question this page raises; we answer plainly, from what is established to where the frontier is.",
+    secondary: { href: "/the-choice", label: "See how a plan provides for both\u00a0futures" },
   },
 
   glossary: [

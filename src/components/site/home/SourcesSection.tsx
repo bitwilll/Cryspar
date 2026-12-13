@@ -10,9 +10,9 @@ import { homeSources } from "./sources";
  * so one number always stands for one source.
  *
  * A quiet section: the heading and one small line, then the list. On wide
- * screens the list runs in two columns, read down the first and then the
- * second, so the page reaches its closing without a long column of
- * references. An entry never splits between the two.
+ * screens the list runs in columns, two from `lg` and three from `xl`, read
+ * down each in turn, so the page reaches its closing without a long column of
+ * references. An entry never splits between two columns.
  */
 export function SourcesSection() {
   const { sourcesHeading } = site;
@@ -23,7 +23,7 @@ export function SourcesSection() {
         {sourcesHeading.title}
       </h2>
       <p className="type-small mt-5 max-w-[26rem] text-fathom">{sourcesHeading.lede}</p>
-      <div className="mt-12 lg:mt-14 lg:columns-2 lg:gap-x-10 [&_li]:break-inside-avoid">
+      <div className="mt-12 lg:mt-14 lg:columns-2 lg:gap-x-10 xl:columns-3 [&_li]:break-inside-avoid">
         <SourceList sources={homeSources} />
       </div>
     </Section>

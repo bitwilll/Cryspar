@@ -5,12 +5,18 @@
  * is passed through once so the number and its unit can never be split across
  * two lines. Import content from "@/content", not from the individual files.
  */
+import { about as rawAbout } from "./about";
+import { families as rawFamilies } from "./families";
 import { hope as rawHope } from "./hope";
+import { howItWorks as rawHowItWorks } from "./how-it-works";
 import { legacy as rawLegacy } from "./legacy";
 import { membership as rawMembership } from "./membership";
+import { questions as rawQuestions } from "./questions";
 import { research as rawResearch } from "./research";
 import { science as rawScience } from "./science";
 import { site as rawSite } from "./site";
+import { theChoice as rawTheChoice } from "./the-choice";
+import { voices as rawVoices } from "./voices";
 
 const NBSP = " ";
 
@@ -35,3 +41,9 @@ export const research = polish(rawResearch);
 export const membership = polish(rawMembership);
 export const legacy = polish(rawLegacy);
 export const hope = polish(rawHope);
+export const howItWorks = polish(rawHowItWorks);
+export const theChoice = polish(rawTheChoice);
+export const families = polish(rawFamilies);
+export const questions = polish(rawQuestions);
+export const about = polish(rawAbout);
+export const voices = polish(rawVoices);

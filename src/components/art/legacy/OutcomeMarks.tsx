@@ -3,25 +3,26 @@ import { Mark, Onward, loop, step } from "../primitives";
 import { arrive } from "./motion";
 
 /**
- * One sign for each of the three cases the plan holds through, in the order
- * of `outcomes` in src/content/legacy.ts. They accompany each case's heading,
- * so they carry no label.
+ * One sign for each of the three cases the plan holds through. Indexes 0 and
+ * 1 are the two futures, in the order of `futures.cases` in
+ * src/content/legacy.ts; index 2 is `companies`, shown under who holds what.
+ * They accompany each case's heading, so they carry no label.
  *
- * - Provided for, from the start: one line divides and reaches three ends,
- *   each filled in. This is what the plan secures first: the people it
- *   provides for.
- * - If you return: the closed box, and a line still being drawn toward open
- *   sky. The box is the reserve that waits. Nothing is shown arriving or
- *   opening, and nothing comes back along the line. There is no dawn here:
- *   dawn never pictures an outcome, and none of the three signs is warmer
- *   than the others.
+ * - If revival never becomes possible: one line divides and reaches three
+ *   ends, each filled in. This is what the plan secures first, in either
+ *   future: the people it provides for.
+ * - If revival becomes possible: the closed box, and a line still being
+ *   drawn toward open sky. The box is the reserve that waits. Nothing is
+ *   shown arriving or opening, and nothing comes back along the line. There
+ *   is no dawn here: dawn never pictures an outcome, and none of the three
+ *   signs is warmer than the others.
  * - If a company no longer exists: a line runs whole from one point to the
  *   next, past a place that is only an outline. The plan does not pass
  *   through the outline, so it does not depend on it.
  *
- * Motion: the three draw one after another. Then the dashes from the reserve
- * keep travelling out toward open sky, and the outline of the company comes
- * and goes while the line stays whole.
+ * Motion: each draws in its turn. Then the dashes from the reserve keep
+ * travelling out toward open sky, and the outline of the company comes and
+ * goes while the line stays whole.
  */
 export function OutcomeMark({ index, className }: { index: number; className?: string }) {
   const place = (part: number) => index * 2.5 + part * 0.8;

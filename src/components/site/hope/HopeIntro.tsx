@@ -2,16 +2,42 @@ import { FirstLight } from "@/components/art/hope/FirstLight";
 import { PageIntro } from "@/components/site/PageParts";
 import { Container } from "@/components/ui";
 import { hope } from "@/content";
+import { HopeMarks } from "../HopeParts";
 
 export type HopeContentsEntry = { id: string; title: string };
 
 /**
- * The opening of /hope: the title and lede beside first light breaking the
- * horizon, the page's one orchestrated drawing, which plays as the page
- * opens. On wide screens the drawing runs out to the right edge of the
- * window, so the horizon carries on past the page. A soft warm glow sits
- * behind the sun only; it has faded to nothing by the drawing's nearest
- * edges, so no edge of it ever shows.
+ * Three figures to hold on to, under the lede: a number set large, and the
+ * sourced fact behind it, so the first thing a careful reader meets is
+ * evidence rather than adjectives. Each fact is told again, in full, further
+ * down the page. On phones the figures stand one above the other; from `sm`
+ * up they share one row under a single hairline.
+ */
+function Figures() {
+  return (
+    <dl className="grid gap-y-6 border-t border-abyss/14 pt-6 sm:grid-cols-3 sm:gap-x-8">
+      {hope.intro.figures.map((item) => (
+        <div key={item.id}>
+          <dt className="type-figure text-[1.75rem] leading-none text-abyss lg:text-[2rem]">
+            {item.figure}
+          </dt>
+          <dd className="type-small mt-2.5 max-w-[24rem] text-pretty text-fathom">
+            {item.text}
+            <HopeMarks ids={item.sourceIds} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/**
+ * The opening of /hope: the title, the lede and three sourced figures beside
+ * first light breaking the horizon, the page's one orchestrated drawing,
+ * which plays as the page opens. On wide screens the drawing runs out to the
+ * right edge of the window, so the horizon carries on past the page. A soft
+ * warm glow sits behind the sun only; it has faded to nothing by the
+ * drawing's nearest edges, so no edge of it ever shows.
  *
  * Under it, a quiet list of the page's sections, for a reader who came for
  * one part of the case. No dots, no numbers: the sections are an argument,
@@ -34,7 +60,9 @@ export function HopeIntro({ contents }: { contents: HopeContentsEntry[] }) {
             <FirstLight play className="relative" />
           </div>
         }
-      />
+      >
+        <Figures />
+      </PageIntro>
 
       <Container>
         <nav

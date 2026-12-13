@@ -15,8 +15,13 @@ import type { HopeMoment, MembershipFaqItem, Source } from "@/content/types";
  * so the list takes each id once, whichever module holds it.
  */
 
-/** How many items of each evidence column the home page shows. */
-export const LEDGER_LIMIT = 3;
+/**
+ * How many items of each evidence column the home page shows. Two: the brain
+ * in the cold comes back in the three fields further down, so the home page
+ * shows it once there instead of twice. Cells recovering after circulation
+ * stops are told on /science and /hope. /science shows every item.
+ */
+export const LEDGER_LIMIT = 2;
 
 function byYear(moments: HopeMoment[]): HopeMoment[] {
   return [...moments].sort((a, b) => a.year - b.year);
@@ -55,7 +60,6 @@ function citedIds(): string[] {
     ...ledger.established.slice(0, LEDGER_LIMIT).flatMap((item) => item.sourceIds),
     ...ledger.frontier.slice(0, LEDGER_LIMIT).flatMap((item) => item.sourceIds),
     ...hope.tracks.fields.flatMap((field) => field.points.flatMap((point) => point.sourceIds)),
-    ...hope.vision.directions.flatMap((direction) => direction.sourceIds),
     ...lineageMoments().flatMap((moment) => moment.sourceIds),
     ...homeQuestions().flatMap((item) => item.sourceIds ?? []),
   ];

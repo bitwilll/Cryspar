@@ -3,13 +3,15 @@ import { EvidenceLedger } from "@/components/site/EvidenceLedger";
 import { Hero } from "@/components/site/Hero";
 import { ContinuitySection } from "@/components/site/home/ContinuitySection";
 import { FieldsSection } from "@/components/site/home/FieldsSection";
+import { HowItWorksSection } from "@/components/site/home/HowItWorksSection";
 import { LettersSection } from "@/components/site/home/LettersSection";
 import { LineageSection } from "@/components/site/home/LineageSection";
 import { LineSection } from "@/components/site/home/LineSection";
+import { SectionLinks } from "@/components/site/home/parts";
 import { QuestionsSection } from "@/components/site/home/QuestionsSection";
 import { LEDGER_LIMIT, homeSources } from "@/components/site/home/sources";
 import { SourcesSection } from "@/components/site/home/SourcesSection";
-import { VisionSection } from "@/components/site/home/VisionSection";
+import { MemberVoices } from "@/components/site/MemberVoices";
 import { ClosingCall, Disclosure } from "@/components/site/PageParts";
 import { AimTeasers } from "@/components/site/ResearchParts";
 import { TierLedger } from "@/components/site/TierLedger";
@@ -28,12 +30,14 @@ export const metadata = pageMetadata({
 /*
  * The home page is one visit, told as one morning (strategy 3.2):
  * wonder (the hero); the reframe that makes hope reasonable (the moving line);
- * proof, process, momentum and Cryspar's own part (the evidence, the descent,
- * three fields, the research); the goal, vividly (where the work is heading);
- * love, then agency (two kinds of continuity, letters forward); the price,
- * once the value is clear (membership); belonging (the lineage); the hardest
- * question answered first (questions); the sources; and an end in light (the
- * closing).
+ * proof (the evidence); love, and a decision that holds either way (the two
+ * futures a plan provides for); the whole path, so nothing about it is unknown
+ * (how it works, in three parts), with its second part shown stage by stage
+ * (the descent); momentum and Cryspar's own part (three fields, the research);
+ * agency (letters forward); the words of members, once there are any; the
+ * price, once the value is clear (membership); belonging (the lineage); the
+ * hardest questions answered first (questions); the sources; and an end in
+ * light (the closing).
  *
  * Dense sections carry a hairline above them. Airy ones, each with one idea
  * and room around it, do not.
@@ -68,6 +72,10 @@ export default function HomePage() {
         </p>
       </Section>
 
+      <ContinuitySection />
+
+      <HowItWorksSection />
+
       <DescentBand
         title={site.descentHeading.title}
         lede={site.descentHeading.lede}
@@ -91,11 +99,18 @@ export default function HomePage() {
         </p>
       </Section>
 
-      <VisionSection />
-
-      <ContinuitySection />
-
       <LettersSection />
+
+      {/*
+       * Testimonials, just before the prices: shown only once real members,
+       * families or advisers have given their words and written consent
+       * (src/content/voices.ts). Until then this renders nothing.
+       */}
+      <MemberVoices
+        limit={3}
+        title={site.voicesHeading.title}
+        lede={site.voicesHeading.lede}
+      />
 
       <Section id="membership" aria-labelledby="membership-title" rule>
         <SectionHeading id="membership-title" title={site.membershipHeading.title}>
@@ -111,11 +126,10 @@ export default function HomePage() {
         <div className="mt-8">
           <Disclosure>{membership.disclosure}</Disclosure>
         </div>
-        <p className="type-body mt-10">
-          <TextLink href={site.membershipHeading.link.href} className="font-medium">
-            {site.membershipHeading.link.label}
-          </TextLink>
-        </p>
+        <SectionLinks
+          links={[site.membershipHeading.link, site.membershipHeading.examples]}
+          className="mt-10"
+        />
       </Section>
 
       <LineageSection />
@@ -124,7 +138,7 @@ export default function HomePage() {
 
       <SourcesSection />
 
-      <ClosingCall />
+      <ClosingCall secondary={site.closingSecondary} />
     </>
   );
 }

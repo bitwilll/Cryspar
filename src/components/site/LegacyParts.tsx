@@ -1,4 +1,5 @@
 import { Reveal } from "@/components/art/Reveal";
+import { TierMark } from "@/components/art/TierMarks";
 import { ContinuityMark } from "@/components/art/legacy/ContinuityMarks";
 import {
   CopiesLane,
@@ -9,11 +10,16 @@ import {
 import { InstrumentMark } from "@/components/art/legacy/InstrumentMarks";
 import { OutcomeMark } from "@/components/art/legacy/OutcomeMarks";
 import { PlanStepMark, StepLink } from "@/components/art/legacy/PlanSteps";
+import { SourceMarks } from "@/components/site/SourceMarks";
 import { Status } from "@/components/ui";
 import type {
+  ComparisonRow,
   ContinuityColumn,
+  LegacyCase,
   LegacyInstrument,
   LegacyProvider,
+  Source,
+  Tier,
   TitledText,
 } from "@/content/types";
 import { cn } from "@/lib/cn";
@@ -26,14 +32,25 @@ const providerLabel: Record<LegacyProvider, string> = {
 };
 
 /**
+ * Numbered citations into the legacy page's own source list. `sources` is
+ * that list, so the numbers match it wherever the marks appear.
+ */
+export function Cite({ ids, sources }: { ids: string[]; sources: Source[] }) {
+  return <SourceMarks ids={ids} sources={sources} basePath="/legacy" />;
+}
+
+/**
  * The legacy instruments as ruled rows. Each one says who delivers it, because
  * who holds what is the whole point of the page.
  */
 export function InstrumentList({
   instruments,
+  sources,
   detailed = false,
 }: {
   instruments: LegacyInstrument[];
+  /** The page's source list. When given, each summary carries its citation marks. */
+  sources?: Source[];
   /** Show each instrument's points as well as its summary. */
   detailed?: boolean;
 }) {
@@ -57,7 +74,10 @@ export function InstrumentList({
             </div>
           </div>
           <div className="lg:col-span-7 lg:col-start-6">
-            <p className="type-body max-w-[38rem] text-abyss/90">{instrument.summary}</p>
+            <p className="type-body max-w-[38rem] text-abyss/90">
+              {instrument.summary}
+              {sources ? <Cite ids={instrument.sourceIds} sources={sources} /> : null}
+            </p>
             {detailed ? (
               <ul className="mt-5 max-w-[38rem] space-y-2.5">
                 {instrument.points.map((point) => (
@@ -135,8 +155,8 @@ export function ContinuityColumns({
 /**
  * The keepers, in the order the drawings are made to stand in. Every line
  * restates src/content/legacy.ts (the instruments, the BitWill principles and
- * the third outcome). If the content changes, change these with it, and check
- * the drawings in art/legacy/Holders.tsx still show the same thing.
+ * `companies`). If the content changes, change these with it, and check the
+ * drawings in art/legacy/Holders.tsx still show the same thing.
  *
  * The captions say what each keeper holds, not what it never holds. Do not add
  * a keys line here: the page states it once in the BitWill principles and
@@ -211,6 +231,128 @@ export function WhoHoldsWhat({ className }: { className?: string }) {
 }
 
 /**
+ * What happens if a company no longer exists, set as one more ruled row under
+ * who holds what, in the same columns as the parts of the plan above it.
+ */
+export function CompanyCase({
+  item,
+  sources,
+  className,
+}: {
+  item: LegacyCase;
+  sources: Source[];
+  className?: string;
+}) {
+  return (
+    <Reveal
+      className={cn(
+        "grid gap-x-10 gap-y-5 border-y border-abyss/14 py-8 lg:grid-cols-12 lg:py-10",
+        className,
+      )}
+    >
+      <div className="flex items-start gap-5 lg:col-span-4">
+        <OutcomeMark index={2} className="-mt-1 flex-none" />
+        <h3 className="type-h3">{item.title}</h3>
+      </div>
+      <p className="type-body max-w-[38rem] text-abyss/90 lg:col-span-7 lg:col-start-6">
+        {item.body}
+        <Cite ids={item.sourceIds} sources={sources} />
+      </p>
+    </Reveal>
+  );
+}
+
+/**
+ * The two futures the plan is written for, side by side on wide screens, each
+ * under its sign. The first is what the plan secures in either future.
+ */
+export function FutureCases({
+  cases,
+  sources,
+  className,
+}: {
+  cases: LegacyCase[];
+  sources: Source[];
+  className?: string;
+}) {
+  return (
+    <Reveal as="ul" className={cn("grid border-b border-abyss/14 lg:grid-cols-2", className)}>
+      {cases.map((item, index) => (
+        <li
+          key={item.title}
+          className={cn(
+            "border-t border-abyss/14 py-8 lg:py-10",
+            index === 0 ? "lg:pr-10" : "lg:border-l lg:pl-10",
+          )}
+        >
+          <OutcomeMark index={index} className="-ml-1 size-14!" />
+          <h3 className="type-h3 mt-5">{item.title}</h3>
+          <p className="type-body mt-3 max-w-[34rem] text-fathom">
+            {item.body}
+            <Cite ids={item.sourceIds} sources={sources} />
+          </p>
+        </li>
+      ))}
+    </Reveal>
+  );
+}
+
+/**
+ * What each membership puts in place for the plan: one column per membership,
+ * listing only what it includes. The values are the rows of
+ * `membership.comparison` the page names, so the two pages never disagree; a
+ * "—" (not included) is left out rather than shown. No prices: they stay on
+ * /membership, beside their terms.
+ */
+export function MembershipPlans({
+  tiers,
+  rows,
+  className,
+}: {
+  /** In the order horizon, meridian, continuum, matching the values in each row. */
+  tiers: Tier[];
+  rows: ComparisonRow[];
+  className?: string;
+}) {
+  return (
+    <Reveal className={cn("grid border-y border-abyss/14 lg:grid-cols-3", className)}>
+      {tiers.map((tier, index) => {
+        const items = rows
+          .map((row) => ({ label: row.label, value: row.values[index] }))
+          .filter((item) => item.value && item.value !== "—");
+        return (
+          <article
+            key={tier.id}
+            aria-labelledby={`plan-${tier.id}`}
+            className={cn(
+              "py-8 lg:py-10",
+              index === 0
+                ? "lg:pr-10"
+                : "border-t border-abyss/14 lg:border-t-0 lg:border-l lg:px-10 lg:last:pr-0",
+            )}
+          >
+            <TierMark tier={tier.id} flush />
+            <h3 id={`plan-${tier.id}`} className="type-h3 mt-5">
+              {tier.name}
+            </h3>
+            {/* Two lines tall on wide screens, so the rows below line up across the columns. */}
+            <p className="type-small mt-1.5 text-fathom lg:min-h-[3.1em]">{tier.audience}</p>
+            <dl className="mt-6 space-y-4 border-t border-abyss/10 pt-6">
+              {items.map((item) => (
+                <div key={item.label}>
+                  <dt className="type-label text-fathom">{item.label}</dt>
+                  <dd className="type-body mt-1 text-abyss">{item.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </article>
+        );
+      })}
+    </Reveal>
+  );
+}
+
+/**
  * The steps of making a plan, as a connected sequence: a line runs from each
  * step's mark to the next. Across on wide screens, down the side on narrow
  * ones.
@@ -251,30 +393,6 @@ export function PlanSteps({ steps }: { steps: TitledText[] }) {
           </li>
         );
       })}
-    </Reveal>
-  );
-}
-
-/**
- * The three cases the plan holds through, side by side on wide screens, each
- * under its sign. The first is what the plan secures from the start.
- */
-export function OutcomeList({ outcomes }: { outcomes: TitledText[] }) {
-  return (
-    <Reveal as="ul" className="mt-14 grid border-b border-abyss/14 lg:mt-20 lg:grid-cols-3">
-      {outcomes.map((outcome, index) => (
-        <li
-          key={outcome.title}
-          className={cn(
-            "border-t border-abyss/14 py-8",
-            index === 0 ? "lg:pr-10" : "lg:border-l lg:px-10 lg:last:pr-0",
-          )}
-        >
-          <OutcomeMark index={index} className="-ml-1 size-14!" />
-          <h3 className="type-h3 mt-5">{outcome.title}</h3>
-          <p className="type-body mt-3 text-fathom">{outcome.body}</p>
-        </li>
-      ))}
     </Reveal>
   );
 }

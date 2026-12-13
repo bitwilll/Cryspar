@@ -14,7 +14,7 @@ import { pageMetadata } from "@/lib/site";
 export const metadata = pageMetadata({
   title: "The science of preservation",
   description:
-    "How cryopreservation works: vitrification, the four cooling stages, what the published evidence shows and the frontier research is working on. With sources.",
+    "How cryopreservation holds time still at −196 °C: vitrification, the four stages, what the published evidence shows and the frontier research is working on, with sources.",
   path: "/science",
 });
 
@@ -33,6 +33,10 @@ export default function SciencePage() {
             <h2 id="vitrification-title" className="type-h2">
               {science.vitrification.title}
             </h2>
+            <p className="type-lede mt-6 max-w-[28rem] text-fathom">
+              {science.vitrification.lede.text}
+              <SourceMarks ids={science.vitrification.lede.sourceIds} sources={science.sources} />
+            </p>
             <div className="mt-12 max-w-[28rem]">
               <IceAndGlass />
             </div>
@@ -53,6 +57,7 @@ export default function SciencePage() {
         lede={science.stagesHeading.lede}
         stages={science.stages}
         sources={science.sources}
+        action={science.stagesHeading.link}
       />
 
       <Section id="scale" aria-labelledby="scale-title">
@@ -116,8 +121,8 @@ export default function SciencePage() {
           ))}
         </Reveal>
         <p className="type-body mt-10">
-          <TextLink href="/research#questions" className="font-medium">
-            See the questions our gene-editing research is asking
+          <TextLink href={science.frontier.link.href} className="font-medium">
+            {science.frontier.link.label}
           </TextLink>
         </p>
       </Section>
@@ -173,7 +178,7 @@ export default function SciencePage() {
         </div>
       </Section>
 
-      <ClosingCall />
+      <ClosingCall body={science.closing.body} secondary={science.closing.secondary} />
     </>
   );
 }

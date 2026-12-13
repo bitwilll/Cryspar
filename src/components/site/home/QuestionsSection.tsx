@@ -1,9 +1,9 @@
 import { FirstQuestion } from "@/components/art/home/FirstQuestion";
 import { Reveal } from "@/components/art/Reveal";
 import { Faq } from "@/components/site/Faq";
-import { Section, TextLink } from "@/components/ui";
+import { Section } from "@/components/ui";
 import { site } from "@/content";
-import { HomeMarks } from "./parts";
+import { HomeMarks, SectionLinks } from "./parts";
 import { homeQuestions, homeSources } from "./sources";
 
 /**
@@ -35,11 +35,11 @@ export function QuestionsSection() {
             <h2 id="questions-title" className="type-h2">
               {site.faqHeading.title}
             </h2>
-            <p className="type-body mt-6">
-              <TextLink href={site.faqHeading.link.href} className="font-medium">
-                {site.faqHeading.link.label}
-              </TextLink>
-            </p>
+            {/* Every question first; then the family, where the answers end. One link to a line. */}
+            <SectionLinks
+              links={[site.faqHeading.link, site.faqHeading.families]}
+              className="mt-6 max-w-[22rem] flex-col items-start"
+            />
           </div>
           <Reveal className="hidden w-[15rem] flex-none sm:block lg:mt-14 lg:w-auto lg:max-w-[20rem]">
             <FirstQuestion />

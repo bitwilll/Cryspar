@@ -1,9 +1,9 @@
 import { TwoContinuities } from "@/components/art/hope/TwoContinuities";
 import { Reveal } from "@/components/art/Reveal";
 import { Section, SectionHeading } from "@/components/ui";
-import { hope } from "@/content";
+import { hope, site } from "@/content";
 import type { TitledText } from "@/content/types";
-import { SectionLinks } from "./parts";
+import { CloseLine, SectionLinks } from "./parts";
 
 type Kind = "now" | "open";
 
@@ -54,33 +54,48 @@ function Column({ kind, heading, items }: { kind: Kind; heading: string; items: 
 }
 
 /**
- * N4, two kinds of continuity: the plan provides for the people you love now,
- * and it keeps a possibility open. It takes the place of the home page's old
- * legacy section: the will, the Bitcoin plan, written wishes and the revival
- * reserve are all here, each in the column it belongs to. Both columns are
- * set in the same type at the same contrast.
+ * N4, two futures: the two kinds of continuity, told as the two futures a plan
+ * is made for. If revival never becomes possible, the people you love have
+ * still been provided for; if it does, the possibility was kept open. The
+ * heading, the lede, the column headings and the closing line are the home
+ * page's own (site.twoFutures); the items in each column are hope.ts's, so
+ * they never disagree with /hope. It is also the home page's teaser for
+ * /the-choice, which weighs the two futures in full.
+ *
+ * It takes the place of the home page's old legacy section: the will, the
+ * Bitcoin plan, written wishes and the revival reserve are all here, each in
+ * the column it belongs to. Both columns are set in the same type at the same
+ * contrast.
  */
 export function ContinuitySection() {
   const { continuity } = hope;
+  const { twoFutures } = site;
 
   return (
     <Section id="continuity" aria-labelledby="continuity-title" rule>
-      <SectionHeading id="continuity-title" title={continuity.title}>
-        {continuity.lede}
+      <SectionHeading id="continuity-title" title={twoFutures.title}>
+        {twoFutures.lede}
       </SectionHeading>
 
-      <div className="mt-14 grid gap-x-10 gap-y-12 lg:mt-20 lg:grid-cols-12">
+      <div className="mt-14 grid gap-x-10 gap-y-12 lg:mt-20 lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
         {/* Never wider than its 400-unit canvas on desktop, so the pen stays at 1.5 px. */}
-        <Reveal className="max-w-[30rem] lg:col-span-5 lg:max-w-[25rem] lg:pt-2">
+        <Reveal className="max-w-[30rem] lg:col-span-5 lg:row-start-1 lg:max-w-[25rem] lg:pt-2">
           <TwoContinuities />
         </Reveal>
-        <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:col-span-7">
-          <Column kind="now" heading={continuity.now.heading} items={continuity.now.items} />
-          <Column kind="open" heading={continuity.open.heading} items={continuity.open.items} />
+        <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1">
+          <Column kind="now" heading={twoFutures.now} items={continuity.now.items} />
+          <Column kind="open" heading={twoFutures.open} items={continuity.open.items} />
+        </div>
+        {/*
+         * After the columns when read in order, and on narrow screens. On wide
+         * screens it stands under the drawing it reads, in the space beside
+         * the columns.
+         */}
+        <div className="lg:col-span-5 lg:row-start-2">
+          <CloseLine className="lg:max-w-[25rem]">{twoFutures.close}</CloseLine>
+          <SectionLinks links={[twoFutures.link, continuity.link]} className="mt-6" />
         </div>
       </div>
-
-      <SectionLinks links={[continuity.link]} className="mt-12 lg:mt-14" />
     </Section>
   );
 }

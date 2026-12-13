@@ -22,10 +22,20 @@ function useScrolled(): boolean {
   );
 }
 
+/**
+ * The header. From `xl` the main navigation, the portal and the consultation
+ * sit in the bar. Below `xl` a menu button opens a sheet with three groups:
+ * the main navigation, the guides that go further (`site.explore`, the same
+ * list as the footer's Explore column), and the member links with the
+ * consultation; from `md` the first group fills the left half of the sheet
+ * and the other two the right. From `sm` the consultation also stays in the
+ * bar beside the menu button, so it is one tap away at every size.
+ */
 export function SiteHeader() {
   const pathname = usePathname();
   const scrolled = useScrolled();
   const menuId = useId();
+  const exploreId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   /*
@@ -80,7 +90,13 @@ export function SiteHeader() {
           <Logo />
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-6 lg:flex xl:gap-9">
+        {/*
+         * The container stops growing at 78rem, so the bar is as full at
+         * 1536px as at 1280px: one gap for every width. The portal sits
+         * closer to the consultation than to the navigation, so the bar reads
+         * as two groups.
+         */}
+        <nav aria-label="Main" className="hidden items-center gap-6 xl:flex">
           {site.nav.map((item) => (
             <Link
               key={item.href}
@@ -97,7 +113,7 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-5 lg:flex xl:gap-6">
+        <div className="hidden items-center gap-5 xl:flex">
           <Link
             href={site.portal.href}
             className="text-[0.9688rem] font-medium text-abyss/85 transition-colors hover:text-abyss"
@@ -109,54 +125,114 @@ export function SiteHeader() {
           </Link>
         </div>
 
-        <button
-          ref={toggleRef}
-          type="button"
-          className="-mr-2 inline-flex size-11 items-center justify-center rounded-full text-abyss lg:hidden"
-          aria-expanded={open}
-          aria-controls={menuId}
-          onClick={() => setOpenedOn(open ? null : pathname)}
-        >
-          <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            aria-hidden="true"
-            className="size-6"
+        <div className="flex items-center gap-3 xl:hidden">
+          {/* The sheet carries its own consultation button, so this one steps aside while it is open. */}
+          {open ? null : (
+            <Link
+              href={site.consultation.href}
+              className={buttonStyles({ size: "sm", className: "max-sm:hidden" })}
+            >
+              {site.consultation.label}
+            </Link>
+          )}
+          <button
+            ref={toggleRef}
+            type="button"
+            className="-mr-2 inline-flex size-11 items-center justify-center rounded-full text-abyss"
+            aria-expanded={open}
+            aria-controls={menuId}
+            onClick={() => setOpenedOn(open ? null : pathname)}
           >
-            {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 8.5h16M4 15.5h16" />}
-          </svg>
-        </button>
+            <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              aria-hidden="true"
+              className="size-6"
+            >
+              {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 8.5h16M4 15.5h16" />}
+            </svg>
+          </button>
+        </div>
       </div>
 
       <div
         id={menuId}
         hidden={!open}
-        className="h-[calc(100dvh-var(--header-h))] overflow-y-auto border-t border-abyss/8 px-6 pt-4 pb-10 sm:px-8 lg:hidden"
+        className="h-[calc(100dvh-var(--header-h))] overflow-y-auto border-t border-abyss/8 xl:hidden"
       >
-        <nav aria-label="Main menu" className="flex flex-col">
-          {[...site.nav, site.portal].map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={isCurrent(item.href) ? "page" : undefined}
-              onClick={close}
-              className="border-b border-abyss/8 py-4 font-serif text-[1.625rem] font-light text-abyss"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-        <Link
-          href={site.consultation.href}
-          onClick={close}
-          className={buttonStyles({ className: "mt-7 w-full" })}
-        >
-          {site.consultation.label}
-        </Link>
+        {/*
+         * The same container as the bar, so the groups line up under the
+         * logo. On phones, one column: the main navigation, the guides that go
+         * further, then the consultation and the portal. From `md` the main
+         * navigation takes the left half and the rest the right, so a tablet
+         * shows every link at once.
+         */}
+        <div className="mx-auto grid w-full max-w-[78rem] px-6 pt-2 pb-10 sm:px-8 md:grid-cols-2 md:gap-x-12 md:pt-5 lg:px-12">
+          <nav aria-label="Main menu" className="max-w-[36rem] md:max-w-none">
+            {/* The main navigation, as in the bar on wide screens. */}
+            <ul>
+              {site.nav.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={isCurrent(item.href) ? "page" : undefined}
+                    onClick={close}
+                    className="block border-b border-abyss/8 py-3.5 font-serif text-[1.5rem] leading-tight font-light text-abyss aria-[current=page]:text-tide"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="max-w-[36rem] md:max-w-[22rem]">
+            {/* The guides that go further: the footer's Explore column. Two by two on phones. */}
+            <nav aria-labelledby={exploreId} className="mt-8 md:mt-0">
+              <p id={exploreId} className="type-label text-fathom md:pt-4">
+                Explore
+              </p>
+              <ul className="mt-2 grid grid-cols-2 gap-x-6 md:mt-3 md:grid-cols-1">
+                {site.explore.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={isCurrent(item.href) ? "page" : undefined}
+                      onClick={close}
+                      className="block py-2.5 text-[1.0625rem] text-abyss aria-[current=page]:text-tide"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <div className="mt-8 border-t border-abyss/8 pt-7 md:mt-7">
+              <Link
+                href={site.consultation.href}
+                onClick={close}
+                className={buttonStyles({ className: "w-full" })}
+              >
+                {site.consultation.label}
+              </Link>
+              <p className="mt-5 text-center">
+                <Link
+                  href={site.portal.href}
+                  onClick={close}
+                  aria-current={isCurrent(site.portal.href) ? "page" : undefined}
+                  className="text-[1rem] font-medium text-abyss/85 underline decoration-tide/40 underline-offset-4 hover:text-abyss"
+                >
+                  {site.portal.label}
+                </Link>
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </header>
   );

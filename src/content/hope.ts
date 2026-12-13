@@ -32,18 +32,52 @@ import type { HopeContent } from "./types";
  *   results. Facts stay in the indicative; the future stays conditional.
  * - The experimental status is not stated here. The footer, /disclosures,
  *   the prices and the consultation consent carry it.
+ * - The intro lede keeps the order the rest of the site uses: the reader’s
+ *   own want first (more time, named without a promise), then what hope is
+ *   and is not, then the evidence and where it is published. The journals
+ *   it names are all cited on the page.
+ * - The three figures under the intro are the first marks on /hope, so their
+ *   sources open the list: hamzelou-2025, han-2023, jinek-2012, mhra-2023.
+ *   Each figure repeats a fact told in full further down, in the same words
+ *   where it can. Change one, and change the other with it.
+ * - “All of them happened within a single lifetime” (onceImpossible.lede)
+ *   holds while the cases span 1954 to 2025. Check it if a case is added.
+ * - The two futures (continuity.paragraph) stay in the conditional and are
+ *   never a wager about odds. /the-choice tells them in full; /hope links
+ *   there, and on to /how-it-works and /families, from `next` (“From hope to
+ *   a plan”), and the closing’s secondary link goes to /the-choice.
  */
 
 export const hope: HopeContent = {
   intro: {
     title: "Why hope is reasonable",
-    lede: "Hope is not certainty. It is what a reasonable person feels when the evidence points somewhere and the work is under way. That is the hope behind an afterlife of possibility. Here is the evidence, each fact with its source.",
+    lede: "Wanting more time is human. Hope is not certainty: it is what a careful person feels when the evidence points somewhere and the work is under way. Here is that evidence, every fact sourced, from JAMA and The Lancet to Nature and the New England Journal of Medicine. Weigh it with the people you love.",
+    figures: [
+      {
+        id: "embryo",
+        figure: "30.5 years",
+        text: "A boy was born in 2025 from an embryo frozen in 1994, MIT Technology Review reported.",
+        sourceIds: ["hamzelou-2025"],
+      },
+      {
+        id: "kidneys",
+        figure: "100 days",
+        text: "Vitrified rat kidneys, stored for up to 100 days, were rewarmed and transplanted; all five recipients survived the 30-day study.",
+        sourceIds: ["han-2023"],
+      },
+      {
+        id: "crispr",
+        figure: "11 years",
+        text: "From the 2012 paper in Science that showed how to aim CRISPR, to the first licensed CRISPR medicine in 2023.",
+        sourceIds: ["jinek-2012", "mhra-2023"],
+      },
+    ],
   },
 
   line: {
     anchor: "the-line",
     title: "The line keeps moving",
-    lede: "For most of history, a stopped heart was the end. Within living memory, medicine has redrawn that line more than once.",
+    lede: "For most of history, a stopped heart was the end. Within living memory, medicine has moved that line more than once, and people who would once have been past saving have recovered.",
     moments: [
       {
         id: "defibrillation",
@@ -100,7 +134,7 @@ export const hope: HopeContent = {
   onceImpossible: {
     anchor: "once-impossible",
     title: "Once impossible",
-    lede: "Every one of these was a frontier once. The oldest are now ordinary medicine; the newest are only beginning.",
+    lede: "Each of these was a frontier once, and one was held to be impossible. All of them happened within a single lifetime. The oldest are now ordinary medicine; the newest are only beginning.",
     cases: [
       {
         id: "kidney-transplant",
@@ -151,7 +185,7 @@ export const hope: HopeContent = {
   cold: {
     anchor: "the-cold",
     title: "What the cold already keeps",
-    lede: "What the cold can keep has grown, from single cells to embryos, tissue and whole organs in animals. Here is each step, from routine practice to results shown in research.",
+    lede: "Since 1949, what the cold can keep has grown from single cells to human embryos stored for decades, brain tissue and, in animals, whole organs that worked again after transplant. Here is each step, and how established it is.",
     statusLabels: {
       routine: "Routine practice",
       shown: "Shown in research",
@@ -279,7 +313,7 @@ export const hope: HopeContent = {
   frontier: {
     anchor: "frontier",
     title: "The frontier",
-    lede: "Four open problems at the frontier. Here is where each stands, and what would come next.",
+    lede: "A reasonable hope is clear about what is not yet solved. Here are four open problems, where each stands today, and what would come next.",
     labels: { standsAt: "Where it stands", next: "What would come next" },
     problems: [
       {
@@ -320,7 +354,7 @@ export const hope: HopeContent = {
 
   tracks: {
     title: "Three fields, moving at once",
-    lede: "Organs in the cold, the brain in the cold, and gene editing: three fields, each in three dated steps.",
+    lede: "This is the work that repair after preservation would draw on. Each field shows three dated steps, with their sources.",
     fields: [
       {
         id: "organs",
@@ -407,10 +441,10 @@ export const hope: HopeContent = {
 
   vision: {
     anchor: "vision",
-    title: "Where the work is heading",
-    lede: "Four directions in the wider field, each beginning in research that is real today.",
+    title: "What medicine could become",
+    lede: "Four directions in the wider field, each beginning in research that is real today. Any one of them would change medicine for everyone.",
     paragraph:
-      "Think of what medicine could become. Organs that could wait in the cold until someone needs one. Brain tissue that could come through vitrification with its connections intact. Gene editing designed for one person. Repair that could reach single cells throughout the body. Any one of these would change medicine for everyone, and revival would draw on all of them. Each begins in work you can read about today.",
+      "Picture the medicine the people who come after you could take for granted. Organs that could wait in the cold until someone needs one. Brain tissue that could come through vitrification with its connections intact. Gene editing designed for one person. Repair that could reach single cells throughout the body. Revival would draw on all of them, and each begins in work you can read about today.",
     directions: [
       {
         id: "organs",
@@ -457,10 +491,10 @@ export const hope: HopeContent = {
 
   continuity: {
     anchor: "continuity",
-    title: "Two kinds of continuity",
+    title: "What you leave, and what you keep open",
     lede: "One begins with the plan you make now: the people you love, provided for. The other is the possibility you keep open. A good plan holds both.",
     paragraph:
-      "Faced with death, people have long done two things: left something behind for the people they love, and hoped for more. You do not have to choose between them. A Cryspar plan does both: it provides for your family from the start, and it keeps a possibility open.",
+      "Faced with death, people have long done two things: left something behind for the people they love, and hoped for more. A Cryspar plan does both. If revival never becomes possible, your family has been provided for and your estate passes as you chose. If it does, the possibility was kept open.",
     now: {
       heading: "What you put in place now",
       items: [
@@ -495,12 +529,14 @@ export const hope: HopeContent = {
         },
       ],
     },
+    choice: { href: "/the-choice", label: "See how a plan provides for both futures" },
     link: { href: "/legacy", label: "See how legacy planning works with BitWill" },
   },
 
   letters: {
     anchor: "letters",
-    title: "Letters forward",
+    /** Shown word for word on the home page as well: say what a letter gives the reader. */
+    title: "A letter can say what a will cannot",
     lede: "Some letters are for the people you love. Some are for the future. One can be for you, in case you read it one day.",
     note: "A will passes on what you own. A letter passes on who you are.",
     recipients: [
@@ -529,20 +565,20 @@ export const hope: HopeContent = {
   words: {
     anchor: "words",
     title: "Words for when someone asks",
-    lede: "If a spouse, a friend or an adviser asks why, here is one way to say it, in three sentences.",
+    lede: "If a spouse, a friend or an adviser asks why, here is one way to say it, in three sentences: two drawn from the evidence above, and one your own.",
     lines: [
       "Medicine keeps changing what it can restore.",
       "The cold already keeps embryos, and in animal studies, whole organs.",
       "I would rather keep the question open, and I have made sure you are provided for.",
     ],
     invitation: "Bring them to the consultation.",
-    link: { href: "/membership#questions", label: "Read the questions families ask" },
+    link: { href: "/families#talking", label: "Read how to begin the conversation with your family" },
   },
 
   lineage: {
     anchor: "lineage",
     title: "A choice people have made since 1967",
-    lede: "People have chosen cryopreservation since January 1967, and the science behind that choice has changed more than once.",
+    lede: "People have chosen cryopreservation since January 1967. Choosing it today, you would have nearly sixty years more science behind you than the first person had.",
     moments: [
       {
         id: "first-cryopreservation",
@@ -581,18 +617,79 @@ export const hope: HopeContent = {
         sourceIds: ["hamzelou-2025"],
       },
     ],
-    close:
-      "These are steps in the science of preservation. Together they span nearly sixty years of learning, and the learning goes on.",
+    close: "These are steps in the science of preservation, a few of many. The learning goes on.",
+  },
+
+  next: {
+    anchor: "next",
+    title: "From hope to a plan",
+    lede: "If the reasons on this page hold for you, three pages show what a plan would mean in practice: for your decision, at each step, and for your family.",
+    items: [
+      {
+        id: "the-choice",
+        href: "/the-choice",
+        title: "Making the choice",
+        body: "Two futures, both provided for: what a plan gives you while you live, what it keeps open, example plans and the questions people weigh.",
+      },
+      {
+        id: "how-it-works",
+        href: "/how-it-works",
+        title: "How it works",
+        body: "Every step in order, from a first private conversation to long-term care at −196 °C: who takes it, and what comes next.",
+      },
+      {
+        id: "families",
+        href: "/families",
+        title: "For families",
+        body: "What your family would gain, how to begin the conversation, and how a family can arrange it together.",
+      },
+    ],
   },
 
   closing: {
-    title: "Tomorrow is unwritten. You can still have a say in it.",
-    body: "One private conversation, with no obligation. Bring your physician, your lawyer, your family and every question you have.",
+    title: "Tomorrow is unwritten. You can have a say in it.",
+    body: "One private conversation, with no obligation and at your own pace. Bring your physician, your lawyer, your family and every question you have.",
     action: "Request a private consultation",
-    secondary: { href: "/science", label: "Read the science" },
+    secondary: { href: "/the-choice", label: "Read about making the choice" },
   },
 
   sources: [
+    {
+      id: "hamzelou-2025",
+      authors: "Hamzelou J",
+      year: 2025,
+      title:
+        "Exclusive: A record-breaking baby has been born from an embryo that’s over 30 years old",
+      venue: "MIT Technology Review, July 29, 2025",
+      url: "https://www.technologyreview.com/2025/07/29/1120769/exclusive-record-breaking-baby-born-embryo-over-30-years-old/",
+    },
+    {
+      id: "han-2023",
+      authors: "Han Z, Rao JS, Gangwar L, et al.",
+      year: 2023,
+      title:
+        "Vitrification and nanowarming enable long-term organ cryopreservation and life-sustaining kidney transplantation in a rat model",
+      venue: "Nature Communications 14:3407",
+      url: "https://doi.org/10.1038/s41467-023-38824-8",
+    },
+    {
+      id: "jinek-2012",
+      authors: "Jinek M, Chylinski K, Fonfara I, Hauer M, Doudna JA, Charpentier E",
+      year: 2012,
+      title:
+        "A programmable dual-RNA–guided DNA endonuclease in adaptive bacterial immunity",
+      venue: "Science 337(6096):816–821",
+      url: "https://doi.org/10.1126/science.1225829",
+    },
+    {
+      id: "mhra-2023",
+      authors: "Medicines and Healthcare products Regulatory Agency",
+      year: 2023,
+      title:
+        "MHRA authorises world-first gene therapy that aims to cure sickle-cell disease and transfusion-dependent β-thalassemia",
+      venue: "GOV.UK press release, November 16, 2023",
+      url: "https://www.gov.uk/government/news/mhra-authorises-world-first-gene-therapy-that-aims-to-cure-sickle-cell-disease-and-transfusion-dependent-thalassemia",
+    },
     {
       id: "beck-1947",
       authors: "Beck CS, Pritchard WH, Feil HS",
@@ -678,24 +775,6 @@ export const hope: HopeContent = {
       url: "https://doi.org/10.5694/j.1326-5377.1985.tb133158.x",
     },
     {
-      id: "jinek-2012",
-      authors: "Jinek M, Chylinski K, Fonfara I, Hauer M, Doudna JA, Charpentier E",
-      year: 2012,
-      title:
-        "A programmable dual-RNA–guided DNA endonuclease in adaptive bacterial immunity",
-      venue: "Science 337(6096):816–821",
-      url: "https://doi.org/10.1126/science.1225829",
-    },
-    {
-      id: "mhra-2023",
-      authors: "Medicines and Healthcare products Regulatory Agency",
-      year: 2023,
-      title:
-        "MHRA authorises world-first gene therapy that aims to cure sickle-cell disease and transfusion-dependent β-thalassemia",
-      venue: "GOV.UK press release, November 16, 2023",
-      url: "https://www.gov.uk/government/news/mhra-authorises-world-first-gene-therapy-that-aims-to-cure-sickle-cell-disease-and-transfusion-dependent-thalassemia",
-    },
-    {
       id: "fda-2023",
       authors: "US Food and Drug Administration",
       year: 2023,
@@ -747,15 +826,6 @@ export const hope: HopeContent = {
       url: "https://doi.org/10.1016/j.fertnstert.2012.09.028",
     },
     {
-      id: "hamzelou-2025",
-      authors: "Hamzelou J",
-      year: 2025,
-      title:
-        "Exclusive: A record-breaking baby has been born from an embryo that’s over 30 years old",
-      venue: "MIT Technology Review, July 29, 2025",
-      url: "https://www.technologyreview.com/2025/07/29/1120769/exclusive-record-breaking-baby-born-embryo-over-30-years-old/",
-    },
-    {
       id: "vita-more-2015",
       authors: "Vita-More N, Barranco D",
       year: 2015,
@@ -790,15 +860,6 @@ export const hope: HopeContent = {
         "Improved tissue cryopreservation using inductive heating of magnetic nanoparticles",
       venue: "Science Translational Medicine 9(379):eaah4586",
       url: "https://doi.org/10.1126/scitranslmed.aah4586",
-    },
-    {
-      id: "han-2023",
-      authors: "Han Z, Rao JS, Gangwar L, et al.",
-      year: 2023,
-      title:
-        "Vitrification and nanowarming enable long-term organ cryopreservation and life-sustaining kidney transplantation in a rat model",
-      venue: "Nature Communications 14:3407",
-      url: "https://doi.org/10.1038/s41467-023-38824-8",
     },
     {
       id: "song-fahy-2015",

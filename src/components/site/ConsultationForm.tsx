@@ -145,8 +145,8 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
           <ButtonLink href="/hope" variant="quiet">
             Read why hope is reasonable
           </ButtonLink>
-          <TextLink href="/" className="type-small inline-flex min-h-11 items-center text-abyss">
-            Back to the home page
+          <TextLink href="/questions" className="type-small inline-flex min-h-11 items-center text-abyss">
+            Read every question
           </TextLink>
         </div>
       </div>
@@ -329,7 +329,7 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
           aria-disabled={sending || undefined}
           className={cn(sending && "cursor-progress opacity-70")}
         >
-          {sending ? "Sending request" : "Send request"}
+          {sending ? "Sending your request" : "Request a private consultation"}
         </Button>
         <p className="type-small text-fathom">No obligation. No payment details, ever, on this form.</p>
       </div>

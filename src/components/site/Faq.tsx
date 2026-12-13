@@ -1,8 +1,29 @@
-import type { QA } from "@/content/types";
+import { SourceMarks } from "@/components/site/SourceMarks";
+import type { QA, Source } from "@/content/types";
 import { cn } from "@/lib/cn";
 
-/** Questions as native disclosure rows: keyboard and screen-reader friendly with no script. */
-export function Faq({ items, className }: { items: QA[]; className?: string }) {
+/** A question, and the ids of the sources its answer rests on, if any. */
+type FaqItem = QA & { sourceIds?: string[] };
+
+/**
+ * Questions as native disclosure rows: keyboard and screen-reader friendly
+ * with no script. Given the page's numbered source list, each answer ends
+ * with the marks of its own sources, pointing to that list on `basePath`.
+ * Without `sources`, answers show no marks.
+ */
+export function Faq({
+  items,
+  sources,
+  basePath,
+  className,
+}: {
+  items: FaqItem[];
+  /** The page's numbered source list. */
+  sources?: Source[];
+  /** The page that holds that list. */
+  basePath?: string;
+  className?: string;
+}) {
   return (
     <div className={cn("border-b border-abyss/14", className)}>
       {items.map((item) => (
@@ -13,7 +34,12 @@ export function Faq({ items, className }: { items: QA[]; className?: string }) {
             </span>
             <span className="disclosure-mark mt-2.5 text-tide" aria-hidden="true" />
           </summary>
-          <p className="type-body max-w-[44rem] pr-10 pb-8 text-fathom">{item.a}</p>
+          <p className="type-body max-w-[44rem] pr-10 pb-8 text-fathom">
+            {item.a}
+            {sources && item.sourceIds ? (
+              <SourceMarks ids={item.sourceIds} sources={sources} basePath={basePath} />
+            ) : null}
+          </p>
         </details>
       ))}
     </div>

@@ -19,17 +19,97 @@ import type { MembershipContent } from "./types";
  *   milestones in the field, never for revival.
  *
  * Waiting for the founder, so not on the page yet:
- * - a “From the day you join” band listing what a member has in life;
+ * - a “From the day you join” band listing new inclusions;
  * - one line offering plain help when time is short.
  *
+ * `value` is not that band. It sorts what `tiers`, `comparison` and `journey`
+ * already include into what a member has in life and what is kept for later,
+ * and names the memberships each item belongs to. Add nothing to it that
+ * those three do not already say.
+ *
+ * Fixed outside this file: the question texts. /questions finds these
+ * answers by their exact `q`, so change a question only together with it.
+ *
  * `home` numbers the six questions the home page shows, in order. The sources
- * use the same ids and details as the site’s other source lists.
+ * use the same ids and details as the site’s other source lists. re-js-2016
+ * is copied exactly from legacy.ts; on 2026-12-13 the judgment was checked
+ * for the family answer’s claim: parents in dispute over their daughter’s
+ * cryopreservation, decided in the High Court.
  */
 
 export const membership: MembershipContent = {
   intro: {
-    title: "Membership, arranged in life",
-    lede: "Membership is an arrangement you make in life for care that begins after legal death. It pays for a team on standby, whole-body cryopreservation and long-term care in liquid nitrogen, and it funds research and a legacy plan for the people you love.",
+    // No-break spaces keep each phrase whole, so the balanced heading can only break between them.
+    title: "Your family provided for. The possibility kept open.",
+    lede: "Membership is one arrangement, made in life. It puts a plan in place now for the people you love and keeps a team on standby for you. After legal death, it pays for whole-body cryopreservation at −196 °C and long-term care, and part of the fee funds gene-editing research.",
+  },
+
+  value: {
+    title: "Membership begins in life, not after it",
+    lede: "Part of what membership gives you is yours while you live: a plan for the people you love, and a team that knows your wishes. The rest is kept ready for later.",
+    now: {
+      heading: "Yours in life",
+      items: [
+        {
+          title: "A plan for the people you love",
+          body: "Your will and directives, coordinated with your own counsel. With Meridian, a BitWill inheritance plan is set up as part of membership; Continuum includes one for each person, and Horizon an introduction to BitWill.",
+        },
+        {
+          title: "A team that knows your wishes",
+          body: "Together we write your standby plan around your health, your home and your travel, and issue your medical alert details. Meridian adds a named care director, and Continuum a family liaison as well.",
+        },
+        {
+          title: "Everything kept up to date",
+          body: "Once a year we go through your standby plan, your contacts and your documents with you. Your member portal will keep copies of your documents once it opens, and the preview shows how.",
+          link: { href: "/dashboard/documents", label: "See documents in the portal preview" },
+        },
+      ],
+    },
+    later: {
+      heading: "Kept for later",
+      items: [
+        {
+          title: "Standby, then preservation",
+          body: "After legal death, your standby team can begin stabilization and cooling, then vitrification and cooling to −196 °C. Horizon’s standby covers your home region; Meridian’s and Continuum’s reach worldwide, with private medical transport.",
+        },
+        {
+          title: "Long-term care at −196 °C",
+          body: "Care in liquid nitrogen, with the monitoring and upkeep it needs. Because it may need to last for decades or longer, your membership agreement sets out how it is funded. Continuum adds a private vault bay.",
+        },
+        {
+          title: "Something set aside, in case you return",
+          body: "With Meridian and Continuum, a revival reserve is designed with your counsel: assets kept waiting for you, with a fallback to your heirs or chosen charities if revival does not come.",
+        },
+      ],
+    },
+    close:
+      "If revival never becomes possible, your plan has still provided for the people you love, and your estate has passed as you chose. If it does become possible, that future was kept open for you.",
+    link: { href: "/the-choice", label: "Read about making the choice" },
+  },
+
+  headings: {
+    compare: {
+      title: "The procedure is the same in all three",
+      lede: "What changes from one membership to the next is how far standby reaches, how much support you have, and who is covered.",
+      link: { href: "/the-choice#examples", label: "See which membership fits, in example plans" },
+    },
+    joining: {
+      title: "How joining works",
+      lede: "Taken at your pace, from a first conversation to your annual review. Nothing is signed until you and your counsel have read the agreement.",
+      link: {
+        href: "/how-it-works",
+        label: "See the whole path, from first conversation to long-term care",
+      },
+    },
+    voices: {
+      title: "In their own words",
+      lede: "Quoted with each person’s written consent. Any connection to Cryspar is shown beside their words.",
+    },
+    questions: {
+      title: "Questions, answered plainly",
+      lede: "The questions closest to membership, starting with the hardest one.",
+      link: { href: "/questions", label: "Read every question, grouped by topic" },
+    },
   },
 
   tiers: [
@@ -154,8 +234,8 @@ export const membership: MembershipContent = {
   },
 
   feeCovers: {
-    title: "What the fee pays for",
-    lede: "Four things: a team that stands ready, long-term care, research and the work of putting your affairs in order.",
+    title: "Where your fee goes",
+    lede: "Four kinds of work: a team kept ready, care that may last for decades or longer, research that looks furthest ahead, and a plan for the people you love.",
     items: [
       {
         title: "Standby and the procedure",
@@ -221,7 +301,7 @@ export const membership: MembershipContent = {
     {
       topic: "science",
       q: "Who would decide to attempt revival, and when?",
-      a: "Since you could not decide for yourself at the time, the membership agreement sets out who would decide, and how. There is no date, because no method of revival exists. We walk you through the decision process in the private consultation, before you sign.",
+      a: "Since you could not decide for yourself at the time, the membership agreement sets out who would decide, and how. It names no date, and neither do we. We walk you through the decision process in the private consultation, before you sign.",
     },
     {
       topic: "membership",
@@ -271,6 +351,7 @@ export const membership: MembershipContent = {
       topic: "family",
       q: "What if someone in my family objects?",
       a: "Hear it early, while you can answer it yourself. In many places, next of kin have a say over what happens to a body, and disputes with relatives have reached court, so an objection can delay a preservation. Two things help: telling your family yourself, and having your wishes in writing. Every package includes coordinating your will and directives with your counsel.",
+      sourceIds: ["re-js-2016"],
     },
   ],
 
@@ -311,6 +392,14 @@ export const membership: MembershipContent = {
         "Functional recovery of vitrified and nanowarmed human-scale pig kidneys",
       venue: "bioRxiv preprint, not peer reviewed",
       url: "https://doi.org/10.64898/2026.10.07.756990",
+    },
+    {
+      id: "re-js-2016",
+      authors: "High Court of Justice, Family Division",
+      year: 2016,
+      title: "Re JS (Disposal of Body)",
+      venue: "[2016] EWHC 2859 (Fam), Peter Jackson J, England and Wales",
+      url: "https://caselaw.nationalarchives.gov.uk/ewhc/fam/2016/2859",
     },
   ],
 };

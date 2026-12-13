@@ -4,10 +4,12 @@ import { LinkRow, titleId } from "../HopeParts";
 
 /**
  * 8. Words for when someone asks: three sentences a visitor could say aloud
- * to a spouse, a friend or an adviser, each matching a claim sourced above.
+ * to a spouse, a friend or an adviser. The first two match claims sourced
+ * above; the third is the visitor's own choice, and the lede says so.
  * Set as speech, with the opening mark hung in the margin, and no rule
  * beside it: the ruled aside is kept for the site's formal statements. Then
- * the family questions, and the consultation to bring them to.
+ * how to begin the conversation (/families#talking), and the consultation to
+ * bring them to.
  */
 export function WordsSection({ words }: { words: NonNullable<HopeContent["words"]> }) {
   const id = titleId(words.anchor);

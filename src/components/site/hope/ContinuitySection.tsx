@@ -53,11 +53,14 @@ function Column({ kind, heading, items }: { kind: Kind; heading: string; items: 
 }
 
 /**
- * 6. Two kinds of continuity: the long version of the home page's N4. A
+ * 6. What you leave, and what you keep open (the two kinds of continuity):
+ * the long version of the home page's N4. A
  * short paragraph on the two things people have long done in the face of
- * death, then one plan drawn in two directions, and the two columns that
- * say what each direction holds. Both columns are set in the same type at
- * the same contrast: neither is the fine print.
+ * death, and on the two futures a plan provides for, in the conditional;
+ * then one plan drawn in two directions, and the two columns that say what
+ * each direction holds. Both columns are set in the same type at the same
+ * contrast: neither is the fine print. The links go on to the two futures in
+ * full (/the-choice), then to the legacy plan.
  */
 export function ContinuitySection() {
   const { continuity } = hope;
@@ -83,7 +86,7 @@ export function ContinuitySection() {
         </div>
       </div>
 
-      <LinkRow links={[continuity.link]} className="mt-12 lg:mt-14" />
+      <LinkRow links={[continuity.choice, continuity.link]} className="mt-12 lg:mt-14" />
     </Section>
   );
 }

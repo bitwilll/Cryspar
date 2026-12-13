@@ -13,14 +13,18 @@ import { SourceMarks } from "./SourceMarks";
  * darkens with the cold, from surface to trench.
  */
 function DeepWater({
+  id,
   labelledBy,
   children,
 }: {
+  /** An anchor other pages can link to. */
+  id?: string;
   labelledBy: string;
   children: React.ReactNode;
 }) {
   return (
     <section
+      id={id}
       aria-labelledby={labelledBy}
       className="on-deep relative bg-linear-to-b from-[#1e6f9b] via-[#0f4a6c] via-40% to-trench text-white"
     >
@@ -97,15 +101,22 @@ export function DescentDetail({
   lede,
   stages,
   sources,
+  action,
 }: {
   title: string;
   lede: string;
   stages: DescentStage[];
   sources: Source[];
+  /** A text link after the last stage, to the page that shows the whole path. */
+  action?: { href: string; label: string };
 }) {
   return (
-    <DeepWater labelledBy="stages-title">
-      <Container className="pt-24 pb-24 sm:pt-28 lg:pt-36 lg:pb-32">
+    // /science#stages: /how-it-works links here for the detail of each stage.
+    <DeepWater id="stages" labelledBy="stages-title">
+      {/* As on the home page, a link under the stages takes more padding, clear of the cold vapour. */}
+      <Container
+        className={cn("pt-24 sm:pt-28 lg:pt-36", action ? "pb-32 lg:pb-36" : "pb-24 lg:pb-32")}
+      >
         <BandHeading id="stages-title" title={title} lede={lede} />
         {/*
           The caption sits under the diagram on small screens. On wide ones it
@@ -151,6 +162,16 @@ export function DescentDetail({
             </li>
           ))}
         </ol>
+        {action ? (
+          // Closes the list with its rule, in the column the stages are told in.
+          <div className="border-t border-white/22 pt-10 lg:grid lg:grid-cols-12 lg:gap-x-10 lg:pt-12">
+            <p className="type-body lg:col-span-6 lg:col-start-7">
+              <TextLink href={action.href} className="font-medium text-white">
+                {action.label}
+              </TextLink>
+            </p>
+          </div>
+        ) : null}
       </Container>
     </DeepWater>
   );

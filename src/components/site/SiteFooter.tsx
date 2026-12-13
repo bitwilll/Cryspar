@@ -10,6 +10,7 @@ type FooterColumn = { title: string; links: ReadonlyArray<{ href: string; label:
 /* The Cryspar column is the main navigation, so the two never disagree. */
 const columns: FooterColumn[] = [
   { title: "Cryspar", links: site.nav },
+  { title: "Explore", links: site.explore },
   {
     title: "Members",
     links: [site.portal, site.signIn, site.consultation],
@@ -26,8 +27,14 @@ export function SiteFooter() {
       <Container>
         <Waterline />
 
-        <div className="grid gap-12 pt-9 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-5">
+        {/*
+         * The four columns size to their longest link and share the space
+         * between them, so no link breaks onto two lines from `md` up. On
+         * phones they pair up, two by two. They sit beside the description
+         * from `xl`, and under it below that, where beside it they would crowd.
+         */}
+        <div className="grid gap-12 pt-9 xl:grid-cols-12 xl:gap-10">
+          <div className="xl:col-span-4">
             <Link href="/" aria-label="Cryspar home" className="inline-block rounded-md">
               <Logo />
             </Link>
@@ -46,7 +53,7 @@ export function SiteFooter() {
 
           <nav
             aria-label="Footer"
-            className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-6 lg:col-start-7"
+            className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[repeat(4,auto)] md:justify-between md:gap-x-8 lg:max-w-[48rem] xl:col-span-8 xl:col-start-5 xl:max-w-none"
           >
             {columns.map((column) => (
               <div key={column.title}>
