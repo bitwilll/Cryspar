@@ -132,7 +132,12 @@ export const howItWorks: HowItWorksContent = {
   },
 
   atTheTime: {
-    stagesNote: "Each figure is the temperature a stage ends at.",
+    plain: {
+      title: "The procedure, in plain words",
+      text: "The procedure begins only after legal death has been pronounced. A team cools the body and replaces much of the water in its tissues with a cryoprotectant, a medical antifreeze, then cools it until the tissue sets as a glass instead of ice, which is called vitrification. It is then kept at −196 °C, where biological change effectively stops.",
+      sourceIds: ["best-2008", "fahy-wowk-2015", "mazur-1984"],
+    },
+    stagesNote: "Each number is the temperature a stage ends at.",
     transport:
       "Transport is part of the procedure: within your home region with Horizon, and worldwide, by private medical transport, with Meridian and Continuum.",
     family: {

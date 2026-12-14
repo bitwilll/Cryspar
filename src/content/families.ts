@@ -50,7 +50,7 @@ export const families: FamiliesContent = {
   meta: {
     title: "For families",
     description:
-      "How a Cryspar plan provides for your family from the start, how to start the conversation, how to arrange membership together and how to leave the people you love your own words.",
+      "How a Cryspar plan provides for your family from the start, how to begin the conversation with them, and how to arrange membership together.",
   },
 
   intro: {

@@ -81,6 +81,7 @@ export default function HomePage() {
         lede={site.descentHeading.lede}
         stages={science.stages}
         action={site.descentHeading.action}
+        body={site.descentHeading.body}
       />
 
       <FieldsSection />

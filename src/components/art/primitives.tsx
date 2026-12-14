@@ -68,9 +68,12 @@ import { cn } from "@/lib/cn";
  *   with a handful of strokes, not a miniature scene.
  *
  * What the drawings never show
- * - People, bodies, faces or hands; a person in a vessel; a real facility,
- *   building or device presented as Cryspar's. Never picture anyone waking,
- *   and nothing that pictures revival or return.
+ * - Recognisable people, faces or hands; a real facility, building or device
+ *   presented as Cryspar's. Never picture anyone waking, and nothing that
+ *   pictures revival or return.
+ * - The one exception to "no bodies" is the shared figure in `art/body/`: a
+ *   plain, faceless outline used only to explain the procedure and where
+ *   gene editing works. Reuse that figure; never draw another.
  * - Nothing drains, cracks, empties, decays or counts down.
  * - Diagrams show principles and agree with the text beside them.
  *

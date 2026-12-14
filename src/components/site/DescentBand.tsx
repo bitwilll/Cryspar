@@ -1,3 +1,4 @@
+import { BodyStage } from "@/components/art/body/BodyStage";
 import { Reveal } from "@/components/art/Reveal";
 import { CoolingProfile } from "@/components/art/science/CoolingProfile";
 import { ColdVapour, SurfaceLight } from "@/components/art/science/DeepDrift";
@@ -54,19 +55,32 @@ function BandHeading({ id, title, lede }: { id: string; title: string; lede: str
   );
 }
 
-/** Home page: the descent you scroll through. */
+/**
+ * Home page: the descent you scroll through. Each stage carries its small
+ * drawing on the body (the same figure as on /how-it-works and /science),
+ * inside the room the stage already takes, so the band grows no longer.
+ */
 export function DescentBand({
   title,
   lede,
   stages,
   action,
+  body,
 }: {
   title: string;
   lede: string;
   stages: DescentStage[];
   /** A text link after the stages, to the page that tells them in full. */
   action?: { href: string; label: string };
+  /** A second link after the stages, to the stages drawn on the body in plain words. */
+  body?: { href: string; label: string };
 }) {
+  const signs = stages.map((stage) => (
+    <Reveal key={stage.id} className="w-[6.5rem] sm:w-[7.5rem]">
+      <BodyStage stage={stage.id} size="sign" deep label={stage.plain.label} className="text-white!" />
+    </Reveal>
+  ));
+
   return (
     <DeepWater labelledBy="descent-title">
       {/*
@@ -78,16 +92,22 @@ export function DescentBand({
       >
         <BandHeading id="descent-title" title={title} lede={lede} />
         <div className="mt-10 lg:mt-20">
-          <Descent stages={stages} />
+          <Descent stages={stages} signs={signs} />
         </div>
-        {action ? (
+        {action || body ? (
           // Under the stage column on wide screens, so it follows the last stage.
           <div className="mt-10 lg:mt-12 lg:grid lg:grid-cols-12 lg:gap-x-10">
-            <p className="type-body pl-6 sm:pl-8 lg:col-span-6 lg:col-start-7">
-              <TextLink href={action.href} className="font-medium text-white">
-                {action.label}
-              </TextLink>
-            </p>
+            <div className="flex flex-col gap-3 pl-6 sm:pl-8 lg:col-span-6 lg:col-start-7">
+              {[action, body].map((link) =>
+                link ? (
+                  <p key={link.href} className="type-body">
+                    <TextLink href={link.href} className="font-medium text-white">
+                      {link.label}
+                    </TextLink>
+                  </p>
+                ) : null,
+              )}
+            </div>
           </div>
         ) : null}
       </Container>
@@ -135,16 +155,22 @@ export function DescentDetail({
               key={stage.id}
               className="grid gap-x-10 gap-y-6 border-t border-white/22 py-12 lg:grid-cols-12 lg:py-16"
             >
-              <div className="lg:col-span-5">
-                <p className="type-figure text-[clamp(3.5rem,2.4rem+4.6vw,6.5rem)] leading-none text-white">
-                  {formatTemperature(stage.temperatureC)}
-                  <span className="ml-2 align-top text-[0.34em] tracking-normal">°C</span>
-                </p>
-                <p className="mt-4 font-serif text-[1.375rem] leading-snug text-white">
-                  <span className="sr-only">Stage {index + 1}: </span>
-                  {stage.phase}
-                </p>
-                <p className="type-label mt-1.5 text-white/90">{stage.window}</p>
+              <div className="grid grid-cols-[1fr_auto] items-start gap-x-6 lg:col-span-5 lg:block">
+                <div>
+                  <p className="type-figure text-[clamp(3.5rem,2.4rem+4.6vw,6.5rem)] leading-none text-white">
+                    {formatTemperature(stage.temperatureC)}
+                    <span className="ml-2 align-top text-[0.34em] tracking-normal">°C</span>
+                  </p>
+                  <p className="mt-4 font-serif text-[1.375rem] leading-snug text-white">
+                    <span className="sr-only">Stage {index + 1}: </span>
+                    {stage.phase}
+                  </p>
+                  <p className="type-label mt-1.5 text-white/90">{stage.window}</p>
+                </div>
+                {/* The stage drawn on the body: the same figure as on /how-it-works. */}
+                <Reveal className="w-[7.5rem] sm:w-[9rem] lg:mt-10 lg:w-[15rem]">
+                  <BodyStage stage={stage.id} deep label={stage.plain.label} className="text-white!" />
+                </Reveal>
               </div>
               <div className="lg:col-span-6 lg:col-start-7">
                 <h3 className="type-h3 text-white">{stage.title}</h3>

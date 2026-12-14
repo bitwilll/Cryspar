@@ -1,3 +1,4 @@
+import { BodyZoomPanel, BodyZoomWide } from "@/components/art/body/BodyZoom";
 import { Reveal } from "@/components/art/Reveal";
 import { GuidedEdit } from "@/components/art/research/GuidedEdit";
 import { HelixHorizon } from "@/components/art/research/HelixHorizon";
@@ -49,6 +50,48 @@ export default function ResearchPage() {
             </figcaption>
           </Reveal>
         </div>
+      </Section>
+
+      {/*
+       * Where gene editing comes in, in plain words: the same body as the
+       * stages of preservation, a cell, then DNA. One wide drawing on large
+       * screens; below that, each step's own panel above its words.
+       */}
+      <Section id="where-it-comes-in" aria-labelledby="where-it-comes-in-title" rule>
+        <SectionHeading id="where-it-comes-in-title" title={research.zoom.title}>
+          {research.zoom.plain.text}
+          <SourceMarks ids={research.zoom.plain.sourceIds} sources={research.sources} basePath="/research" />
+        </SectionHeading>
+        <div className="mt-14 max-w-[48rem] lg:mt-20">
+          <Reveal className="hidden lg:block">
+            <BodyZoomWide label={research.zoom.label} />
+          </Reveal>
+          <ol className="grid gap-y-12 lg:mt-8 lg:grid-cols-3 lg:gap-x-8">
+            {research.zoom.steps.map((zoomStep) => (
+              <li key={zoomStep.id} className="border-t border-abyss/14 pt-6 lg:border-t-0 lg:pt-0">
+                <Reveal className="mb-6 max-w-[13rem] lg:hidden">
+                  <BodyZoomPanel step={zoomStep.id} label={zoomStep.label} />
+                </Reveal>
+                <h3 className="type-h4 text-abyss">{zoomStep.title}</h3>
+                <p className="type-small mt-3 max-w-[30rem] text-abyss/90">
+                  {zoomStep.text}
+                  <SourceMarks ids={zoomStep.sourceIds} sources={research.sources} basePath="/research" />
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="mt-14 grid gap-x-10 gap-y-5 border-t border-abyss/14 pt-10 lg:mt-16 lg:grid-cols-12">
+          <p className="type-lede max-w-[44rem] text-abyss/90 lg:col-span-8">
+            {research.zoom.asks.text}
+            <SourceMarks ids={research.zoom.asks.sourceIds} sources={research.sources} basePath="/research" />
+          </p>
+        </div>
+        <p className="type-body mt-8">
+          <TextLink href={research.zoom.link.href} className="font-medium">
+            {research.zoom.link.label}
+          </TextLink>
+        </p>
       </Section>
 
       <Section id="pace" aria-labelledby="pace-title" rule>

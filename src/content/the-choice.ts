@@ -54,7 +54,7 @@ export const theChoice: TheChoiceContent = {
   },
 
   description:
-    "Two futures, both provided for: how a Cryspar plan provides for your family either way and keeps a possibility open, with example plans, the cost and the hard questions.",
+    "Two futures, both provided for: how a Cryspar plan cares for your family either way and keeps a possibility open, with example plans and the cost.",
 
   contents: "On this page",
 

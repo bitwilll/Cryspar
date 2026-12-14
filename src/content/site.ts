@@ -85,6 +85,11 @@ export const site = {
     title: "From body temperature to −196 °C",
     lede: "What happens at the time, in four stages. Each is colder than the last, and each protects the one after it.",
     action: { href: "/science", label: "How preservation works, in detail" },
+    /** The second link after the stages, to the same four stages drawn on the body. 4–12 words. */
+    body: {
+      href: "/how-it-works#at-the-time",
+      label: "The four stages drawn on the body, in plain words",
+    },
   },
 
   /** Under the three fields' chart. The second sentence shows only if a step on the chart is a preprint. */

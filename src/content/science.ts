@@ -106,6 +106,13 @@ export const science: ScienceContent = {
         "A mechanical device compresses and releases the chest to move blood and carry oxygen, and medications are given to protect tissue. The body lies in circulating ice water, which removes heat far more effectively than ice packs. The target is a temperature between about 10 °C and 0 °C. Cold slows the chemistry of injury, which is why a standby team ready at the bedside matters so much.",
       ],
       sourceIds: ["best-2008"],
+      plain: {
+        title: "Cool the body and protect it",
+        what: "A standby team keeps blood and oxygen moving with a machine and cools the body in circulating ice water.",
+        why: "Cold slows the injury that begins when circulation stops, protecting the brain and body for what follows.",
+        label:
+          "A plain outline of a human figure. A ring of moving dashes in the chest shows circulation kept going by machine, and level lines on either side show cold water.",
+      },
     },
     {
       id: "perfuse",
@@ -120,6 +127,13 @@ export const science: ScienceContent = {
         "Where blood vessels are open, perfusion carries cryoprotectant deep into tissue. Clots, or time without circulation, can leave some regions less well reached, and those regions may form ice later. In a rabbit kidney prepared in the laboratory, getting enough of the solution into the inner kidney was the main obstacle the researchers named. Better ways to deliver the solution, and to measure how far it reaches, are part of the frontier.",
       ],
       sourceIds: ["fahy-wowk-2015", "fahy-2009", "best-2015"],
+      plain: {
+        title: "Carry the cryoprotectant in",
+        what: "The blood is replaced with a cryoprotectant, carried through the body’s own blood vessels so it reaches the tissues from the inside.",
+        why: "Where it reaches, it takes the place of much of the water, and that is what keeps ice from forming later.",
+        label:
+          "The same figure, with its blood vessels drawn as one line branching from the chest to the head, arms and legs, and the solution travelling out along every branch.",
+      },
     },
     {
       id: "vitrify",
@@ -134,6 +148,13 @@ export const science: ScienceContent = {
         "A large body does not cool evenly. Its surface cools well before its core, and that difference sets up mechanical stress. Experiments with large volumes of cryoprotectant show that cracks, called fractures, can form at or below the glass transition, and that slower, more uniform cooling postpones them. That is why cooling slows below the glass transition, and why preventing fractures altogether is one of the field’s active problems.",
       ],
       sourceIds: ["fahy-1990", "best-2008"],
+      plain: {
+        title: "Turn to glass, not ice",
+        what: "The body is cooled quickly to about −130 °C, the point at which the cryoprotectant sets into a glass.",
+        why: "Glass holds the tissue in place, much as it was, without the ice crystals that would injure it.",
+        label:
+          "The same figure, filled with a pale wash and the scattered, still dots of a glass, with no crystal pattern anywhere in it.",
+      },
     },
     {
       id: "store",
@@ -148,6 +169,13 @@ export const science: ScienceContent = {
         "A dewar is a vessel insulated by a vacuum between its walls. It holds its temperature without electricity or moving parts. Liquid nitrogen slowly boils away, so it is replenished at regular intervals. Long-term care is therefore a practical craft: vessels are monitored, supply is planned, and an institution has to be built to last. Membership pays for that care, and for the people who give it.",
       ],
       sourceIds: ["mazur-1984", "best-2008"],
+      plain: {
+        title: "Kept in liquid nitrogen",
+        what: "Cooling continues slowly to −196 °C, and the body is kept in a dewar, a vacuum-insulated vessel of liquid nitrogen that is topped up as it slowly boils away.",
+        why: "At this temperature, biological change effectively stops, for as long as care continues.",
+        label:
+          "The same figure, upright inside a tall double-walled vessel, below the level of the liquid nitrogen, which is kept topped up.",
+      },
     },
   ],
 

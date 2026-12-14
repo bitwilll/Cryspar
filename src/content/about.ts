@@ -46,7 +46,7 @@ export const about: AboutContent = {
   meta: {
     title: "About Cryspar",
     description:
-      "Why Cryspar exists, what we do, what we believe and how we work: preservation and long-term care, gene-editing research, and a legacy plan with your counsel and BitWill.",
+      "Why Cryspar exists, what we believe and how we work: preservation and long-term care, gene-editing research, and a legacy plan with BitWill.",
   },
 
   intro: {

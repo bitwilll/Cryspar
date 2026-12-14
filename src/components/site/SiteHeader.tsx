@@ -23,8 +23,8 @@ function useScrolled(): boolean {
 }
 
 /**
- * The header. From `xl` the main navigation, the portal and the consultation
- * sit in the bar. Below `xl` a menu button opens a sheet with three groups:
+ * The header. From `xl` the main navigation, a "More" list of the guides
+ * (`site.explore`), the portal and the consultation sit in the bar. Below `xl` a menu button opens a sheet with three groups:
  * the main navigation, the guides that go further (`site.explore`, the same
  * list as the footer's Explore column), and the member links with the
  * consultation; from `md` the first group fills the left half of the sheet
@@ -44,6 +44,33 @@ export function SiteHeader() {
    */
   const [openedOn, setOpenedOn] = useState<string | null>(null);
   const open = openedOn === pathname;
+
+  /* The desktop "More" list closes the same way: any other page finds it shut. */
+  const moreId = useId();
+  const moreRef = useRef<HTMLDivElement>(null);
+  const [moreOn, setMoreOn] = useState<string | null>(null);
+  const moreOpen = moreOn === pathname;
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMoreOn(null);
+    };
+    const onPointer = (event: PointerEvent) => {
+      if (!moreRef.current?.contains(event.target as Node)) setMoreOn(null);
+    };
+    const onFocus = (event: FocusEvent) => {
+      if (!moreRef.current?.contains(event.target as Node)) setMoreOn(null);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointer);
+    window.addEventListener("focusin", onFocus);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("focusin", onFocus);
+    };
+  }, [moreOpen]);
 
   useEffect(() => {
     if (!open) return;
@@ -111,6 +138,53 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
+          {/* The guides that go further, behind one button so the bar stays one line. */}
+          <div ref={moreRef} className="relative">
+            <button
+              type="button"
+              aria-expanded={moreOpen}
+              aria-controls={moreId}
+              onClick={() => setMoreOn(moreOpen ? null : pathname)}
+              className={cn(
+                "inline-flex items-center gap-1.5 py-2 text-[0.9688rem] font-medium transition-colors hover:text-abyss",
+                moreOpen || site.explore.some((item) => isCurrent(item.href))
+                  ? "text-abyss"
+                  : "text-abyss/85",
+              )}
+            >
+              More
+              <svg
+                viewBox="0 0 12 12"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className={cn("size-3 transition-transform duration-200", moreOpen && "rotate-180")}
+              >
+                <path d="M2.5 4.5 6 8l3.5-3.5" />
+              </svg>
+            </button>
+            <ul
+              id={moreId}
+              hidden={!moreOpen}
+              className="absolute top-full right-0 mt-2 w-56 rounded-2xl border border-abyss/8 bg-white p-2 shadow-[0_18px_40px_-18px_rgb(11_57_84/0.35)]"
+            >
+              {site.explore.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={isCurrent(item.href) ? "page" : undefined}
+                    onClick={() => setMoreOn(null)}
+                    className="block rounded-xl px-3.5 py-2.5 text-[0.9688rem] font-medium text-abyss/85 transition-colors hover:bg-mist hover:text-abyss aria-[current=page]:text-tide"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </nav>
 
         <div className="hidden items-center gap-5 xl:flex">

@@ -32,6 +32,7 @@ export function citedSources(): Source[] {
   };
 
   cite(questionByText(howItWorks.inLife.question)?.sourceIds);
+  cite(howItWorks.atTheTime.plain.sourceIds);
   for (const stage of science.stages) cite(stage.sourceIds);
   cite(questionByText(howItWorks.atTheTime.question)?.sourceIds);
   for (const item of howItWorks.longTerm.carryOn) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { DescentStage } from "@/content/types";
 import { cn } from "@/lib/cn";
 import { formatTemperature } from "@/lib/format";
@@ -14,7 +14,14 @@ type Reading = { temperature: number; active: number };
  * interpolated from how far each stage has travelled past the middle of the
  * screen, so scrolling is the only thing that moves it.
  */
-export function Descent({ stages }: { stages: DescentStage[] }) {
+export function Descent({
+  stages,
+  signs,
+}: {
+  stages: DescentStage[];
+  /** One small drawing per stage, in the same order, shown beside its words. */
+  signs?: ReactNode[];
+}) {
   const coldest = stages[stages.length - 1]?.temperatureC ?? -196;
   const trackRef = useRef<HTMLDivElement>(null);
   const stageRefs = useRef<Array<HTMLElement | null>>([]);
@@ -171,11 +178,14 @@ export function Descent({ stages }: { stages: DescentStage[] }) {
                 reading.active === index ? "border-white" : "border-white/22",
               )}
             >
-              <p className="type-figure text-[2.25rem] leading-none text-white lg:hidden">
-                {formatTemperature(stage.temperatureC)}
-                <span className="ml-1.5 align-top text-[0.4em] tracking-normal">°C</span>
-              </p>
-              <p className="type-label mt-4 text-white/90 lg:mt-0">
+              <div className="flex items-end justify-between gap-6 lg:block">
+                <p className="type-figure text-[2.25rem] leading-none text-white lg:hidden">
+                  {formatTemperature(stage.temperatureC)}
+                  <span className="ml-1.5 align-top text-[0.4em] tracking-normal">°C</span>
+                </p>
+                {signs?.[index] ?? null}
+              </div>
+              <p className="type-label mt-4 text-white/90">
                 <span className="sr-only">
                   Stage {index + 1} of {stages.length}, reaching{" "}
                   {formatTemperature(stage.temperatureC)} °C.{" "}

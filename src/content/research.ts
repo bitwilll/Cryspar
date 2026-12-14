@@ -26,6 +26,9 @@ import type { ResearchContent } from "./types";
  * - The section headings live in `headings`, so every line of copy on the
  *   page is in this file. Ledes say why a section matters to the reader;
  *   they make no claim the section itself does not source.
+ * - The zoom (body, cell, DNA) follows the primer and is told in plain words.
+ *   Its "medicine today" facts restate the primer's sources; it never says or
+ *   implies that editing would revive anyone, and its future is conditional.
  * - Sources are listed in the order of their first citation on the page, so
  *   the citation numbers run in reading order. Every source is cited at least
  *   once. Links and bibliographic details were checked on 2026-11-28 and
@@ -47,6 +50,44 @@ export const research: ResearchContent = {
       sourceIds: ["mhra-2023", "fda-2023", "gillmore-2021", "musunuru-2025"],
     },
   ],
+
+  zoom: {
+    title: "Where gene editing comes in",
+    plain: {
+      text: "Gene editing means changing DNA, the instructions inside the body’s cells, at one chosen place. It already treats two inherited blood disorders. Our research asks whether it could help preservation, and what it could offer the medicine of the future.",
+      sourceIds: ["mhra-2023", "fda-2023"],
+    },
+    steps: [
+      {
+        id: "body",
+        title: "The whole body",
+        text: "Preservation cares for the whole body at once, as the stages on the science page show. Gene editing works at a far smaller scale, inside the cells the body is built from.",
+        sourceIds: [],
+        label: "A plain outline of a human figure, the same as in the stages of preservation, with a small ring marking one place in the chest.",
+      },
+      {
+        id: "cell",
+        title: "One cell",
+        text: "Nearly every cell carries its own copy of the body’s DNA, its genome, in a compartment called the nucleus. A complete human genome was first read from end to end in 2022.",
+        sourceIds: ["nurk-2022"],
+        label: "One cell, enlarged: a round cell with its nucleus inside, and a small ring marking the DNA in the nucleus.",
+      },
+      {
+        id: "dna",
+        title: "One place in the DNA",
+        text: "Gene editing changes DNA at one chosen place: a short guide steers a protein to the matching letters. A licensed medicine edits a patient’s own blood stem cells this way, and in 2025 an infant was treated with an editor built for his own mutation.",
+        sourceIds: ["jinek-2012", "mhra-2023", "fda-2023", "musunuru-2025"],
+        label: "A short length of DNA, enlarged: two strands twisting around each other, joined by rungs, with one chosen place marked by a point of light.",
+      },
+    ],
+    asks: {
+      text: "Our research asks which genes help human cells withstand cold and cryoprotectants, how to measure more precisely what survives, and what a member’s genome and stored cells could offer future medicine. Repair, if it ever becomes possible, would take more than editing; gene editing might help build some of the tools it would need.",
+      sourceIds: [],
+    },
+    label:
+      "A human figure with a small ring in the chest, enlarged to show one cell and its nucleus, then enlarged again to show a short length of DNA with one chosen place on it marked by a point of light.",
+    link: { href: "#questions", label: "The four questions our research is pursuing" },
+  },
 
   pace: {
     steps: [
@@ -294,6 +335,14 @@ export const research: ResearchContent = {
       url: "https://doi.org/10.1056/NEJMoa2504747",
     },
     {
+      id: "nurk-2022",
+      authors: "Nurk S, Koren S, Rhie A, et al.",
+      year: 2022,
+      title: "The complete sequence of a human genome",
+      venue: "Science 376(6588):44–53",
+      url: "https://doi.org/10.1126/science.abj6987",
+    },
+    {
       id: "nobel-chemistry-2020",
       authors: "The Royal Swedish Academy of Sciences",
       year: 2020,
@@ -379,14 +428,6 @@ export const research: ResearchContent = {
         "Vitrification and nanowarming enable long-term organ cryopreservation and life-sustaining kidney transplantation in a rat model",
       venue: "Nature Communications 14:3407",
       url: "https://doi.org/10.1038/s41467-023-38824-8",
-    },
-    {
-      id: "nurk-2022",
-      authors: "Nurk S, Koren S, Rhie A, et al.",
-      year: 2022,
-      title: "The complete sequence of a human genome",
-      venue: "Science 376(6588):44–53",
-      url: "https://doi.org/10.1126/science.abj6987",
     },
     {
       id: "takahashi-2007",

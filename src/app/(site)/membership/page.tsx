@@ -22,7 +22,7 @@ import { pageMetadata } from "@/lib/site";
 export const metadata = pageMetadata({
   title: "Membership",
   description:
-    "Three memberships from US$1,000,000, payable in US dollars or Bitcoin: a plan for the people you love now, and preservation at −196 °C, long-term care and research for later.",
+    "Three memberships from US$1,000,000, in US dollars or Bitcoin: a plan for the people you love now, and preservation, long-term care and research for later.",
   path: "/membership",
 });
 

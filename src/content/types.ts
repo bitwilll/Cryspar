@@ -70,6 +70,15 @@ export type DescentStage = {
   /** Exactly two paragraphs of 50–80 words each. Shown on the science page. */
   detail: string[];
   sourceIds: string[];
+  /**
+   * The stage in plain words, for a first-time reader, beside its drawing on
+   * the body (src/components/art/body). title: 2–6 words. what: one sentence
+   * of 12–30 words, what happens. why: one sentence of 10–25 words, why it
+   * matters. Neither repeats the experimental status, and no new fact
+   * appears here that the summary and detail above do not already source.
+   * label: the drawing's description for screen readers, 15–35 words.
+   */
+  plain: { title: string; what: string; why: string; label: string };
 };
 
 export type LedgerItem = {
@@ -238,11 +247,41 @@ export type ResearchFrontier = {
   sourceIds: string[];
 };
 
+/** One step of the zoom from the body to a cell to DNA. */
+export type ResearchZoomStep = {
+  /** Picks the step's drawing in src/components/art/body/BodyZoom.tsx. */
+  id: "body" | "cell" | "dna";
+  /** 2–6 words. */
+  title: string;
+  /** 20–60 words, in plain words. Facts in the indicative, each sourced. */
+  text: string;
+  sourceIds: string[];
+  /** The step's drawing, described for screen readers: 10–30 words. */
+  label: string;
+};
+
 export type ResearchContent = {
   /** title: 4–9 words. lede: 35–55 words, also the lede of the home page's research section. */
   intro: { title: string; lede: string };
   /** What CRISPR is. Exactly two paragraphs of 50–80 words. */
   primer: ResearchParagraph[];
+  /**
+   * #where-it-comes-in: where gene editing comes in, drawn as a zoom from the
+   * body (the same figure as the stages) to a cell to DNA. title: 3–9 words.
+   * plain: two or three sentences in plain words that open the section and
+   * define gene editing. steps: exactly three, body, cell and dna. asks: what
+   * our research asks, 35–70 words, directions and questions only, the future
+   * in the conditional; never revival. label: the wide drawing described for
+   * screen readers, 20–45 words. link: to the four questions.
+   */
+  zoom: {
+    title: string;
+    plain: ResearchParagraph;
+    steps: ResearchZoomStep[];
+    asks: ResearchParagraph;
+    label: string;
+    link: { href: string; label: string };
+  };
   /**
    * How fast the field has moved: 6–8 steps, oldest first, then one scope
    * line of 15–30 words that says what the steps are and what they show.
@@ -939,13 +978,21 @@ export type HowItWorksContent = {
    */
   inLife: { steps: HowItWorksStep[]; then: string; question: string };
   /**
-   * #at-the-time. The four stages are science.ts's own, words included, so
-   * they read the same here, on the home page and on /science. stagesNote:
+   * #at-the-time. The four stages are science.ts's own (temperature, timing,
+   * sources and their plain words), so they agree with the home page and
+   * /science. stagesNote:
    * up to 14 words under the stages. transport and family: 20–45 words each.
    * detail: the link to the stages on /science. question: the exact `q` of
    * a question in membership.ts.
+   *
+   * plain: the whole procedure in plain words, over the stages drawn on the
+   * body. title: 3–8 words. text: two or three sentences, 40–75 words, that
+   * say once that it begins only after legal death and define
+   * cryoprotectant and vitrification. Each stage then shows its own `plain`
+   * words from science.ts beside its drawing.
    */
   atTheTime: {
+    plain: { title: string; text: string; sourceIds: string[] };
     stagesNote: string;
     transport: string;
     family: { text: string; link: HowItWorksLink };

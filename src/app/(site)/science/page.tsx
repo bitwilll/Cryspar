@@ -14,7 +14,7 @@ import { pageMetadata } from "@/lib/site";
 export const metadata = pageMetadata({
   title: "The science of preservation",
   description:
-    "How cryopreservation holds time still at −196 °C: vitrification, the four stages, what the published evidence shows and the frontier research is working on, with sources.",
+    "How cryopreservation holds time still at −196 °C: vitrification, the four stages and what the published evidence shows, with sources.",
   path: "/science",
 });
 
