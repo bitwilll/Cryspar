@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { HeroFigure } from "@/components/art/home/HeroFigure";
 import { HeroSky } from "@/components/art/home/HeroSky";
 import { ButtonLink, Container, TextLink } from "@/components/ui";
 import { site } from "@/content";
@@ -60,6 +61,7 @@ function Horizon() {
       </div>
       <HeroSky />
       <div className="horizon-line" />
+      <HeroFigure />
     </div>
   );
 }
