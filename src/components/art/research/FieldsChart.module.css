@@ -1,0 +1,221 @@
+/*
+ * The chart (FieldsChart.tsx). --at is a place on the scale, in years after
+ * its first; --year is how long a year is.
+ */
+.chart {
+  --year: calc(100% / var(--span));
+  position: relative;
+  /* Its lines and points are color, on paper too. */
+  print-color-adjust: exact;
+}
+
+.years,
+.horizon {
+  display: none;
+}
+
+.lanes {
+  display: grid;
+  gap: 3.5rem;
+}
+
+.name {
+  font-family: var(--stack-serif);
+  font-size: 1.75rem;
+  font-weight: 300;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+}
+
+.scale {
+  position: relative;
+  height: 12px;
+  margin: 1.5rem 6px 1.5rem;
+}
+
+/* The whole scale, faint; and the field's own line, from its first result to this year. */
+.scale::before,
+.scale::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: -6px;
+  left: 0;
+  height: 2px;
+  background: rgb(27 106 148 / 0.2);
+}
+
+.scale::after {
+  left: calc(var(--first) * var(--year));
+  background: var(--color-tide);
+}
+
+.dot {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(var(--at) * var(--year));
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  background: var(--color-tide);
+  border-radius: 50%;
+}
+
+/* A preprint: not closed yet. */
+.open {
+  background: #fff;
+  border: 2.5px solid var(--color-tide);
+}
+
+.points {
+  display: grid;
+  gap: 1rem;
+}
+
+.points li {
+  position: relative;
+  padding-left: 3.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.year {
+  position: absolute;
+  left: 0;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+@media (min-width: 80rem) {
+  .chart {
+    --year: 2.375rem;
+    --top: 4.5rem;
+    padding-bottom: 7rem;
+  }
+
+  .years {
+    position: absolute;
+    top: var(--top);
+    left: 0;
+    display: block;
+    font-size: 0.9375rem;
+    line-height: 1;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--color-fathom);
+  }
+
+  .years li {
+    position: absolute;
+    top: calc(var(--at) * var(--year) - 0.5em);
+  }
+
+  .years [data-now] {
+    display: none;
+  }
+
+  /* This year, as the line where sky and water meet. */
+  .horizon {
+    position: absolute;
+    top: calc(var(--top) + var(--span) * var(--year));
+    left: 50%;
+    display: block;
+    width: 100vw;
+    height: 13rem;
+    margin-left: -50vw;
+    overflow: visible;
+    background: linear-gradient(180deg, #b5ddf5, rgb(207 233 249 / 0.6) 45%, rgb(255 255 255 / 0));
+    border-top: 2px solid #fff;
+  }
+
+  /* First light over the last few years, wide enough for all three lines to run into it. */
+  .sun {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    width: min(96rem, 130vw);
+    height: 17rem;
+    background: radial-gradient(ellipse 50% 100% at 50% 100%, #ffe8b8, rgb(255 236 200 / 0.6) 42%, rgb(255 246 228 / 0) 100%);
+    translate: -50% 0;
+  }
+
+  .today {
+    position: absolute;
+    top: 0.75rem;
+    left: calc(50% - 36rem);
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .lanes {
+    position: relative;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0 2.5rem;
+    padding-left: 6rem;
+  }
+
+  .lane {
+    position: relative;
+    min-height: calc(var(--top) + var(--span) * var(--year));
+  }
+
+  .scale {
+    position: absolute;
+    top: var(--top);
+    left: 0;
+    width: 16px;
+    height: calc(var(--span) * var(--year));
+    margin: 0;
+  }
+
+  .scale::before {
+    display: none;
+  }
+
+  .scale::after {
+    top: calc(var(--first) * var(--year));
+    right: auto;
+    bottom: 0;
+    left: 6.5px;
+    width: 3px;
+    height: auto;
+  }
+
+  .dot {
+    top: calc(var(--at) * var(--year) - 8px);
+    left: 0;
+    width: 16px;
+    height: 16px;
+    margin-left: 0;
+  }
+
+  .open {
+    border-width: 3.5px;
+  }
+
+  .points {
+    position: absolute;
+    top: var(--top);
+    right: 0;
+    left: 2.125rem;
+    display: block;
+  }
+
+  .points li {
+    position: absolute;
+    top: calc(var(--at) * var(--year) - 0.8em);
+    padding-left: 0;
+    line-height: 1.42;
+  }
+
+  /* This year's results hang under the horizon. */
+  .points [data-now] {
+    top: calc(var(--at) * var(--year) + 0.75rem);
+  }
+
+  .year {
+    position: static;
+    margin-right: 0.35em;
+  }
+}

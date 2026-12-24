@@ -1,0 +1,93 @@
+/*
+ * The section draws the page's title: one line that comes to a full stop, and
+ * one that leaves the page into the light. Everything the two futures share
+ * stands above them on lines that run on past the edge of the window.
+ */
+.lines {
+  --gutter: 1.5rem;
+  position: relative;
+  isolation: isolate;
+  /* Cut at the edges of the window only, so that the light fades above and below. */
+  overflow-x: clip;
+  /* From the left edge of the text column to the right edge of the window. */
+  padding-left: max(var(--gutter), calc(50% - 36rem));
+}
+
+/* First light, from beyond the edge of the page, where the open line leaves it. */
+.lines::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: -3.5rem;
+  width: min(30rem, 84%);
+  height: 22rem;
+  background: radial-gradient(
+    100% 50% at 100% 50%,
+    rgb(255 224 172 / 0.95) 0%,
+    rgb(255 234 199 / 0.7) 28%,
+    rgb(255 244 222 / 0.36) 58%,
+    rgb(255 250 240 / 0) 100%
+  );
+  pointer-events: none;
+}
+
+.line {
+  border-bottom: 1.5px solid rgb(27 106 148 / 0.42);
+  padding-block: 1.125rem;
+  padding-right: var(--gutter);
+  font-family: var(--stack-serif);
+  font-size: clamp(1.5625rem, 1.1rem + 1.8vw, 2.5rem);
+  font-weight: 300;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.fork {
+  display: block;
+  height: 9rem;
+  fill: none;
+  stroke: var(--color-tide);
+  stroke-width: 1.5;
+  overflow: visible;
+}
+
+.wide {
+  display: none;
+}
+
+@media (min-width: 40rem) {
+  .lines {
+    --gutter: 2rem;
+  }
+
+  /* Wide enough for the open line to leave the page. */
+  .wide {
+    display: block;
+  }
+
+  .narrow {
+    display: none;
+  }
+}
+
+@media (min-width: 64rem) {
+  .lines {
+    --gutter: 3rem;
+  }
+
+  .lines::after {
+    bottom: -7rem;
+    width: 58%;
+    height: 42rem;
+  }
+
+  .line {
+    padding-block: 1.25rem;
+  }
+
+  .fork {
+    height: 16rem;
+  }
+}

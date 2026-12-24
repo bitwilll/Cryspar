@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Albert_Sans, Spectral } from "next/font/google";
-import { isIndexable, siteUrl } from "@/lib/site";
+import { Suspense } from "react";
+import { PlacesRemembered } from "@/components/PlacesRemembered";
+import { isIndexable, shareImage, siteUrl } from "@/lib/site";
+import { KEEP_STILL } from "@/lib/still";
 import "./globals.css";
 
 /* Spectral carries the voice: light, crystalline, unhurried. */
@@ -32,8 +35,8 @@ export const metadata: Metadata = {
   applicationName: "Cryspar",
   robots: isIndexable ? { index: true, follow: true } : { index: false, follow: false },
   // Each public page sets its own share card with pageMetadata().
-  openGraph: { type: "website", siteName: "Cryspar" },
-  twitter: { card: "summary_large_image" },
+  openGraph: { type: "website", siteName: "Cryspar", images: [shareImage] },
+  twitter: { card: "summary_large_image", images: [shareImage] },
 };
 
 export const viewport: Viewport = {
@@ -43,10 +46,24 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${spectral.variable} ${albert.variable} antialiased`}>
+    // The page scrolls smoothly to a place on itself (globals.css). This attribute keeps the router from
+    // doing the same between pages, where it would come to rest part of the way down the next one.
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${spectral.variable} ${albert.variable} antialiased`}
+      // The script below may add data-still before React compares the page with its own.
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: KEEP_STILL }} />
+      </head>
       <body className="min-h-dvh">
         <div className="atmosphere" aria-hidden="true" />
         {children}
+        <Suspense>
+          <PlacesRemembered />
+        </Suspense>
       </body>
     </html>
   );

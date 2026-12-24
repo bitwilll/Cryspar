@@ -1,49 +1,24 @@
 import { NextResponse } from "next/server";
-import { consultationChannels, type EmailChannel } from "@/lib/consultation";
-import { requestAcknowledgement, requestNotification, type EmailContent } from "@/lib/email";
+import { consultationEnabled } from "@/lib/consultation";
+import { isRecord, line } from "@/lib/input";
+import {
+  cleanConsultation,
+  type ConsultationRequest,
+  storeConsultation,
+} from "@/server/core/consultations";
+import { allow } from "@/server/core/limits";
+import { InputError } from "@/server/core/member";
+import { database } from "@/server/database";
+import { deliverConsultation, describe } from "@/server/delivery";
+import { clientAddress, getViewer } from "@/server/viewer";
 
 /**
- * Receives a consultation request and delivers it by email (through Resend),
- * to a webhook, or both, as configured in src/lib/consultation.ts. Nothing is
- * stored here, and what the visitor typed is never written to a log. Until a
- * channel is configured, the route answers 503 and the form tells the visitor
- * plainly that nothing was sent.
- *
- * The route has no rate limit of its own (an in-memory counter would be per
- * server instance). A Vercel Firewall rule on POST /api/consultation does that
- * job; see the README.
+ * Receives a consultation request from the public form. It is kept for the
+ * admin portal when this deployment has a database, and delivered to
+ * Cryspar's inbox or webhook when one is configured (src/lib/consultation.ts).
+ * Either is enough. With neither, the route answers 503 and the form tells
+ * the visitor plainly that nothing was sent.
  */
-
-/** A failure this route describes itself, so its message is safe to log. */
-class DeliveryError extends Error {}
-
-const INTERESTS = new Set(["", "horizon", "meridian", "continuum"]);
-const EMAIL = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/;
-
-/** A single-line value: control characters and line breaks become spaces. */
-function line(value: unknown, max: number): string {
-  if (typeof value !== "string") return "";
-  return value
-    .replace(/[\u0000-\u001f\u007f]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, max);
-}
-
-/** Free text: line breaks are kept, other control characters are removed. */
-function paragraph(value: unknown, max: number): string {
-  if (typeof value !== "string") return "";
-  return value
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "")
-    .trim()
-    .slice(0, max);
-}
-
-/** The summary may be shown by a chat tool that reads markup, so neutralize it. */
-function escapeMarkup(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
 export async function POST(request: Request) {
   // Only this site's own form may post here. A browser cannot send JSON across
   // origins without a preflight, and this route answers none.
@@ -53,179 +28,46 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid" }, { status: 415 });
   }
 
-  let body: Record<string, unknown>;
-  try {
-    const parsed: unknown = await request.json();
-    if (typeof parsed !== "object" || parsed === null) throw new Error("not an object");
-    body = parsed as Record<string, unknown>;
-  } catch {
-    return NextResponse.json({ error: "invalid" }, { status: 400 });
-  }
+  const body: unknown = await request.json().catch(() => null);
+  if (!isRecord(body)) return NextResponse.json({ error: "invalid" }, { status: 400 });
 
   // A field people never see, usually filled by a script. It is refused rather
   // than quietly accepted, because a form-filling extension can fill it for a
   // real visitor, who must not be told the request was sent.
   if (line(body.hp_ref, 200)) return NextResponse.json({ error: "hidden_field" }, { status: 422 });
 
-  const name = line(body.name, 120);
-  const email = line(body.email, 200);
-  const phone = line(body.phone, 40);
-  const country = line(body.country, 80);
-  const message = paragraph(body.message, 4000);
-  const interest = line(body.interest, 20);
-
-  if (name.length < 2) return NextResponse.json({ error: "name" }, { status: 422 });
-  if (!EMAIL.test(email)) return NextResponse.json({ error: "email" }, { status: 422 });
-  if (body.consent !== "on" && body.consent !== true) {
-    return NextResponse.json({ error: "consent" }, { status: 422 });
+  let details: ConsultationRequest;
+  try {
+    details = cleanConsultation(body);
+  } catch (failure) {
+    if (!(failure instanceof InputError)) throw failure;
+    return NextResponse.json({ error: failure.field ?? "invalid" }, { status: 422 });
   }
 
-  const { email: emailChannel, webhook } = consultationChannels();
-  if (!emailChannel && !webhook) {
+  const stored = await keep(details);
+  if (stored === "limited") return NextResponse.json({ error: "limited" }, { status: 429 });
+  if (!stored && !consultationEnabled()) {
     return NextResponse.json({ error: "not_configured" }, { status: 503 });
   }
 
-  const tier = INTERESTS.has(interest) && interest ? interest : "not sure yet";
-  const details: ConsultationRequest = {
-    receivedAt: new Date().toISOString(),
-    name,
-    email,
-    phone,
-    country,
-    interest: tier,
-    message,
-  };
-
-  const attempts: Array<{ channel: string; run: Promise<void> }> = [];
-  if (emailChannel) attempts.push({ channel: "email", run: sendEmail(emailChannel, details) });
-  if (webhook) attempts.push({ channel: "webhook", run: sendWebhook(webhook, details) });
-
-  const results = await Promise.allSettled(attempts.map((attempt) => attempt.run));
-  let delivered = 0;
-  results.forEach((result, index) => {
-    if (result.status === "fulfilled") {
-      delivered += 1;
-      return;
-    }
-    console.error(
-      `Consultation request was not delivered by ${attempts[index].channel} (${describe(result.reason)})`,
-    );
-  });
-
-  // One channel accepting it is enough. For email this means the provider
-  // accepted the message, not that it has reached the inbox.
-  if (delivered === 0) return NextResponse.json({ error: "delivery_failed" }, { status: 502 });
+  const delivered = await deliverConsultation(details);
+  if (!stored && delivered === 0) {
+    return NextResponse.json({ error: "delivery_failed" }, { status: 502 });
+  }
   return NextResponse.json({ ok: true });
 }
 
-type ConsultationRequest = {
-  receivedAt: string;
-  name: string;
-  email: string;
-  phone: string;
-  country: string;
-  interest: string;
-  message: string;
-};
-
-/**
- * What to log about a failure: the reason only, never the request. Messages
- * are printed only for errors this route raised itself. An error thrown by
- * fetch can quote a header value or a URL, so only its name and code are kept.
- */
-function describe(failure: unknown): string {
-  if (failure instanceof DeliveryError) return failure.message;
-  if (!(failure instanceof Error)) return "unknown error";
-  const cause: unknown = failure.cause;
-  const code =
-    typeof cause === "object" && cause !== null && "code" in cause && typeof cause.code === "string"
-      ? ` ${cause.code.slice(0, 40)}`
-      : "";
-  return `${failure.name}${code}`;
-}
-
-/**
- * A provider's error message can quote the request back, so it is never
- * logged. The two causes an operator most needs to tell apart are recognized
- * and replaced with fixed wording.
- */
-function hint(message: unknown): string {
-  if (typeof message !== "string") return "";
-  if (/testing emails/i.test(message)) {
-    return ": the test sender can only deliver to the Resend account's own address";
-  }
-  if (/not verified/i.test(message)) return ": the sender's domain is not verified in Resend";
-  return "";
-}
-
-/** One email through Resend. Throws a DeliveryError that is safe to log. */
-async function deliver(
-  channel: EmailChannel,
-  message: EmailContent & { to: string[]; replyTo: string },
-): Promise<void> {
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      authorization: `Bearer ${channel.apiKey}`,
-      "content-type": "application/json",
-      // Resend rejects requests that arrive without a User-Agent.
-      "user-agent": "cryspar-website/1.0",
-    },
-    body: JSON.stringify({
-      from: channel.from,
-      to: message.to,
-      reply_to: message.replyTo,
-      subject: message.subject,
-      html: message.html,
-      text: message.text,
-    }),
-    signal: AbortSignal.timeout(8000),
-  });
-
-  if (!response.ok) {
-    const detail: { name?: unknown; message?: unknown } | null = await response
-      .json()
-      .catch(() => null);
-    const code =
-      typeof detail?.name === "string" && /^[a-z_]{1,40}$/.test(detail.name) ? detail.name : "error";
-    throw new DeliveryError(`status ${response.status} ${code}${hint(detail?.message)}`);
-  }
-}
-
-/**
- * The request, to Cryspar's inbox, with the visitor's address as Reply-To.
- * Once that is accepted, and only if Cryspar has a sender of its own, the
- * visitor is sent an acknowledgement. That second email is a courtesy: if it
- * fails, the request has still arrived, so the failure is logged and no more.
- */
-async function sendEmail(channel: EmailChannel, request: ConsultationRequest): Promise<void> {
-  await deliver(channel, { ...requestNotification(request), to: channel.to, replyTo: request.email });
-
-  if (!channel.ownSender) return;
+/** Keeps the request for the team. A database that is down must not stop the email. */
+async function keep(details: ConsultationRequest): Promise<boolean | "limited"> {
   try {
-    await deliver(channel, { ...requestAcknowledgement(), to: [request.email], replyTo: channel.to[0] });
+    const db = await database();
+    if (!db) return false;
+    if (!(await allow(db, "consultation", await clientAddress()))) return "limited";
+    const viewer = await getViewer();
+    await storeConsultation(db, details, viewer?.sessionKind === "full" ? viewer.id : null);
+    return true;
   } catch (failure) {
-    console.error(`Consultation acknowledgement was not sent (${describe(failure)})`);
+    console.error(`Consultation request was not stored (${describe(failure)})`);
+    return false;
   }
-}
-
-/** A JSON POST. `text` is a one-message summary for chat tools that read markup. */
-async function sendWebhook(url: string, request: ConsultationRequest): Promise<void> {
-  const summary = [
-    `New consultation request from ${escapeMarkup(request.name)} (${escapeMarkup(request.email)})`,
-    `Membership: ${request.interest}`,
-    request.country ? `Country: ${escapeMarkup(request.country)}` : null,
-    request.phone ? `Phone: ${escapeMarkup(request.phone)}` : null,
-    request.message ? `Message: ${escapeMarkup(request.message)}` : null,
-  ]
-    .filter(Boolean)
-    .join("\n");
-
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ type: "consultation_request", ...request, text: summary }),
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!response.ok) throw new DeliveryError(`status ${response.status}`);
 }

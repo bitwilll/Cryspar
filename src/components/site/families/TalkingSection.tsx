@@ -1,78 +1,71 @@
-import { TwoVoices } from "@/components/art/families/TwoVoices";
-import { Reveal } from "@/components/art/Reveal";
-import { Section, TextLink } from "@/components/ui";
-import { hope } from "@/content";
-import type { FamiliesContent } from "@/content/types";
-import { FamilyMarks, titleId } from "./parts";
+import { Deep } from "@/components/site/Sections";
+import { SourceMarks } from "@/components/site/SourceMarks";
+import type { FamiliesContent, Source } from "@/content/types";
+import { cn } from "@/lib/cn";
+import { siteUrl } from "@/lib/site";
+import { MessageToSend } from "./MessageToSend";
 
 /**
- * Starting the conversation, at #talking (other pages link here). The words
- * and the drawing stand on the left, and stay in view on wide screens while
- * the steps go by on the right. The steps are numbered because they are an
- * order to follow. They end with the way to "Words for when someone asks" on
- * /hope, built from hope.words so the link follows that section if it moves.
+ * A first conversation, set as a play: who speaks in the margin, what they say
+ * beside it. The reader's own lines are the larger ones, because they are the
+ * ones to be said aloud. On wide screens the heading stays beside them as they
+ * go by, and at the end, for those who would rather write, is a message to send.
  */
-export function TalkingSection({ talking }: { talking: FamiliesContent["talking"] }) {
-  const id = titleId(talking.anchor);
-  const wordsHref = hope.words ? `/hope#${hope.words.anchor}` : "/hope";
+export function TalkingSection({
+  talking,
+  sentAnchor,
+  sources,
+}: {
+  talking: FamiliesContent["talking"];
+  /** Where the message leads: the part of the page for the one who was sent it. */
+  sentAnchor: string;
+  sources: Source[];
+}) {
+  const { anchor, title, lede, setting, speakers, turns, message } = talking;
 
   return (
-    <Section id={talking.anchor} aria-labelledby={id} rule>
-      <div className="grid gap-x-10 gap-y-12 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <div className="lg:sticky lg:top-[calc(var(--header-h)+2.5rem)]">
-            <h2 id={id} className="type-h2 max-w-[14ch]">
-              {talking.title}
-            </h2>
-            <p className="type-lede mt-6 max-w-[32rem] text-fathom">{talking.lede}</p>
-            <Reveal className="mt-10 max-w-[24rem] sm:max-w-[28rem] lg:mt-14 lg:max-w-none">
-              <TwoVoices />
-            </Reveal>
+    // Clipped rather than hidden: a hidden overflow would keep the heading from staying in view.
+    <div className="[&>section]:overflow-clip">
+      <Deep id={anchor} labelledBy="talking-title">
+        <div className="grid gap-x-10 lg:grid-cols-12 lg:grid-rows-[1fr_auto]">
+          <div className="lg:col-span-5">
+            <div className="lg:sticky lg:top-[calc(var(--header-h)+3.5rem)] lg:pb-16">
+              <h2 id="talking-title" className="type-h2">
+                {title}
+              </h2>
+              <p className="type-lede mt-6 max-w-[25rem] text-white/90">{lede}</p>
+            </div>
           </div>
-        </div>
 
-        <div className="lg:col-span-6 lg:col-start-7">
-          <ol role="list" className="border-b border-abyss/14">
-            {talking.steps.map((step, index) => (
-              <li
-                key={step.title}
-                className="grid grid-cols-[2.25rem_1fr] gap-x-4 border-t border-abyss/14 py-7 sm:grid-cols-[3rem_1fr] sm:gap-x-5"
-              >
-                <span
-                  aria-hidden="true"
-                  className="type-figure pt-0.5 text-[1.625rem] leading-none text-tide"
-                >
-                  {index + 1}
-                </span>
-                <div>
-                  <h3 className="type-h4 text-abyss">{step.title}</h3>
-                  <p className="type-body mt-2 max-w-[36rem] text-fathom">
-                    {step.body}
-                    <FamilyMarks ids={step.sourceIds} />
-                  </p>
-                  {step.link ? (
-                    <p className="type-body mt-3">
-                      <TextLink href={step.link.href} className="font-medium">
-                        {step.link.label}
-                      </TextLink>
-                    </p>
-                  ) : null}
+          <div className="mt-14 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 lg:mt-2">
+            <p className="text-white/90 lg:ml-20">{setting}</p>
+            <dl className="mt-8 space-y-7 lg:mt-9 lg:space-y-8">
+              {turns.map(({ who, text, sourceIds }) => (
+                <div key={text} className="grid items-baseline gap-y-1.5 lg:grid-cols-[5rem_1fr]">
+                  <dt className="type-small text-sky lg:text-[1.0625rem]">{speakers[who]}</dt>
+                  <dd
+                    className={cn(
+                      "font-serif font-light text-pretty",
+                      who === "you"
+                        ? "text-[clamp(1.5rem,1.2rem+0.9vw,1.875rem)] leading-[1.32] tracking-[-0.008em] text-white"
+                        : "text-[clamp(1.3125rem,1.15rem+0.55vw,1.5rem)] leading-[1.35] text-zenith",
+                    )}
+                  >
+                    {text}
+                    {sourceIds ? <SourceMarks ids={sourceIds} sources={sources} basePath="/families" /> : null}
+                  </dd>
                 </div>
-              </li>
-            ))}
-          </ol>
-
-          <div className="glass mt-12 rounded-[1.25rem] p-7 sm:p-9">
-            <h3 className="type-h4 text-abyss">{talking.words.title}</h3>
-            <p className="type-body mt-2 max-w-[34rem] text-fathom">{talking.words.body}</p>
-            <p className="type-body mt-4">
-              <TextLink href={wordsHref} className="font-medium">
-                {talking.words.label}
-              </TextLink>
-            </p>
+              ))}
+            </dl>
           </div>
+
+          <MessageToSend
+            message={message}
+            address={`${siteUrl}/families#${sentAnchor}`}
+            className="mt-16 lg:col-span-4 lg:row-start-2 lg:mt-0"
+          />
         </div>
-      </div>
-    </Section>
+      </Deep>
+    </div>
   );
 }

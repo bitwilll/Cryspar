@@ -1,0 +1,508 @@
+/*
+ * The descent (GlassDescent.tsx): the body in deep water, a reading beside it
+ * and a scale under both.
+ *
+ * On phones the reading and the words stand to the left of the body, on wide
+ * screens to its right, with the heading on the other side. The five stages lie
+ * on top of each other, and the component lets one through. Without scripts
+ * they come one after another, each with its own picture.
+ *
+ * --at is where the reading is, 0 at body temperature and 1 at the coldest.
+ */
+
+.descent {
+  --tall: clamp(19rem, 45svh, 24rem);
+  --number: clamp(3.5rem, 18.5vw, 7.5rem);
+  --bead: 2.5rem;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  color: #fff;
+  background: linear-gradient(var(--color-tide), var(--color-abyss) 45%, var(--color-trench));
+}
+
+/* The surface, seen from the side. */
+.descent::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: rgb(255 255 255 / 0.9);
+}
+
+/* On phones the light comes down over the body, which stands at the right. */
+.sea {
+  position: absolute;
+  inset: 0 auto 0 -2%;
+  width: 158%;
+  opacity: calc(1 - var(--at) * 0.35);
+}
+
+/* The colder, the deeper. */
+.dark {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(11 57 84 / 0.75), var(--color-trench) 60%);
+  opacity: calc(var(--at) * 0.8);
+}
+
+.instrument {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1.25rem;
+  padding-block: 5.5rem 3.5rem;
+}
+
+.intro {
+  grid-column: 1 / -1;
+  margin-bottom: 2.25rem;
+}
+
+/* ───────────── The five stages ───────────── */
+
+.stops,
+.stop {
+  display: contents;
+}
+
+.body {
+  position: relative;
+  grid-column: 2;
+  grid-row: 2;
+  height: var(--tall);
+  aspect-ratio: var(--ratio);
+}
+
+/* The pictures have clear margins at both sides, and the words may use the near one. */
+.words {
+  grid-column: 1;
+  grid-row: 2;
+  margin-right: -0.75rem;
+  padding-top: calc(var(--number) + 1.25rem);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s var(--ease-calm);
+}
+
+/* One text goes before the next one comes, so two are never read through each other. */
+.stop[data-on] .words {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.4s var(--ease-calm) 0.13s;
+}
+
+/* Its temperature, for those who read it without the reading. */
+.own {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.reading {
+  grid-column: 1;
+  grid-row: 2;
+  font-size: var(--number);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.reading span {
+  margin-left: 0.18em;
+  font-size: 0.34em;
+  letter-spacing: 0;
+  vertical-align: 1.12em;
+}
+
+/* ───────────── The scale ───────────── */
+
+.scale {
+  grid-column: 1 / -1;
+  margin-top: 1.75rem;
+}
+
+.ticks {
+  position: relative;
+  height: 1.5rem;
+  /* The bead cannot pass the ends of the slider, so the scale stops half a bead short of them. */
+  margin-inline: calc(var(--bead) / 2);
+  margin-bottom: -1.375rem;
+  pointer-events: none;
+}
+
+.ticks svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgb(255 255 255 / 0.5);
+  stroke-width: 1;
+}
+
+.ticks path {
+  vector-effect: non-scaling-stroke;
+}
+
+.fine {
+  display: none;
+}
+
+/* What the bead has passed is lit. */
+.passed {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc((1 - var(--bead-at)) * 100%) 0 -1px);
+}
+
+.passed svg {
+  stroke: #fff;
+}
+
+.slider {
+  display: block;
+  appearance: none;
+  position: relative;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.slider:active {
+  cursor: grabbing;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent calc(var(--bead) / 2),
+    #fff calc(var(--bead) / 2) calc(var(--bead) / 2 + var(--bead-at) * (100% - var(--bead))),
+    rgb(255 255 255 / 0.5) 0 calc(100% - var(--bead) / 2),
+    transparent 0
+  );
+}
+
+.slider::-moz-range-track {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent calc(var(--bead) / 2),
+    #fff calc(var(--bead) / 2) calc(var(--bead) / 2 + var(--bead-at) * (100% - var(--bead))),
+    rgb(255 255 255 / 0.5) 0 calc(100% - var(--bead) / 2),
+    transparent 0
+  );
+}
+
+/*
+ * A bead of glass with first light in it: the one warm thing down here, and
+ * the one thing to take hold of. Its deep blue base keeps the ticks it passes
+ * from showing through the light.
+ */
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: var(--bead);
+  height: var(--bead);
+  margin-top: calc((1px - var(--bead)) / 2);
+  border: 1px solid rgb(255 255 255 / 0.8);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #fffdf6 0 24%,
+    #ffe8b8 40%,
+    rgb(255 226 170 / 0.5) 56%,
+    rgb(147 190 214 / 0.55) 82%,
+    rgb(217 238 250 / 0.75) 100%
+  ) #14506f;
+  box-shadow: 0 0 2.25rem 0.25rem rgb(255 224 168 / 0.42);
+  transition: box-shadow 0.25s var(--ease-calm);
+}
+
+.slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--bead);
+  height: var(--bead);
+  border: 1px solid rgb(255 255 255 / 0.8);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #fffdf6 0 24%,
+    #ffe8b8 40%,
+    rgb(255 226 170 / 0.5) 56%,
+    rgb(147 190 214 / 0.55) 82%,
+    rgb(217 238 250 / 0.75) 100%
+  ) #14506f;
+  box-shadow: 0 0 2.25rem 0.25rem rgb(255 224 168 / 0.42);
+  transition: box-shadow 0.25s var(--ease-calm);
+}
+
+.slider:is(:hover, :active)::-webkit-slider-thumb {
+  box-shadow: 0 0 2.75rem 0.75rem rgb(255 224 168 / 0.6);
+}
+
+.slider:is(:hover, :active)::-moz-range-thumb {
+  box-shadow: 0 0 2.75rem 0.75rem rgb(255 224 168 / 0.6);
+}
+
+/* The ring of the site's focus style, around the bead and not around the whole scale. */
+.scale .slider:focus-visible {
+  outline: none;
+}
+
+.scale .slider:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 3px var(--color-abyss),
+    0 0 0 5px #fff,
+    0 0 2.75rem 0.75rem rgb(255 224 168 / 0.6);
+}
+
+.scale .slider:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 3px var(--color-abyss),
+    0 0 0 5px #fff,
+    0 0 2.75rem 0.75rem rgb(255 224 168 / 0.6);
+}
+
+/* The five stops, each under its own place. The first and the last keep to the edges of the column. */
+.labels {
+  position: relative;
+  height: 2.75rem;
+  margin-inline: calc(var(--bead) / 2);
+}
+
+.labels li {
+  position: absolute;
+  top: 0;
+  left: calc(var(--place) * 100%);
+  transform: translateX(-50%);
+}
+
+.labels li:first-child {
+  left: calc(var(--bead) / -2);
+  transform: none;
+}
+
+.labels li:last-child {
+  left: auto;
+  right: calc(var(--bead) / -2);
+  transform: none;
+}
+
+.labels button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  color: rgb(255 255 255 / 0.78);
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.labels li:first-child button {
+  text-align: left;
+}
+
+.labels li:last-child button {
+  text-align: right;
+}
+
+.labels button:is(:hover, [aria-current]) {
+  color: #fff;
+}
+
+.after {
+  grid-column: 1 / -1;
+  margin-top: 1.75rem;
+}
+
+/* ───────────── Wider ───────────── */
+
+@media (min-width: 40rem) {
+  .descent {
+    --tall: clamp(24rem, 52svh, 34rem);
+  }
+
+  .fine {
+    display: inline;
+  }
+
+  .coarse {
+    display: none;
+  }
+
+  .instrument {
+    column-gap: 3rem;
+  }
+
+  .words {
+    max-width: 24rem;
+    margin-right: 0;
+  }
+}
+
+/*
+ * Wide: the body stands over the middle of the scale, as tall as the window
+ * allows. The heading and its paragraph keep to the two corners on its left, so
+ * that the last thing read is right above the bead it speaks of. The reading,
+ * its words and the way on share the column on the right, each in a row of its
+ * own, so however short the window is they never meet. All of it fits in one
+ * screen from 1366 by 650 upwards.
+ */
+@media (min-width: 64rem) {
+  .descent {
+    --tall: clamp(26rem, 100svh - 14.75rem, 52rem);
+    --number: clamp(6.5rem, min(11.1vw, 19svh), 10rem);
+    /* How far down the reading stands: beside the chest, lower in very tall windows, higher in short ones. */
+    --spare: max(0px, min(100svh, 75rem) - 14.75rem - var(--tall));
+    --fall: calc(clamp(2.5rem, 100svh - 37rem, var(--tall) * 0.27) + var(--spare) * 0.5);
+  }
+
+  .sea {
+    inset: 0;
+    width: auto;
+  }
+
+  .instrument {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-rows: var(--fall) auto minmax(min-content, 1fr) auto auto;
+    column-gap: 1.5rem;
+    min-height: min(100svh, 75rem);
+    padding-block: calc(var(--header-h) + 0.5rem) 1.75rem;
+  }
+
+  .intro {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1;
+    grid-row: 1 / 5;
+    margin: 0;
+    padding-block: 1.75rem 0.5rem;
+  }
+
+  .intro > h2 + p {
+    margin-top: auto;
+  }
+
+  .body {
+    grid-row: 1 / 5;
+    align-self: end;
+  }
+
+  .reading {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .words {
+    grid-column: 3;
+    grid-row: 3;
+    padding-block: 1.5rem 1.25rem;
+  }
+
+  .after {
+    grid-column: 3;
+    grid-row: 4;
+    margin: 0 0 0.5rem;
+  }
+
+  .scale {
+    grid-row: 5;
+    margin-top: 1.5rem;
+  }
+
+  .labels {
+    height: 3.5rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  .intro > h2 {
+    white-space: nowrap;
+  }
+}
+
+/* ───────────── Without scripts, and on paper ───────────── */
+
+@media (scripting: none), print {
+  .instrument {
+    display: block;
+    min-height: 0;
+    padding-block: 6rem 4rem;
+  }
+
+  .intro {
+    display: block;
+    padding: 0;
+  }
+
+  .intro > h2 + p {
+    margin-top: 1.5rem;
+  }
+
+  /* There is nothing here to move. */
+  .intro > p:last-child,
+  .scale,
+  .reading {
+    display: none;
+  }
+
+  .stops {
+    display: block;
+    margin-top: 4rem;
+  }
+
+  .stop {
+    display: grid;
+    grid-template-columns: minmax(0, 30rem) auto;
+    column-gap: clamp(1.25rem, 9vw, 8rem);
+    align-items: end;
+    border-top: 1px solid rgb(255 255 255 / 0.22);
+    padding-block: 2.5rem;
+  }
+
+  .body {
+    grid-row: 1;
+    height: 22rem;
+    margin: 0;
+    aspect-ratio: var(--ratio);
+    /* The share the component gives it. */
+    opacity: 1 !important;
+  }
+
+  .words {
+    grid-column: 1;
+    grid-row: 1;
+    max-width: 30rem;
+    margin: 0;
+    padding: 0;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .own {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    margin-bottom: 0.75rem;
+    overflow: visible;
+    clip-path: none;
+    font-size: clamp(2.5rem, 11vw, 3.5rem);
+    line-height: 1;
+  }
+
+  .after {
+    margin-top: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .words,
+  .stop[data-on] .words {
+    transition: none;
+  }
+}

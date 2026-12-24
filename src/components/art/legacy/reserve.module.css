@@ -1,0 +1,406 @@
+/*
+ * The picture of the revival reserve (Reserve.tsx): ten discs of glass
+ * standing in the sea, and a waterline the reader can move. Above it is the
+ * page's own air, below it deep water that goes on to the end of the section.
+ *
+ * Everything hangs from --kept, the share that waits, 0 to 0.5. It is
+ * registered as a number so that the water, both pictures of the glass, the
+ * two figures and the bead glide to a new line together.
+ */
+
+@property --kept {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.2;
+}
+
+.reserve {
+  --tall: 21.5rem;
+  --ratio: 0.5556;
+  --wide: calc(var(--tall) * var(--ratio));
+  --left: 0rem;
+  --bead: 2.75rem;
+  --gap: 2.5rem;
+  /* From the top of the glass down to the water. */
+  --line: calc((1 - var(--kept)) * var(--tall));
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-top: 5rem;
+  transition: --kept 0.34s var(--ease-calm);
+}
+
+/* Waiting to be seen for the first time: low water, which then comes in slowly. */
+.reserve[data-tide="low"] {
+  --kept: 0 !important;
+}
+
+.reserve[data-tide="rising"] {
+  transition-duration: 2.8s;
+}
+
+/* The narrowest phones: a smaller glass leaves room for the figures beside it. */
+@media (max-width: 22.49rem) {
+  .reserve {
+    --tall: 17rem;
+    --gap: 1.75rem;
+  }
+}
+
+.scene {
+  position: relative;
+  margin-top: 6rem;
+}
+
+/* ───────────── The water ───────────── */
+
+.water {
+  position: absolute;
+  inset: calc(var(--line) + 0.1875rem) 0 0;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(
+    180deg,
+    #2878a2 0,
+    var(--color-tide) 2.25rem,
+    var(--color-abyss) 24rem,
+    var(--color-trench) 60rem
+  );
+}
+
+/*
+ * The surface is drawn twice, in step: the water itself behind the glass, and
+ * its bright edge in front of it, as it is seen through a lens held half under.
+ */
+.body,
+.edge {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--line) - 0.5rem);
+  height: 1.5rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.edge {
+  z-index: 2;
+}
+
+.swell {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  fill: #2f82ae;
+}
+
+.edge .swell {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.75;
+}
+
+.edge .second {
+  top: 0.1875rem;
+  left: -22rem;
+  opacity: 0.4;
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(-60rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .swell {
+    animation: drift 38s linear infinite;
+  }
+
+  .edge .second {
+    animation-duration: 61s;
+  }
+}
+
+:global(html[data-still]) .swell {
+  animation-play-state: paused;
+}
+
+/* ───────────── The glass ───────────── */
+
+.stand {
+  position: relative;
+  height: var(--tall);
+}
+
+.glass {
+  position: absolute;
+  left: var(--left);
+  top: 0;
+  width: var(--wide);
+  height: 100%;
+}
+
+.glass img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+.air {
+  clip-path: inset(-1rem -1rem calc(var(--kept) * 100%));
+}
+
+/* Under water the same glass is a little wider to the eye. */
+.under {
+  clip-path: inset(calc((1 - var(--kept)) * 100%) -2rem -1rem);
+  transform: scaleX(1.045);
+}
+
+.whole {
+  position: absolute;
+  left: var(--left);
+  right: 0;
+  bottom: calc(100% + 1rem);
+}
+
+/* ───────────── The two figures, one on each side of the line ───────────── */
+
+.now,
+.waiting {
+  position: absolute;
+  left: calc(var(--left) + var(--wide) + var(--gap));
+  right: 0;
+  z-index: 3;
+}
+
+.now {
+  bottom: calc(100% - var(--line) + 1rem);
+}
+
+.waiting {
+  top: calc(var(--line) + 1.125rem);
+  color: #fff;
+}
+
+.figure {
+  font-size: clamp(3.25rem, 14vw, 3.75rem);
+  line-height: 1;
+}
+
+/* What is said at either end of the scale. On phones it has the width of the page, under the glass. */
+.beside {
+  position: absolute;
+  top: calc(var(--tall) - var(--line) + 3.125rem);
+  left: calc(-1 * (var(--wide) + var(--gap)));
+  right: 0;
+  text-wrap: pretty;
+}
+
+@media (min-width: 40rem) {
+  .beside {
+    position: static;
+    display: block;
+    max-width: 16rem;
+  }
+}
+
+/* ───────────── The hand on the water ───────────── */
+
+/*
+ * The control is a plain range input, upright, lying over the lower half of
+ * the glass so that its own thumb is where the bead is. It is only felt; what
+ * is seen is the bead, which moves with the water.
+ */
+.control {
+  appearance: none;
+  position: absolute;
+  left: calc(var(--left) + var(--wide) - var(--bead) / 2 - 0.25rem);
+  bottom: calc(var(--bead) / -2);
+  z-index: 4;
+  width: calc(var(--bead) + 0.5rem);
+  height: calc(var(--tall) / 2 + var(--bead));
+  margin: 0;
+  background: transparent;
+  cursor: grab;
+  opacity: 0;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  touch-action: none;
+}
+
+.control:active {
+  cursor: grabbing;
+}
+
+.control::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--bead);
+  height: var(--bead);
+}
+
+.control::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--bead);
+  height: var(--bead);
+}
+
+/* A finger takes hold of the bead itself. Anywhere else on the glass it scrolls the page. */
+@media (pointer: coarse) {
+  .control {
+    pointer-events: none;
+  }
+
+  .control::-webkit-slider-thumb {
+    pointer-events: auto;
+  }
+
+  .control::-moz-range-thumb {
+    pointer-events: auto;
+  }
+}
+
+/* A bead of clear glass with first light in it, afloat. The same one marks the temperature on the home page. */
+.bead {
+  position: absolute;
+  left: calc(var(--left) + var(--wide) - var(--bead) / 2);
+  top: calc(var(--line) - var(--bead) / 2);
+  z-index: 3;
+  box-sizing: border-box;
+  width: var(--bead);
+  height: var(--bead);
+  border: 1px solid rgb(255 255 255 / 0.9);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #fffdf6 0 24%,
+    #ffe8b8 40%,
+    rgb(255 226 170 / 0.6) 56%,
+    rgb(147 190 214 / 0.7) 82%,
+    rgb(217 238 250 / 0.85) 100%
+  );
+  box-shadow:
+    0 0 1.75rem 0.2rem rgb(255 224 168 / 0.5),
+    0 0.5rem 1rem -0.5rem rgb(7 42 64 / 0.5);
+  transition: box-shadow 0.25s var(--ease-calm);
+  pointer-events: none;
+}
+
+/* Which ways it goes. */
+.bead::before,
+.bead::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  margin-left: -0.28125rem;
+  border: solid var(--color-tide-deep);
+  border-width: 1.5px 0 0 1.5px;
+  transform: rotate(45deg);
+}
+
+.bead::before {
+  top: 0.5625rem;
+}
+
+.bead::after {
+  bottom: 0.5625rem;
+  transform: rotate(225deg);
+}
+
+.control:hover + .bead,
+.control:active + .bead {
+  box-shadow:
+    0 0 2.25rem 0.6rem rgb(255 224 168 / 0.7),
+    0 0.5rem 1rem -0.5rem rgb(7 42 64 / 0.5);
+}
+
+.control:focus-visible + .bead {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 5.5px var(--color-abyss),
+    0 0 2.25rem 0.6rem rgb(255 224 168 / 0.7);
+}
+
+/* ───────────── Below ───────────── */
+
+.depths {
+  position: relative;
+  z-index: 1;
+  padding-top: 11rem;
+  padding-bottom: 6rem;
+  color: #fff;
+}
+
+/* On paper there is a drawn line and no hand to move it. */
+@media print {
+  .scene {
+    margin-top: 3rem;
+    break-inside: avoid;
+  }
+
+  .waiting {
+    color: inherit;
+  }
+
+  .whole,
+  .bead {
+    display: none;
+  }
+}
+
+/* ───────────── Wide screens ───────────── */
+
+@media (min-width: 64rem) {
+  .reserve {
+    --tall: clamp(34rem, 68svh, 38rem);
+    --left: 44%;
+    --bead: 3rem;
+    --gap: 3.25rem;
+    /* Between the end of the words and the highest the water can come. */
+    --clear: 2.75rem;
+    padding-top: 8.5rem;
+  }
+
+  /*
+   * The words stand in the air beside the upper half of the glass. The glass
+   * hangs from where they end, so the water stays clear of them however long
+   * they run.
+   */
+  .words {
+    position: relative;
+    z-index: 5;
+    min-height: calc(var(--tall) / 2 - var(--clear));
+    pointer-events: none;
+  }
+
+  .words :is(h2, p) {
+    pointer-events: auto;
+  }
+
+  .scene {
+    margin-top: calc(var(--tall) / -2 + var(--clear));
+  }
+
+  .figure {
+    font-size: 5.5rem;
+  }
+
+  .depths {
+    padding-top: 12rem;
+    padding-bottom: 8.5rem;
+  }
+
+  /* A mouse may take hold of the glass itself. */
+  @media (pointer: fine) {
+    .control {
+      left: var(--left);
+      width: calc(var(--wide) + var(--bead) / 2 + 0.25rem);
+    }
+  }
+}

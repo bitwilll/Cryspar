@@ -32,6 +32,10 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# the embedded database a developer's machine uses
+/.data/
 
 # vercel
 .vercel

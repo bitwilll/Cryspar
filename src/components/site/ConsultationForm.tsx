@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button, ButtonLink, TextLink } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { useLive } from "@/lib/live";
+import styles from "./ConsultationForm.module.css";
 
 const interests = [
   { value: "", label: "Not sure yet" },
@@ -20,21 +22,12 @@ type FormState =
   | { status: "sent"; email: string }
   | { status: "error"; message: string; field?: Field };
 
-const subscribeNever = () => () => {};
-
-/** False in the server-rendered page, true once the page can respond to input. */
-function useHydrated(): boolean {
-  return useSyncExternalStore(
-    subscribeNever,
-    () => true,
-    () => false,
-  );
-}
+const never = () => () => {};
 
 /** The membership a visitor arrived asking about, read from ?tier= once the page is live. */
 function useTierFromUrl(): string {
   return useSyncExternalStore(
-    subscribeNever,
+    never,
     () => {
       const tier = new URLSearchParams(window.location.search).get("tier") ?? "";
       return interests.some((interest) => interest.value === tier) ? tier : "";
@@ -49,7 +42,7 @@ function messageFor(status: number, code: unknown): { message: string; field?: F
     return { message: "Enter an email address we can reply to.", field: "email" };
   }
   if (code === "consent") {
-    return { message: "Tick the box so we are allowed to reply to you.", field: "consent" };
+    return { message: "Check the box so we are allowed to reply to you.", field: "consent" };
   }
   if (code === "hidden_field") {
     return {
@@ -57,19 +50,27 @@ function messageFor(status: number, code: unknown): { message: string; field?: F
         "The request was not sent. Something filled in a hidden field on this form, often a form-filling extension. We have cleared it, so send the request again.",
     };
   }
+  if (status === 429) {
+    return { message: "Several requests came from here in a short while. Try again in an hour." };
+  }
   if (status === 503) {
-    return { message: "Online requests are not switched on yet, so nothing was sent." };
+    return { message: "Online requests are not open yet, so nothing was sent." };
   }
   return { message: "The request was not sent and nothing was saved. Try again in a moment." };
 }
 
-/* The resting edge is abyss at 55%: about 3.3:1 on the panel, enough to see where a field is. */
-const fieldStyles =
-  "mt-2 block w-full rounded-xl border border-abyss/55 bg-white/85 px-4 py-3 text-[1rem] text-abyss placeholder:text-fathom/70 transition-colors hover:border-abyss/80 focus:border-tide focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-tide/30 disabled:cursor-not-allowed disabled:border-abyss/30 disabled:bg-white/50";
+const PROBLEM = "type-small rounded-xl bg-rose-wash px-4 py-3 text-rose-ink";
 
+/** Part of the label, and set at the far end of the line until something is written there. */
+const optional = <span className={styles.optional}> (optional)</span>;
+
+/**
+ * The consultation request, written as a letter. The labels begin each line
+ * and the visitor finishes it.
+ */
 export function ConsultationForm({ enabled }: { enabled: boolean }) {
   const [state, setState] = useState<FormState>({ status: "idle" });
-  const hydrated = useHydrated();
+  const live = useLive();
   const tier = useTierFromUrl();
   const id = useId();
   const errorId = `${id}-error`;
@@ -95,8 +96,9 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
         ? formRef.current?.querySelector<HTMLElement>(`[name="${state.field}"]`)
         : alertRef.current;
       target?.focus();
+      document.getElementById(errorId)?.scrollIntoView({ block: "nearest" });
     }
-  }, [state]);
+  }, [state, errorId]);
 
   async function send(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -133,19 +135,20 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
 
   if (state.status === "sent") {
     return (
-      <div className="glass rounded-[1.25rem] p-8 sm:p-10">
-        <h2 ref={sentRef} tabIndex={-1} className="type-h3 outline-hidden">
+      <div className={cn(styles.sheet, "px-6 py-10 sm:px-11 sm:py-14")}>
+        <h2 ref={sentRef} tabIndex={-1} className="type-h2 scroll-mt-12 outline-hidden">
           Request sent
         </h2>
-        <p className="type-body mt-4 text-fathom">
-          We will reply to <span className="text-abyss">{state.email}</span> to arrange a private
+        <p className="type-lede mt-5 text-fathom">
+          We will reply to{" "}
+          <span className="[overflow-wrap:anywhere] text-abyss">{state.email}</span> to arrange a private
           conversation. Nothing else happens until you hear from us, and you owe us nothing.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
           <ButtonLink href="/hope" variant="quiet">
-            Read why hope is reasonable
+            Why hope is reasonable
           </ButtonLink>
-          <TextLink href="/questions" className="type-small inline-flex min-h-11 items-center text-abyss">
+          <TextLink href="/questions" className="inline-flex min-h-11 items-center font-medium">
             Read every question
           </TextLink>
         </div>
@@ -154,6 +157,13 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
   }
 
   const describedBy = (field: Field) => (errorField === field ? errorId : undefined);
+  /** What is wrong with one line stands right under it, and is read out as the focus arrives there. */
+  const wrong = (field: Field) =>
+    state.status === "error" && state.field === field ? (
+      <p id={errorId} className={cn(PROBLEM, "mt-3")}>
+        {state.message}
+      </p>
+    ) : null;
 
   return (
     /*
@@ -164,22 +174,21 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
       ref={formRef}
       method="post"
       onSubmit={send}
-      className="glass rounded-[1.25rem] p-7 sm:p-10"
+      className={cn(styles.sheet, "px-6 pt-8 pb-9 sm:px-11 sm:pt-11 sm:pb-12")}
     >
       {!enabled ? (
         <p className="type-small mb-8 rounded-xl bg-amber-wash px-4 py-3 text-amber-ink" role="note">
-          Online requests are not switched on yet. This form is shown so you can see what we ask;
-          it cannot be sent.
+          Online requests are not open yet. This form is here so you can see what we ask. It cannot
+          be sent.
         </p>
       ) : null}
 
-      <fieldset disabled={!enabled} className="grid gap-6 sm:grid-cols-2">
+      <fieldset disabled={!enabled} className="min-w-0">
         <legend className="sr-only">Your consultation request</legend>
+        <p className="type-h3 mb-3 text-[1.75rem]">Dear Cryspar,</p>
 
-        <div className="sm:col-span-2">
-          <label htmlFor={`${id}-name`} className="type-label text-abyss">
-            Full name
-          </label>
+        <div className={styles.line}>
+          <label htmlFor={`${id}-name`}>My name is</label>
           <input
             id={`${id}-name`}
             name="name"
@@ -190,14 +199,13 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
             maxLength={120}
             aria-invalid={errorField === "name" || undefined}
             aria-describedby={describedBy("name")}
-            className={fieldStyles}
+            className={styles.write}
           />
         </div>
+        {wrong("name")}
 
-        <div>
-          <label htmlFor={`${id}-email`} className="type-label text-abyss">
-            Email
-          </label>
+        <div className={styles.line}>
+          <label htmlFor={`${id}-email`}>My email address is</label>
           <input
             id={`${id}-email`}
             name="email"
@@ -207,55 +215,45 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
             maxLength={200}
             aria-invalid={errorField === "email" || undefined}
             aria-describedby={describedBy("email")}
-            className={fieldStyles}
+            className={styles.write}
           />
         </div>
+        {wrong("email")}
 
-        <div>
-          <label htmlFor={`${id}-phone`} className="type-label text-abyss">
-            Phone <span className="font-normal text-fathom">(optional)</span>
-          </label>
+        <div className={styles.line}>
+          <label htmlFor={`${id}-phone`}>My phone number is{optional}</label>
           <input
             id={`${id}-phone`}
             name="phone"
             type="tel"
             autoComplete="tel"
             maxLength={40}
-            className={fieldStyles}
+            placeholder=" "
+            className={styles.write}
           />
         </div>
 
-        <div>
-          <label htmlFor={`${id}-country`} className="type-label text-abyss">
-            Country of residence <span className="font-normal text-fathom">(optional)</span>
-          </label>
+        <div className={styles.line}>
+          <label htmlFor={`${id}-country`}>The country I live in is{optional}</label>
           <input
             id={`${id}-country`}
             name="country"
             type="text"
             autoComplete="country-name"
             maxLength={80}
-            className={fieldStyles}
+            placeholder=" "
+            className={styles.write}
           />
         </div>
 
-        <div>
-          <label htmlFor={`${id}-interest`} className="type-label text-abyss">
-            Membership you are asking about
-          </label>
+        <div className={styles.line}>
+          <label htmlFor={`${id}-interest`}>The membership I have in mind is</label>
           <select
             key={tier}
             id={`${id}-interest`}
             name="interest"
             defaultValue={tier}
-            className={cn(fieldStyles, "appearance-none pr-10")}
-            style={{
-              backgroundImage:
-                "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%230b3954' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E\")",
-              backgroundSize: "0.7rem",
-              backgroundPosition: "right 1rem center",
-              backgroundRepeat: "no-repeat",
-            }}
+            className={cn(styles.write, styles.choose)}
           >
             {interests.map((interest) => (
               <option key={interest.value} value={interest.value}>
@@ -265,20 +263,20 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
           </select>
         </div>
 
-        <div className="sm:col-span-2">
-          <label htmlFor={`${id}-message`} className="type-label text-abyss">
-            Anything you would like us to know{" "}
-            <span className="font-normal text-fathom">(optional)</span>
+        <div className="mt-5 print:break-inside-avoid">
+          <label htmlFor={`${id}-message`} className="text-fathom">
+            What I would like to ask, or you to know
+            <span className="type-small"> (optional)</span>
           </label>
           <textarea
             id={`${id}-message`}
             name="message"
-            rows={5}
+            rows={4}
             maxLength={4000}
             aria-describedby={`${id}-message-hint`}
-            className={cn(fieldStyles, "resize-y")}
+            className={styles.page}
           />
-          <p id={`${id}-message-hint`} className="type-small mt-2 text-fathom">
+          <p id={`${id}-message-hint`} className="type-small mt-3 text-fathom">
             Please leave medical details for the conversation itself.
           </p>
         </div>
@@ -289,8 +287,8 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
           <input id={`${id}-ref`} name="hp_ref" type="text" tabIndex={-1} autoComplete="off" />
         </div>
 
-        <div className="sm:col-span-2">
-          <label className="type-small flex items-start gap-3 text-abyss">
+        <div className="mt-8">
+          <label className="flex items-start gap-3 text-abyss">
             <input
               type="checkbox"
               name="consent"
@@ -299,7 +297,7 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
               aria-describedby={
                 errorField === "consent" ? `${statusId} ${errorId}` : statusId
               }
-              className="mt-1 size-5 flex-none accent-tide"
+              className="mt-0.5 size-6 flex-none accent-tide"
             />
             <span>
               Cryspar may use these details to reply to me. See{" "}
@@ -309,12 +307,13 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
               .
             </span>
           </label>
+          {wrong("consent")}
           {/*
            * One of the four places the site states the procedure’s status. It sits
            * under the consent, in the consent’s own size and colour, and it asks for
            * nothing: there is no second box to tick. Indented to the consent’s text.
            */}
-          <p id={statusId} className="type-small mt-3 pl-8 text-abyss">
+          <p id={statusId} className="mt-2.5 pl-9 text-abyss">
             Cryopreservation is an experimental procedure carried out after legal death. Asking
             commits you to nothing.
           </p>
@@ -325,27 +324,28 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
         {/* Not sendable until the page is interactive; stays focusable while sending. */}
         <Button
           type="submit"
-          disabled={!enabled || !hydrated}
+          disabled={!enabled || !live}
           aria-disabled={sending || undefined}
-          className={cn(sending && "cursor-progress opacity-70")}
+          className={cn(styles.send, sending && "cursor-progress opacity-70")}
         >
           {sending ? "Sending your request" : "Request a private consultation"}
         </Button>
         <p className="type-small text-fathom">No obligation. No payment details, ever, on this form.</p>
+        <noscript>
+          <p className="type-small text-fathom">
+            Sending needs JavaScript, which is turned off in this browser.
+          </p>
+        </noscript>
       </div>
 
-      {/* Always mounted, so the message is announced when its text arrives. */}
+      {/* What went wrong with the whole. Always mounted, so it is announced when its text arrives. */}
       <p
-        id={errorId}
         ref={alertRef}
         role="alert"
         tabIndex={-1}
-        className={cn(
-          "type-small mt-5 rounded-xl px-4 py-3 outline-hidden",
-          state.status === "error" ? "bg-rose-wash text-rose-ink" : "sr-only",
-        )}
+        className={state.status === "error" && !state.field ? cn(PROBLEM, "mt-5 outline-hidden") : "sr-only"}
       >
-        {state.status === "error" ? state.message : ""}
+        {state.status === "error" && !state.field ? state.message : ""}
       </p>
     </form>
   );

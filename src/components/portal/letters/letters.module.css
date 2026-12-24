@@ -1,0 +1,126 @@
+/* Paper, on the pile and before it is written on. The writing room has the same (room.module.css). */
+.sheet {
+  position: relative;
+  padding: 1.375rem 1.25rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(168deg, #fff 30%, #fbfdff 65%, #f1f8fd);
+  /* The first shadow falls on the sheet it lies on. */
+  box-shadow:
+    0 -12px 26px -18px rgb(11 57 84 / 0.42),
+    0 0 0 1px rgb(11 57 84 / 0.07),
+    0 20px 36px -24px rgb(11 57 84 / 0.42);
+  transition: translate 300ms var(--ease-calm);
+}
+
+/* Each sheet lies over the foot of the one before it, put down by hand. */
+.pile > li + li {
+  margin-top: -1.375rem;
+}
+
+.pile > li:not(:last-child) > .sheet {
+  padding-bottom: 2.875rem;
+}
+
+.pile > li:nth-child(3n + 2) {
+  translate: 0.25rem;
+}
+
+.pile > li:nth-child(3n) {
+  translate: -0.1875rem;
+}
+
+/* Three lines of a letter, and the fourth going under. One that ends sooner does not fade. */
+.opening {
+  max-height: 6.1em;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 4.8em, transparent 6.1em);
+}
+
+/* The link is the title, and all of the letter leads to it. */
+.whole::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.whole:focus-visible {
+  outline: none;
+}
+
+.sheet:has(.whole:focus-visible) {
+  outline: 2px solid var(--color-tide);
+  outline-offset: 3px;
+}
+
+.sheet:has(.whole:hover),
+.sheet:has(.whole:focus-visible) {
+  translate: 0 -0.375rem;
+}
+
+/* A sealed letter lies in glass, with the seal over its lower edge. */
+.sleeve {
+  position: relative;
+  padding: 0.5rem;
+  border-radius: 0.9375rem;
+  border: 1.5px solid rgb(255 255 255 / 0.95);
+  background: linear-gradient(
+    158deg,
+    rgb(255 255 255 / 0.8),
+    rgb(181 221 245 / 0.62) 30%,
+    rgb(134 199 238 / 0.5) 74%,
+    rgb(217 238 250 / 0.72)
+  );
+  box-shadow:
+    0 0 0 1px rgb(27 106 148 / 0.2),
+    0 18px 36px -24px rgb(11 57 84 / 0.5);
+  transition: translate 300ms var(--ease-calm);
+}
+
+/* Tall enough that the seal keeps clear of the words. */
+.sleeve .sheet {
+  min-height: 7rem;
+}
+
+.sleeve:has(.whole:hover),
+.sleeve:has(.whole:focus-visible) {
+  translate: 0 -0.25rem;
+}
+
+.sleeve .sheet:has(.whole:hover),
+.sleeve .sheet:has(.whole:focus-visible) {
+  translate: none;
+}
+
+.seal {
+  position: absolute;
+  right: 1.25rem;
+  bottom: -1.375rem;
+  width: 4.5rem;
+  pointer-events: none;
+}
+
+@media (min-width: 40rem) {
+  .sheet {
+    padding: 1.625rem 2rem;
+  }
+
+  .pile > li:nth-child(3n + 2) {
+    translate: 0.75rem;
+  }
+
+  .pile > li:nth-child(3n) {
+    translate: -0.5rem;
+  }
+
+  .seal {
+    right: 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sleeve {
+    transition: none;
+  }
+}

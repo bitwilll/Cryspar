@@ -1,0 +1,45 @@
+/*
+ * The opening of the people page: words in the sky, and under them the sea.
+ *
+ * The scene fills the window behind the shell, and its lower edge follows the
+ * words, so that a long name moves the horizon down and never lies across it.
+ * A browser without anchors gets a scene of one height.
+ */
+.opening {
+  --sea-h: 11.5rem;
+  anchor-name: --people-opening;
+  padding-bottom: calc(var(--sea-h) + 1.75rem);
+}
+
+.scene {
+  height: 40rem;
+}
+
+/* The words fill the sky on small screens. */
+.scene :global(.sea-birds) {
+  display: none;
+}
+
+@supports (bottom: anchor(bottom)) {
+  .scene {
+    height: auto;
+    bottom: anchor(--people-opening bottom);
+  }
+}
+
+@media (min-width: 64rem) {
+  .opening {
+    --sea-h: 14rem;
+    padding-bottom: calc(var(--sea-h) + 2.75rem);
+  }
+
+  .scene {
+    --birds-x: 5rem;
+    --birds-y: 3.25rem;
+    --birds-size: 1.35rem;
+  }
+
+  .scene :global(.sea-birds) {
+    display: block;
+  }
+}

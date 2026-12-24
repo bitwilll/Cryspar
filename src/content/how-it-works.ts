@@ -1,219 +1,189 @@
 import type { HowItWorksContent } from "./types";
 
 /*
- * How it works: the whole path in three parts, from a first conversation to
- * long-term care, so a visitor and the people they decide with can see every
- * step before they take the first.
+ * How it works: everything that happens, in order.
  *
- * Notes for whoever edits this file:
- * - Every step restates what another module already says. In life:
- *   membership.ts (the journey, the tiers, payment) and legacy.ts (the four
- *   instruments, letters). At the time: science.ts (the four stages) and
- *   membership.ts (transport, the family answer). Long term: science.ts (the
- *   last stage), legacy.ts (the outcomes) and membership.ts (what the fee
- *   pays for). Change those modules first; then bring this one into line.
- * - Add no service, inclusion, timing, place or person. The named care
- *   director and the family liaison are named only, never described.
- * - The member portal is "when it opens"; letters are something to try in
- *   the portal preview, never a promised member feature.
- * - The four stages are rendered straight from science.ts (temperature,
- *   name, timing, summary and sources), so this file holds no stage words.
- * - The three questions are membership.ts answers, shown word for word and
- *   matched by their exact `q`. If a question there is reworded, update it
- *   here too, or the page leaves that question out.
- * - This page does not state the experimental status: the site footer
- *   carries it. Revival stays in the conditional, with no odds and no dates.
- * - Source ids are science.ts ids, listed at the foot of the page in order
- *   of first citation.
- * - Each in-life step's `id` also picks its sign in
- *   src/components/art/how-it-works/InLifeMarks.tsx. A new id draws none
- *   until a sign is added there.
- * - `voices` only heads <MemberVoices />, which shows real, consented words
- *   from voices.ts and nothing while that list is empty. Never write a quote
- *   or a member's words anywhere in this file.
+ * - The steps in life are the five steps of `joining` in membership.ts, told
+ *   by what each leaves you with. Every stage restates science.ts. Change
+ *   those first. Add no service, timing, place or person.
+ * - `questions.ask` names membership.ts questions by their exact `q`.
+ * - Source ids are science.ts ids.
+ * - The experimental status is not stated here: the footer carries it. Revival
+ *   stays in the conditional, with no odds and no dates.
  */
 export const howItWorks: HowItWorksContent = {
-  intro: {
-    title: "See every step before you take the first",
-    lede: "Membership has three parts: what you arrange in life, what happens at the time, and how care continues. Here is each step in order, who takes it with you and what comes next, so you, your family and your counsel can weigh the whole path together.",
-  },
-
   meta: {
-    title: "How it works",
+    title: "How cryopreservation works",
     description:
-      "Every step of Cryspar membership, in order: what you arrange in life, what happens after legal death, and how long-term care at −196 °C continues.",
+      "Everything that happens, in order: what you arrange in life, the four stages after legal death, and long-term care at −196 °C.",
   },
 
-  overview: {
-    title: "Most of it happens in life",
-    lede: "Three parts, in order. The first is yours to shape, at your own pace, with the people you choose. The second is the work of a standby team after legal death. The third continues for decades, perhaps longer.",
-    parts: [
-      {
-        id: "in-life",
-        title: "What you arrange in life",
-        window: "From your first conversation",
-        summary:
-          "Seven steps, from a private consultation to a standby plan written with you. Each is taken at your pace, and the whole plan is brought up to date with you every year.",
-        jump: "The seven steps in life",
-        lede: "Seven steps, taken at your pace. The first is a conversation that commits you to nothing, and nothing is signed until you and your counsel have read the agreement.",
-      },
-      {
-        id: "at-the-time",
-        title: "What happens at the time",
-        window: "Only after legal death",
-        summary:
-          "A standby team protects the body with cold, replaces much of its water with cryoprotectant and cools it through the glass transition, then on to −196 °C.",
-        jump: "The four stages at the time",
-        lede: "Four stages, each colder than the last and each protecting the one after it, from the moment care begins down to −196 °C.",
-      },
-      {
-        id: "long-term",
-        title: "How care continues",
-        window: "For decades, perhaps longer",
-        summary:
-          "Care in liquid nitrogen, with vessels monitored and nitrogen replenished, while your legacy plan provides for the people you love and research goes on.",
-        jump: "What carries on over the long term",
-        lede: "Three things carry on together: the care itself, the plan that provides for the people you love, and the research that looks furthest ahead.",
-      },
-    ],
+  intro: {
+    title: "Everything that happens, in order.",
+    lede: "Most of it happens in life, at a table, with your own lawyer beside you. The rest begins only after legal death, in four stages. Here is all of it, so that nothing is left to imagine.",
+    link: { href: "#at-the-time", label: "Go to the four stages" },
   },
 
   inLife: {
+    title: "The first part is yours.",
+    lede: "Take it at your own pace. Each step leaves you with something worth having, whatever you decide next.",
+    gives: "What it leaves you with",
     steps: [
       {
-        id: "consultation",
-        title: "A private consultation",
-        window: "Your first conversation",
-        body: "We begin with a private conversation about what membership is and how it works, and walk you through the membership agreement. Bring your physician, your lawyer, your family and every question you have. It is one conversation, with no obligation.",
+        id: "conversation",
+        title: "A private conversation",
+        body: "Ask the question you expect us to avoid. Bring anyone who would ask it better.",
+        gives: "The whole picture, and nothing signed.",
       },
       {
         id: "review",
-        title: "A review, and the membership that fits",
-        window: "Before you sign",
-        body: "Your health, home and travel shape what standby can do, as do the laws on death and on moving a body in each place. We review them with you, your physician and counsel. The procedure is the same in all three; what changes is reach, support and who is covered.",
+        title: "A look at how you live",
+        body: "Your health, your travels and local law decide what a standby team can do. We go through them with your physician and your lawyer.",
+        gives: "A straight answer about where you live.",
         link: { href: "/membership", label: "Compare the three memberships" },
       },
       {
         id: "agreement",
-        title: "The agreement, read with your counsel",
-        window: "On signing",
-        body: "You sign the membership agreement once you and your counsel have read it. It sets out your membership and its funding terms. You pay by bank wire in US dollars or in Bitcoin, to details we issue privately and confirm with you directly before anything is sent.",
+        title: "An agreement you have read",
+        body: "Your membership, how your care is funded, and who would decide about any attempt at revival. You pay by bank wire or in Bitcoin.",
+        gives: "All of it in writing.",
       },
       {
-        id: "legacy",
-        title: "A plan for the people you love",
-        window: "Within the first months",
-        body: "Your own lawyers draft your will and directives, and we coordinate with them. Horizon includes an introduction to BitWill; with Meridian and Continuum, a BitWill inheritance plan is set up as part of membership, and your counsel designs a revival reserve. Your keys stay with you.",
+        id: "plans",
+        title: "Two plans, written with you",
+        body: "Together we write your standby plan and issue your medical alert details. Your own lawyers draft your will and directives.",
+        gives: "A team that knows what to do. A family that knows your mind.",
         link: { href: "/legacy", label: "How the legacy plan works" },
       },
       {
-        id: "wishes",
-        title: "Your wishes, in your own words",
-        window: "With your will and directives",
-        body: "Your written wishes let your family hear your choice in your own words, and copies will be kept in your member portal once it opens. Some of what you leave is not property: in the portal preview, you can already try writing a letter to the people you love.",
-        link: { href: "/dashboard/letters", label: "Write a letter in the portal preview" },
-        note: "The preview uses sample data, and what you write is saved only in this browser.",
-      },
-      {
-        id: "standby",
-        title: "Your standby plan, written with you",
-        window: "Within the first months",
-        body: "We write your standby plan together, around your health, home and travel, and issue your medical alert details. Standby covers your home region with Horizon, and reaches worldwide with Meridian and Continuum, with private medical transport. Meridian adds a named care director, and Continuum a family liaison as well.",
-      },
-      {
-        id: "annual-review",
-        title: "Your annual review",
-        window: "Every year",
-        body: "Lives change. People move, marry, change physicians and counsel, and change their minds. Once a year we go through your standby plan, your contacts and your documents with you, and bring them up to date.",
+        id: "review-yearly",
+        title: "A review, once a year",
+        body: "People move, marry, change physicians and change their minds. We go through the whole plan with you and bring it up to date.",
+        gives: "A plan that is still true.",
       },
     ],
-    then: "Then your plan waits, ready for whenever the day comes.",
-    question: "Can I change my mind?",
+    then: "Then you get on with living.",
   },
 
   atTheTime: {
-    plain: {
-      title: "The procedure, in plain words",
-      text: "The procedure begins only after legal death has been pronounced. A team cools the body and replaces much of the water in its tissues with a cryoprotectant, a medical antifreeze, then cools it until the tissue sets as a glass instead of ice, which is called vitrification. It is then kept at −196 °C, where biological change effectively stops.",
-      sourceIds: ["best-2008", "fahy-wowk-2015", "mazur-1984"],
-    },
-    stagesNote: "Each number is the temperature a stage ends at.",
-    transport:
-      "Transport is part of the procedure: within your home region with Horizon, and worldwide, by private medical transport, with Meridian and Continuum.",
-    family: {
-      text: "For your family, it means in practice that a standby team can begin its work once your death is pronounced, and that there is no burial or cremation. Your written wishes tell them what you chose, in your own words.",
-      link: { href: "/families#talking", label: "How to start the conversation with your family" },
-    },
-    detail: { href: "/science#stages", label: "Each stage in detail, with sources" },
-    question: "When does the procedure begin?",
+    title: "What is done, and why.",
+    lede: "Nothing begins until legal death has been pronounced. Then a standby team takes the body from 37 °C to −196 °C in four stages, each making the next one possible.",
+    sourceIds: ["best-2008"],
+    stages: [
+      {
+        id: "cool",
+        celsius: 10,
+        title: "Buy time with cold.",
+        when: "As soon as death is pronounced",
+        what: "A machine presses on the chest, so blood and oxygen keep moving. Medicines protect the tissue. Circulating ice water draws the heat out of the body, down to about 10 °C.",
+        why: "Without circulation, injury begins within minutes, above all in the brain. Cold slows it down.",
+        sourceIds: ["best-2008"],
+      },
+      {
+        id: "replace",
+        celsius: 0,
+        title: "Replace the water.",
+        when: "Over the following hours",
+        what: "The blood is washed out through the body’s own vessels, and a protective solution takes its place, made stronger in steps. It works as a medical antifreeze.",
+        why: "Where it reaches, it replaces much of the water in the tissue, and water is what would have turned to ice. Near 0 °C, the solution is also gentler on the cells.",
+        sourceIds: ["best-2008", "fahy-2009", "best-2015"],
+      },
+      {
+        id: "glass",
+        celsius: -130,
+        title: "Turn it to glass.",
+        when: "Once the solution is in place",
+        what: "The body is cooled quickly through the range where ice could form. By −130 °C the solution has stopped flowing and set as a glass.",
+        why: "A crystal pushes things aside as it grows. A glass holds them where they are.",
+        sourceIds: ["best-2008", "fahy-1990"],
+      },
+      {
+        id: "hold",
+        celsius: -196,
+        title: "Hold it still.",
+        when: "For decades, perhaps longer",
+        what: "Cooling slows now, to limit cracking, until the body reaches −196 °C. It is then kept in liquid nitrogen, in a vessel insulated by a vacuum.",
+        why: "At this temperature the chemistry of change has all but stopped. A year and a century are much the same.",
+        sourceIds: ["best-2008", "mazur-1984"],
+      },
+    ],
   },
 
   longTerm: {
-    carryOn: [
+    title: "After that, almost nothing happens.",
+    text: "That is the point. The vessel needs no electricity. It is called a dewar, and it works the way a good flask keeps coffee hot, only the other way around.",
+    sourceIds: ["best-2008"],
+    parts: [
       {
-        id: "care",
-        title: "Care that holds steady",
-        paragraphs: [
-          {
-            text: "At −196 °C, the chemistry of decay effectively stops. A dewar holds that cold without electricity or moving parts; the liquid nitrogen that slowly boils away is replenished at regular intervals, and the vessels are monitored.",
-            sourceIds: ["mazur-1984", "best-2008"],
-          },
-          {
-            text: "Embryos have been kept frozen for decades: in 2025, a baby was reported born from one frozen 30.5 years earlier.",
-            sourceIds: ["hamzelou-2025"],
-          },
-          {
-            text: "Because care may need to last for decades or longer, your membership agreement sets out how it is funded.",
-          },
-        ],
+        id: "level",
+        title: "A level that is watched.",
+        text: "A little nitrogen boils away. It is monitored, and topped up.",
+      },
+      {
+        id: "nitrogen",
+        title: "Liquid nitrogen.",
+        text: "It holds −196 °C for as long as there is some of it left.",
+      },
+      {
+        id: "walls",
+        title: "Two walls, nothing between.",
+        text: "A vacuum keeps the warmth of the room outside.",
+      },
+    ],
+  },
+
+  meanwhile: {
+    title: "Meanwhile, the world goes on.",
+    items: [
+      {
+        id: "that-day",
+        when: "That day",
+        title: "There is no burial and no cremation.",
+        text: "Transport is part of the procedure: within your home region with Horizon, worldwide with Meridian and Continuum. Your written wishes tell everyone that you chose this.",
+        link: { href: "/families#talking", label: "How to tell the people you love" },
       },
       {
         id: "plan",
-        title: "The people you love, provided for",
-        paragraphs: [
-          {
-            text: "Your will takes effect at legal death, and your Bitcoin plan runs once its conditions are met, so the people you love are provided for from the start.",
-          },
-          {
-            text: "With Meridian and Continuum, a revival reserve also keeps something waiting, in case you return, with a fallback to the heirs or charities you named.",
-          },
-        ],
-        link: { href: "/legacy#outcomes", label: "How your plan provides in either future" },
+        when: "From then on",
+        title: "Your plan does its work.",
+        text: "Your will takes effect, and your estate passes as you chose. If you planned a revival reserve, it is set aside for you, with a fallback to your heirs or charities.",
+        link: { href: "/legacy#reserve", label: "See how a reserve works" },
       },
       {
         id: "research",
-        title: "Research, looking furthest ahead",
-        paragraphs: [
-          {
-            text: "Part of the fee funds Cryspar’s gene-editing research. It asks how human cells withstand cold and cryoprotectants, how to measure what survives rewarming, and what a member’s cells and genome could offer future medicine.",
-          },
-        ],
-        link: { href: "/research", label: "Read about the research program" },
+        when: "All the while",
+        title: "Research goes on.",
+        text: "Part of every membership pays for it, beginning with how to help human cells withstand the cold.",
+        link: { href: "/research", label: "See what our research is asking" },
+      },
+      {
+        id: "question",
+        when: "If the day comes",
+        title: "The question is still open.",
+        text: "If medicine could one day repair what has been kept, your agreement already says who would decide to attempt it, and how. You read that part before you signed.",
       },
     ],
-    open: {
-      text: "Beyond that, the path stays open. If medicine one day could repair what preservation holds, your membership agreement sets out who would decide to attempt revival, and how. We walk you through it before you sign.",
-      link: { href: "/hope", label: "Why hope is reasonable" },
-    },
-    question: "What happens if Cryspar ceases to exist?",
-    questions: { href: "/questions", label: "All questions, answered plainly" },
   },
 
-  sourcesHeading: {
-    title: "Sources",
-    lede: "The publications behind the statements above. Numbers match the marks in the text.",
+  questions: {
+    title: "What people ask next.",
+    ask: [
+      "When does the procedure begin?",
+      "What happens if Cryspar ceases to exist?",
+      "Who would decide to attempt revival, and when?",
+    ],
+    link: { href: "/questions", label: "Read every question" },
   },
 
-  // Shown only once src/content/voices.ts holds real, consented words; until then the section renders nothing.
   voices: {
     title: "In their own words",
     lede: "Quoted with each person’s written consent. Any connection to Cryspar is shown beside their words.",
   },
 
   closing: {
-    title: "The first step is one conversation.",
-    body: "It is private, and it commits you to nothing. Bring your physician, your lawyer and your family, and we will walk you through each step, and the agreement behind it.",
+    title: "Now you have seen all of it.",
+    body: "The first step is still the smallest: one private conversation.",
     action: "Request a private consultation",
-    secondary: { href: "/the-choice", label: "Weigh the choice, with example plans" },
+    secondary: { href: "/the-choice", label: "Weigh both futures for yourself" },
   },
 };

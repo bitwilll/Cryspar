@@ -1,82 +1,33 @@
 import type { CSSProperties } from "react";
-import { HeroFigure } from "@/components/art/home/HeroFigure";
-import { HeroSky } from "@/components/art/home/HeroSky";
+import { SeaScene } from "@/components/art/sea/SeaScene";
 import { ButtonLink, Container, TextLink } from "@/components/ui";
 import { site } from "@/content";
+import { beginLink } from "@/server/begin";
 import { HomeMarks } from "./home/parts";
 import { MotionToggle } from "./MotionToggle";
 
-/* A small seeded generator: the water must be identical on server and client. */
-function seeded(seed: number) {
-  let state = seed;
-  return () => {
-    state += 0x6d2b79f5;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-const round = (value: number) => Math.round(value * 100) / 100;
-
-const SUN_X = 66;
-
-/** Light on still water: short and dense at the horizon, long and sparse near the shore. */
-const glints = (() => {
-  const random = seeded(196);
-  return Array.from({ length: 58 }, (_, index) => {
-    const depth = Math.pow(random(), 1.7);
-    const spread = 5 + depth * 44;
-    const offset = (random() - 0.5) * spread;
-    const nearness = 1 - Math.abs(offset) / (spread / 2);
-    const peak = 0.28 + nearness * 0.62;
-    const duration = 5 + random() * 8;
-    return {
-      key: index,
-      style: {
-        left: `${round(SUN_X + offset)}%`,
-        top: `${round(1.5 + depth * 84)}%`,
-        width: `${round(1.4 + depth * 9 + random() * 3)}%`,
-        height: `${round(1 + depth * 2.2)}px`,
-        "--o-max": round(peak),
-        "--o-min": round(peak * 0.22),
-        "--dur": `${round(duration)}s`,
-        "--delay": `${round(-random() * duration)}s`,
-        "--drift": `${round((random() - 0.5) * 1.4)}rem`,
-      } as CSSProperties,
-    };
-  });
-})();
-
-function Horizon() {
-  return (
-    <div className="horizon" aria-hidden="true">
-      <div className="horizon-sky" />
-      <div className="horizon-glow" />
-      <div className="horizon-sea">
-        {glints.map((glint) => (
-          <span key={glint.key} className="glint" style={glint.style} />
-        ))}
-      </div>
-      <HeroSky />
-      <div className="horizon-line" />
-      <HeroFigure />
-    </div>
-  );
-}
-
+/**
+ * The first screen: the words in the sky, the low sun, and the glass figure
+ * standing on the horizon beside them, over live water (SeaScene). The figure
+ * keeps clear of the words: on wide screens it stands to the right of the
+ * headline, on phones on the horizon under the buttons, in room made for it.
+ *
+ * On wide screens the words need about 43rem. The sea takes what is left of
+ * the screen under them, so that its line of text and the pause control are in
+ * sight at once on a laptop too.
+ */
 export function Hero() {
   const { hero } = site;
+  const begin = beginLink();
 
   return (
     <section
       aria-labelledby="hero-title"
-      className="relative isolate [--sea-h:clamp(11rem,27svh,19rem)]"
+      className="relative isolate [--sea-h:clamp(11rem,27svh,19rem)] xl:[--sea-h:clamp(11rem,calc(100svh-43.25rem),min(27svh,19rem))]"
     >
-      <Horizon />
+      <SeaScene figure="right" className="absolute inset-0" />
 
-      <div className="relative flex min-h-[max(36rem,calc(100svh-var(--sea-h)))] flex-col justify-end pt-[calc(var(--header-h)+3rem)] pb-14">
+      <div className="relative flex min-h-[max(36rem,calc(100svh-var(--sea-h)))] flex-col justify-end pt-[calc(var(--header-h)+2.25rem)] pb-38 min-[33rem]:pb-50 md:pt-[calc(var(--header-h)+3rem)] md:pb-28 lg:pb-14">
         <Container>
           <h1 id="hero-title" className="type-display text-abyss">
             {hero.titleLines.map((line, index) => (
@@ -98,8 +49,8 @@ export function Hero() {
             style={{ "--i": 4.4 } as CSSProperties}
           >
             <ButtonLink href={site.consultation.href}>{hero.primary}</ButtonLink>
-            <TextLink href={hero.secondary.href} className="font-medium">
-              {hero.secondary.label}
+            <TextLink href={begin.href} className="inline-flex min-h-11 items-center font-medium">
+              {begin.label}
             </TextLink>
           </div>
         </Container>

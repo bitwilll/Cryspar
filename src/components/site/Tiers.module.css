@@ -1,0 +1,135 @@
+/*
+ * Three pieces of glass on one waterline.
+ *
+ * --glass-h, the height of a piece, may be set by the page, so that it can
+ * lay a scene behind the pieces that ends where they stand. The pieces are
+ * drawn from a little above, each on its own disc of water, so the horizon
+ * belongs behind their upper third.
+ */
+.tiers {
+  --stand-h: var(--glass-h, min(18rem, 76vw));
+  --horizon: 0.4;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 4.5rem;
+}
+
+.tier {
+  position: relative;
+}
+
+.stand {
+  position: relative;
+  display: grid;
+  height: var(--stand-h);
+  /* The size of the stand, and not the picture's own. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+}
+
+.stand img {
+  position: relative;
+  width: auto;
+  height: 100%;
+  max-width: none;
+}
+
+/* First light, for the piece a hand or the keyboard has chosen. */
+.stand::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  /* Never past the page's margin. */
+  inset: 4% max(-6%, -1.5rem) -4%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 232 184 / 0.95) 0%,
+    rgb(255 238 204 / 0.6) 42%,
+    rgb(255 248 233 / 0) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-calm);
+}
+
+.tier:focus-within .stand::after {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .tier:hover .stand::after {
+    opacity: 1;
+  }
+}
+
+/* Still water, where the page has laid no living water behind the pieces. */
+.water {
+  position: absolute;
+  z-index: -2;
+  inset: calc(var(--stand-h) * var(--horizon)) 0 auto;
+  height: calc(var(--stand-h) * 0.86);
+  background:
+    linear-gradient(180deg, #fff 0, rgb(255 255 255 / 0) 2px),
+    linear-gradient(
+      180deg,
+      rgb(181 221 245 / 0.95) 0%,
+      rgb(200 228 246 / 0.8) 34%,
+      rgb(228 242 251 / 0.45) 68%,
+      rgb(255 255 255 / 0) 100%
+    );
+  mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+}
+
+@media (max-width: 47.98rem) {
+  /* To both edges of the window. */
+  .water {
+    inset-inline: -1.5rem;
+    mask-image: none;
+  }
+
+  /* The page's own scene reaches as far as the first piece. */
+  .onSea .tier:first-child .water {
+    display: none;
+  }
+}
+
+@media (min-width: 40rem) and (max-width: 47.98rem) {
+  .water {
+    inset-inline: -2rem;
+  }
+}
+
+/* Side by side from a tablet up, so that the three can be compared in one look. */
+@media (min-width: 48rem) {
+  .tiers {
+    --stand-h: var(--glass-h, min(21.5rem, 27vw));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 clamp(1.75rem, 4vw, 2.5rem);
+  }
+
+  /*
+   * One sheet of water for all three, and their lines on shared rows: the
+   * note beside one price must not push that column's words below the others.
+   * The piece, name, price, note and audience; then, in full, two more.
+   */
+  .tier {
+    position: static;
+    display: grid;
+    grid-row: span var(--lines, 7);
+    grid-template-rows: subgrid;
+    justify-items: start;
+  }
+
+  .short {
+    --lines: 5;
+  }
+
+  .stand {
+    width: 100%;
+  }
+
+  .tier:not(:first-child) .water,
+  .onSea .water {
+    display: none;
+  }
+}

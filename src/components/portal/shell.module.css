@@ -1,0 +1,11 @@
+/* Nothing lies over the top of a portal's page, as the header does on the website. */
+:global(html):has(.shell) {
+  scroll-padding-top: 1.5rem;
+}
+
+/* On small screens the bar of sections lies over the foot of the page. What takes the focus stops above it. */
+@media (width < 64rem) {
+  :global(html):has(.shell) {
+    scroll-padding-bottom: 8.5rem;
+  }
+}

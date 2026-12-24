@@ -1,58 +1,51 @@
-import { Status, TextLink } from "@/components/ui";
-import { site } from "@/content";
+import Image from "next/image";
+import type { CSSProperties } from "react";
+import { PlanCard } from "@/components/account/PlanCard";
+import { Glass } from "@/components/art/glass/Glass";
+import water from "@/components/art/home/water-plan.webp";
+import { Reveal } from "@/components/art/Reveal";
+import { sample } from "@/lib/account/sample";
 import { cn } from "@/lib/cn";
-import { formatTemperature } from "@/lib/format";
-import { initialReadiness, initialReserveShare, readinessItems, vault } from "@/lib/portal/sample";
+import css from "./home/home.module.css";
+
+/** Four small lights, one for each thing the section asks for. */
+const LIGHTS = [css.far, css.near, css.mid, css.far];
 
 /**
- * A still from the member portal preview. The figures are read from the
- * preview's own sample data, so the still always matches what the preview
- * opens with, and it is marked as sample data before anything else.
+ * A look into the member portal, made of its own pieces: the plan as it is
+ * written there, for the invented member of the tour; a letter; and the lights
+ * that stand on the water there for what is in place, coming up one after
+ * another. It is a picture, so nothing in it can be pressed, and its caption
+ * says that the member is made up.
  */
-export function PortalGlimpse({
-  action,
-  className,
-}: {
-  /** The link into the preview, set under the figures. */
-  action: { href: string; label: string };
-  className?: string;
-}) {
-  const words = site.portalGlimpse;
-  const figures = [
-    { value: formatTemperature(vault.temperatureC), unit: "°C", label: words.vault },
-    { value: String(initialReserveShare), unit: "%", label: words.reserve },
-    {
-      value: String(initialReadiness.length),
-      unit: `of ${readinessItems.length}`,
-      label: words.readiness,
-    },
-  ];
+export function PortalGlimpse({ caption, className }: { caption: string; className?: string }) {
+  const { plan, people, letters } = sample;
 
   return (
-    <div className={cn("glass rounded-[1.25rem] p-7 sm:p-9", className)}>
-      <Status tone="muted">{words.sample}</Status>
-      <dl className="mt-7 grid gap-7 sm:grid-cols-3 sm:gap-6">
-        {figures.map((figure) => (
-          <div
-            key={figure.label}
-            className="flex flex-col border-t border-abyss/12 pt-6 first:border-t-0 first:pt-0 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6 sm:first:border-l-0 sm:first:pl-0"
-          >
-            {/* The figure reads first; the label stays first for assistive technology. */}
-            <dt className="type-small order-2 mt-2 text-fathom">{figure.label}</dt>
-            <dd className="type-figure text-[clamp(2.25rem,1.7rem+1.8vw,3.25rem)] leading-none text-abyss">
-              {figure.value}
-              <span className="ml-1.5 align-baseline font-sans text-[0.3em] font-medium tracking-normal text-fathom">
-                {figure.unit}
-              </span>
-            </dd>
+    <figure className={cn("relative", className)}>
+      <Reveal className={css.glimpse}>
+        <div aria-hidden="true" inert>
+          <Image src={water} alt="" sizes="max(75rem, 62vw)" className={css.sea} />
+          <div className={css.lights}>
+            {LIGHTS.map((light, index) => (
+              <span
+                key={index}
+                className={cn("art-fade", light)}
+                style={{ "--art-i": index * 5, "--art-wait": "0.5s" } as CSSProperties}
+              />
+            ))}
           </div>
-        ))}
-      </dl>
-      <p className="type-body mt-8 border-t border-abyss/10 pt-6">
-        <TextLink href={action.href} className="font-medium">
-          {action.label}
-        </TextLink>
-      </p>
-    </div>
+          <div className={css.sheet}>
+            <PlanCard
+              answers={plan.answers}
+              person={people.find(({ first }) => first)?.name}
+              letter={letters[0]?.title}
+            />
+          </div>
+          <Glass name="letter" sizes="(min-width: 64rem) 19rem, 16rem" className={css.letter} />
+        </div>
+      </Reveal>
+      <figcaption className={cn("type-small text-fathom", css.caption)}>{caption}</figcaption>
+    </figure>
   );
 }

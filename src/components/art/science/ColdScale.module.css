@@ -1,0 +1,388 @@
+/*
+ * The temperature scale (ColdScale.tsx): a thermometer of glass whose light
+ * goes out as the cold deepens. It lies on its side on phones and tablets,
+ * where the thumb slides it, and stands upright beside its marks from 80rem,
+ * where all of them have room. --at is where the handle lies on it: 0 at
+ * 37 °C, 1 at −196 °C.
+ */
+
+.scale {
+  --thumb: 2.75rem;
+  --handle: 5.5rem;
+  /* The walls of the glass on either side of the light, and the light. */
+  --bore: 0.625rem;
+  --wall: 0.4375rem;
+  display: grid;
+  row-gap: 2.25rem;
+}
+
+.answer {
+  margin-top: 2.5rem;
+}
+
+.rod {
+  position: relative;
+  height: var(--thumb);
+  /* Room for half the handle at either end. */
+  margin-inline: calc(var(--handle) / 2 - 0.5rem);
+}
+
+/* The glass: thick at its edges, where it catches the light, and clear between them. */
+.tube {
+  position: absolute;
+  inset: 50% -1rem auto;
+  height: calc(var(--bore) + var(--wall) * 2);
+  border-radius: 2rem;
+  background: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.5),
+    rgb(181 221 245 / 0.12) 26%,
+    rgb(7 42 64 / 0.28) 52%,
+    rgb(181 221 245 / 0.16) 78%,
+    rgb(255 255 255 / 0.36)
+  );
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.34),
+    0 0.5rem 1.5rem rgb(7 42 64 / 0.3);
+  transform: translateY(-50%);
+}
+
+/* The line of light every glass rod carries. */
+.shine {
+  position: absolute;
+  inset: 0.1875rem 1.25rem auto;
+  height: 0.125rem;
+  border-radius: 1rem;
+  background: linear-gradient(to right, rgb(255 255 255 / 0.35), #fff 40%, rgb(255 255 255 / 0.4));
+}
+
+/* The heat that is left in it. It leaves toward the cold end. */
+.heat {
+  position: absolute;
+  inset: var(--wall) 1rem var(--wall) auto;
+  width: calc((1 - var(--at)) * (100% - 2rem));
+  min-width: var(--bore);
+  border-radius: 1rem;
+  background: linear-gradient(to left, #fff, var(--color-dawn) 30%, var(--color-sunrise));
+  box-shadow: 0 0 1.25rem rgb(255 232 184 / 0.6);
+}
+
+.ticks,
+.leaders {
+  display: none;
+}
+
+/* The handle carries the temperature it stands at. */
+.handle {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--at) * 100%);
+  display: grid;
+  place-items: center;
+  width: var(--handle);
+  height: var(--thumb);
+  border-radius: 2rem;
+  background: #fff;
+  box-shadow: 0 0 2.25rem rgb(181 221 245 / 0.6);
+  color: var(--color-abyss);
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/*
+ * The real control, laid over the glass. It reaches half a thumb past each
+ * end, so that the middle of its thumb and the middle of the handle agree.
+ */
+.input {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--handle) / -2);
+  z-index: 1;
+  width: calc(100% + var(--handle));
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  appearance: none;
+  direction: rtl;
+  cursor: grab;
+}
+
+.input:active {
+  cursor: grabbing;
+}
+
+.input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--handle);
+  height: var(--thumb);
+}
+
+.input::-moz-range-thumb {
+  width: var(--handle);
+  height: var(--thumb);
+  border: 0;
+}
+
+.input:focus-visible ~ .handle {
+  outline: 3px solid var(--color-dawn);
+  outline-offset: 0.25rem;
+}
+
+.mark {
+  display: grid;
+  grid-template-columns: 5.25rem minmax(0, 1fr);
+  /* A longer neighbour must not pull its lines apart. */
+  align-content: start;
+  column-gap: 0.75rem;
+  padding-block: 1.125rem;
+  border-top: 1px solid rgb(181 221 245 / 0.24);
+}
+
+/* The name sets the scale to its temperature. */
+.set {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  text-align: start;
+  cursor: pointer;
+}
+
+.set:hover .name {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* Tablets: the time beside the heading, and the marks in two columns, warm and cold. */
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+  .telling {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+    column-gap: 2.5rem;
+  }
+
+  .answer {
+    margin-top: 0;
+  }
+
+  .list {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(3, auto);
+    grid-template-columns: 1fr 1fr;
+    column-gap: 2.5rem;
+  }
+
+  .note {
+    max-width: 36rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  .answer {
+    margin-top: 2.25rem;
+  }
+
+  .scale {
+    /* As tall as the screen allows under the header, bulb and all. */
+    --rod-h: clamp(30rem, 100svh - 16.5rem, 41rem);
+    --handle: 6rem;
+    --bore: 0.75rem;
+    --wall: 0.625rem;
+    --bulb: 4.25rem;
+    grid-template-columns: minmax(0, 26rem) var(--handle) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 2.5rem;
+  }
+
+  .rod {
+    height: var(--rod-h);
+    margin: 0 0 calc(var(--bulb) + 0.5rem);
+  }
+
+  .tube {
+    inset: -1rem auto calc(var(--bulb) / -2 - 0.75rem) 50%;
+    width: calc(var(--bore) + var(--wall) * 2);
+    height: auto;
+    background: linear-gradient(
+      to right,
+      rgb(255 255 255 / 0.5),
+      rgb(181 221 245 / 0.12) 26%,
+      rgb(7 42 64 / 0.28) 52%,
+      rgb(181 221 245 / 0.16) 78%,
+      rgb(255 255 255 / 0.36)
+    );
+    transform: translateX(-50%);
+  }
+
+  /* The bulb, and the light that is kept in it. */
+  .tube::after {
+    content: "";
+    position: absolute;
+    bottom: calc(var(--bulb) / -2);
+    left: 50%;
+    width: var(--bulb);
+    height: var(--bulb);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 34% 27%, rgb(255 255 255 / 0.95) 0 5%, rgb(255 255 255 / 0) 16%),
+      radial-gradient(
+        circle,
+        #fff 0 14%,
+        var(--color-dawn) 30%,
+        rgb(255 208 143 / 0.45) 48%,
+        rgb(181 221 245 / 0.14) 62%,
+        rgb(255 255 255 / 0.42) 70%
+      ),
+      var(--color-abyss);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.4),
+      0 0 3rem rgb(255 232 184 / 0.45);
+    transform: translateX(-50%);
+  }
+
+  .shine {
+    inset: 1.25rem auto calc(var(--bulb) / 2 + 0.75rem) 0.25rem;
+    width: 0.125rem;
+    height: auto;
+    background: linear-gradient(to bottom, rgb(255 255 255 / 0.4), #fff 30%, rgb(255 255 255 / 0.3));
+  }
+
+  .heat {
+    /* Its top is where the handle stands: the tube reaches 1rem over the scale. */
+    inset: calc(1rem + var(--at) * var(--rod-h)) var(--wall) 0;
+    width: auto;
+    min-width: 0;
+    border-radius: 1rem 1rem 0 0;
+    background: linear-gradient(to top, #fff, var(--color-dawn) 24%, var(--color-sunrise));
+  }
+
+  .ticks {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: calc(50% + 1.375rem);
+    width: 0.75rem;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .handle {
+    top: calc(var(--at) * 100%);
+    left: 50%;
+  }
+
+  /* The same control, stood upright: its left end is now the foot of the scale. */
+  .input {
+    --reach: var(--thumb);
+    inset: auto;
+    top: calc(100% + var(--reach) / 2);
+    left: 0;
+    width: calc(var(--rod-h) + var(--reach));
+    height: var(--handle);
+    direction: ltr;
+    transform: rotate(-90deg);
+    transform-origin: 0 0;
+    touch-action: none;
+  }
+
+  .input::-webkit-slider-thumb {
+    width: var(--thumb);
+    height: var(--handle);
+  }
+
+  .input::-moz-range-thumb {
+    width: var(--thumb);
+    height: var(--handle);
+  }
+
+  .marks {
+    position: relative;
+    height: var(--rod-h);
+    margin-bottom: calc(var(--bulb) + 0.5rem);
+  }
+
+  .leaders {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: -3.125rem;
+    width: 5.625rem;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .mark {
+    position: absolute;
+    top: calc(var(--label) * 100%);
+    left: 3.25rem;
+    right: 0;
+    grid-template-columns: 5.75rem minmax(0, 1fr) auto;
+    column-gap: 1rem;
+    padding-block: 0;
+    border: 0;
+    transform: translateY(-1.125rem);
+  }
+
+  .set {
+    grid-column: 1 / span 2;
+  }
+
+  .text {
+    grid-column: 2 / -1;
+  }
+
+  .time {
+    grid-row: 1;
+    grid-column: 3;
+    padding-top: 0.25rem;
+    white-space: nowrap;
+  }
+
+  /* Beside the bulb, under the last mark. */
+  .note {
+    grid-column: 3;
+    /* Under the marks' own words: their column begins here. */
+    margin-top: -3.25rem;
+    margin-left: 10rem;
+    max-width: 25rem;
+  }
+}
+
+/* Upright, a finger takes hold of the handle itself. Anywhere else on the glass it scrolls the page. */
+@media (min-width: 80rem) and (pointer: coarse) {
+  .input {
+    pointer-events: none;
+  }
+
+  .input::-webkit-slider-thumb {
+    pointer-events: auto;
+  }
+
+  .input::-moz-range-thumb {
+    pointer-events: auto;
+  }
+}
+
+/* On paper the marks below tell all of it. */
+@media print {
+  .rod {
+    display: none;
+  }
+}
+
+/* Without scripts it stands at −196 °C, and nothing on it pretends to answer. */
+@media (scripting: none) {
+  .input {
+    display: none;
+  }
+
+  .set {
+    cursor: auto;
+    pointer-events: none;
+  }
+}

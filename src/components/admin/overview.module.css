@@ -1,0 +1,47 @@
+/*
+ * The opening of the overview: who is waiting, over the water that a member's
+ * own overview opens on. The scene's lower edge follows the words, so that the
+ * horizon always lies below them. There is less water here than there, because
+ * the work begins right under it. A browser without anchors gets a scene of
+ * one height.
+ */
+.opening {
+  --sea-h: 9rem;
+  --birds-x: -1.75rem;
+  --birds-y: 6.5rem;
+  --birds-size: 0.8rem;
+  anchor-name: --team-opening;
+  padding-bottom: calc(var(--sea-h) + 4rem);
+}
+
+.scene {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: var(--pane);
+  z-index: -1;
+  height: 36rem;
+}
+
+@supports (bottom: anchor(bottom)) {
+  .scene {
+    height: auto;
+    bottom: anchor(--team-opening bottom);
+  }
+}
+
+@media (min-width: 64rem) {
+  .opening {
+    --sea-h: 11rem;
+    padding-bottom: calc(var(--sea-h) + 3rem);
+  }
+}
+
+/* With room beside the words, the flock flies where the scene puts it. */
+@media (min-width: 82rem) {
+  .opening {
+    --birds-x: initial;
+    --birds-y: initial;
+    --birds-size: initial;
+  }
+}

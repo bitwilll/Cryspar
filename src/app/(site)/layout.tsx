@@ -3,6 +3,8 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { site } from "@/content";
 import { siteUrl } from "@/lib/site";
+import { cn } from "@/lib/cn";
+import paper from "./print.module.css";
 
 /* Structured data: who publishes this site. Only facts that are certain. */
 const organization = {
@@ -25,12 +27,15 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
       />
       <a
         href="#content"
-        className="sr-only z-[60] rounded-full bg-white px-5 py-3 font-medium text-abyss focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-[60] rounded-full bg-white font-medium text-abyss focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:px-5 focus:py-3"
       >
         Skip to content
       </a>
       <SiteHeader />
-      <main id="content">{children}</main>
+      {/* A word longer than its line, as with very large text, breaks instead of leaving the screen. */}
+      <main id="content" className={cn(paper.page, "wrap-break-word")}>
+        {children}
+      </main>
       <SiteFooter />
     </>
   );

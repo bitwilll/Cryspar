@@ -92,8 +92,11 @@ export function buttonStyles({
 } = {}): string {
   return cn(
     "inline-flex items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap",
-    "transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-55",
+    "transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-55 forced-colors:border",
     size === "md" ? "h-12 px-6 text-[1rem]" : "h-10 px-4.5 text-[0.9375rem]",
+    // On the narrowest phones, and in much larger letters, a long label takes a second line.
+    "max-[22.49rem]:h-auto max-[22.49rem]:py-2 max-[22.49rem]:text-center max-[22.49rem]:leading-[1.3] max-[22.49rem]:whitespace-normal",
+    size === "md" ? "max-[22.49rem]:min-h-12 max-[22.49rem]:px-4" : "max-[22.49rem]:min-h-11",
     variant === "primary" && "bg-tide text-white hover:bg-tide-deep",
     variant === "quiet" &&
       "bg-white/70 text-abyss ring-1 ring-inset ring-abyss/15 hover:bg-white hover:ring-abyss/30",
@@ -121,7 +124,10 @@ export function Button({
   return <button type={type} className={buttonStyles({ variant, size, className })} {...props} />;
 }
 
-/** An inline text link. Internal paths use the router; everything else opens normally. */
+/**
+ * An inline text link. Paths go through the router. A place further down the
+ * same page ("#…") is left to the browser, which goes there at once.
+ */
 export function TextLink({
   href,
   children,
@@ -140,62 +146,15 @@ export function TextLink({
       </a>
     );
   }
+  const Tag = href.startsWith("#") ? "a" : Link;
   return (
-    <Link href={href} className={cn("link", className)}>
+    <Tag href={href} className={cn("link", className)}>
       {children}
-    </Link>
+    </Tag>
   );
 }
 
 /* ───────────── Small pieces ───────────── */
-
-/** A soft-edged surface the sky shows through. */
-export function Panel({
-  className,
-  children,
-  as: Tag = "div",
-}: {
-  className?: string;
-  children: ReactNode;
-  as?: "div" | "section" | "article" | "aside" | "form";
-}) {
-  return <Tag className={cn("glass rounded-[1.25rem]", className)}>{children}</Tag>;
-}
-
-type Tone = "tide" | "amber" | "muted" | "rose";
-
-/** A status word with a dot. The dot is filled when the thing is in place. */
-export function Status({
-  tone = "tide",
-  children,
-  className,
-}: {
-  tone?: Tone;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <span
-      className={cn(
-        "type-label inline-flex items-center gap-1.5 rounded-full px-2.5 py-1",
-        tone === "tide" && "bg-haze text-tide-deep",
-        tone === "amber" && "bg-amber-wash text-amber-ink",
-        tone === "rose" && "bg-rose-wash text-rose-ink",
-        tone === "muted" && "bg-abyss/6 text-fathom",
-        className,
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "size-1.5 rounded-full",
-          tone === "muted" ? "ring-1 ring-current" : "bg-current",
-        )}
-      />
-      {children}
-    </span>
-  );
-}
 
 export function Check({ className }: { className?: string }) {
   return (

@@ -1,0 +1,307 @@
+/*
+ * The stages beside the body (StageStory.tsx).
+ *
+ * As served, every beat carries its own picture. When the page may move, the
+ * component sets data-live: those pictures keep their room but are not drawn,
+ * and one larger picture stays on the screen in their place and changes with
+ * the words. Nothing in the layout moves when it does.
+ */
+
+.story {
+  /* How tall the body stands: in a beat of its own, and when it stays. */
+  --own-h: 16rem;
+  --stay-h: 35svh;
+  --panel-h: calc(var(--header-h) + var(--stay-h) + 1.75rem);
+  position: relative;
+  /* Room under the last beat, so that it is read before the picture lets go. */
+  padding-bottom: 5rem;
+}
+
+.stage {
+  display: grid;
+  align-content: center;
+  row-gap: 1.75rem;
+  padding-block: 1.25rem 1.5rem;
+}
+
+/*
+ * On phones a beat shows its picture first and then its words. The first
+ * picture stands exactly where the one that stays begins, clear of the header.
+ */
+.own {
+  order: -1;
+}
+
+.first .own {
+  --own-h: var(--stay-h);
+  margin-top: calc(var(--header-h) - 0.5rem);
+}
+
+/* The vessel stands in the stage before, and its parts are told in words here. */
+@media (max-width: 63.99rem) {
+  .last .own {
+    display: none;
+  }
+}
+
+/* The body and its scale. */
+.picture {
+  --picture-h: var(--own-h);
+  --between: clamp(1.25rem, 3.2vw, 3.25rem);
+  display: flex;
+  justify-content: center;
+  gap: var(--between);
+  height: var(--picture-h);
+}
+
+.stay .picture {
+  --picture-h: var(--stay-h);
+}
+
+.body {
+  position: relative;
+  height: 100%;
+  aspect-ratio: var(--ratio);
+  flex: none;
+}
+
+.body .frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* A size container, so that the reading can travel its height by transform alone. */
+.scale {
+  container-type: size;
+  position: relative;
+  width: 9.5rem;
+  flex: none;
+}
+
+/* The scale steps back when the parts of the vessel are named. */
+.scale::before,
+.scale::after,
+.tick {
+  opacity: calc(1 - var(--parts));
+}
+
+.scale::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: linear-gradient(rgb(255 255 255 / 0.65), rgb(181 221 245 / 0.28));
+}
+
+.tick {
+  position: absolute;
+  left: 0;
+  width: 0.625rem;
+  height: 1px;
+  background: rgb(255 255 255 / 0.6);
+}
+
+.reading {
+  position: absolute;
+  top: 0;
+  left: 1.375rem;
+  font-size: 3.25rem;
+  line-height: 1;
+  white-space: nowrap;
+  /* At the crown it hangs from the top of the scale, at the soles it stands on its foot. */
+  transform: translateY(calc(var(--at) * (100cqh - 100%)));
+}
+
+/* The place on the scale the reading belongs to. */
+.scale::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0.6875rem;
+  height: 0.6875rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 1rem 0.25rem rgb(181 221 245 / 0.55);
+  transform: translate(-50%, calc(var(--at) * 100cqh - 50%));
+}
+
+.unit {
+  margin-left: 0.22em;
+  font-size: 0.47em;
+  letter-spacing: 0;
+}
+
+.part {
+  display: none;
+}
+
+.partName {
+  font-size: clamp(1.0625rem, 1.53vw, 1.375rem);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+/* The one picture that stays. */
+.track {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.stay {
+  position: sticky;
+  top: 0;
+  height: var(--panel-h);
+  padding-top: calc(var(--header-h) + 0.75rem);
+}
+
+/* On phones the words pass under it: the same water, laid over them. */
+.stay::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 50vw) -1.5rem;
+  z-index: -1;
+  opacity: var(--covered, 0);
+  background: linear-gradient(to bottom, var(--color-tide), var(--color-abyss) 45%, var(--color-trench));
+  background-size: 100% var(--water-h, 100%);
+  background-position: 0 calc(var(--water-y, 0px) * -1);
+  background-repeat: no-repeat;
+  mask-image: linear-gradient(#000 calc(100% - 2.75rem), transparent);
+}
+
+/* On paper nothing stays in view: every beat keeps its own picture, two to a page. */
+@media screen {
+  .story[data-live] .track {
+    display: block;
+  }
+
+  .story[data-live] .own {
+    visibility: hidden;
+  }
+}
+
+@media print {
+  .story {
+    --own-h: 9rem;
+  }
+
+  .stage {
+    row-gap: 1.25rem;
+    padding-block: 0 2rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .story {
+    --own-h: min(58svh, 36rem);
+    /* As tall as the screen allows, and never so wide that it reaches the words. */
+    --stay-h: min(84svh, 54rem, (100vw - 50.5rem) * 2.34);
+    --words: clamp(24.75rem, 33vw, 30rem);
+    --gap: clamp(1.75rem, 8.6vw - 3.75rem, 4rem);
+    padding-bottom: max(8rem, 20svh);
+  }
+
+  .stage {
+    grid-template-columns: var(--words) minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--gap);
+    padding-block: 1.25rem;
+  }
+
+  /* Its words stand at the top of the beat, and reach the middle of the screen early. */
+  .last {
+    align-items: start;
+    margin-top: 3rem;
+  }
+
+  /* "almost nothing", 6.28 em wide, stays on one line. */
+  .last h2 {
+    font-size: min(4.25rem, var(--words) / 6.32);
+  }
+
+  .own {
+    grid-column: 2;
+    grid-row: 1;
+    order: 0;
+  }
+
+  .first .own {
+    --own-h: min(58svh, 36rem);
+    margin-top: 0;
+  }
+
+  .scale {
+    width: 19rem;
+  }
+
+  .reading {
+    left: 2.25rem;
+    font-size: clamp(4.25rem, 7.6vw, 8rem);
+  }
+
+  /* A part of the vessel: its name on a fine line that ends where it is. */
+  .part {
+    display: block;
+    position: absolute;
+    top: calc(var(--y) * 100%);
+    left: 2.25rem;
+    right: 0;
+    opacity: var(--parts);
+    transform: translateY(-0.875rem);
+  }
+
+  .part::before,
+  .part::after {
+    content: "";
+    position: absolute;
+    top: 0.875rem;
+    left: calc(-2.25rem - var(--between) - (1 - var(--x)) * var(--picture-h) * var(--ratio));
+  }
+
+  .part::before {
+    right: calc(100% + 0.75rem);
+    height: 1px;
+    background: rgb(255 255 255 / 0.75);
+  }
+
+  .part::after {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0.75rem 0.125rem rgb(181 221 245 / 0.7);
+    transform: translate(-50%, -50%);
+  }
+
+  .track {
+    left: calc(var(--words) + var(--gap));
+  }
+
+  .stay {
+    height: 100svh;
+    padding-top: calc(var(--header-h) / 2);
+    display: grid;
+    align-content: center;
+  }
+
+  .stay::before {
+    display: none;
+  }
+}
+
+/* Narrower than a laptop: the scale and its labels keep within the screen. */
+@media (min-width: 64rem) and (max-width: 74.99rem) {
+  .picture {
+    justify-content: flex-start;
+  }
+
+  .scale {
+    width: 15rem;
+  }
+}

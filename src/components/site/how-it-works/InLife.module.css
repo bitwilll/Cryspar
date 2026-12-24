@@ -1,0 +1,30 @@
+/*
+ * The sky at the end of "In life" (InLife.tsx), with the site's own sun in it
+ * (.sea-scene in globals.css). Its lower edge is the surface of the water: the
+ * next section begins below it, and its light comes down from this sun.
+ */
+.sky {
+  --sun-x: 78%;
+  --sun-size: 2.75rem;
+  /* The disc stands half out of the water. */
+  --sun-lift: 0.2;
+  position: relative;
+  isolation: isolate;
+  padding-block: 5.5rem 10rem;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(217 238 250 / 0.75) 30%,
+    var(--color-sky) 58%,
+    #e6f3fc 90%,
+    #fff
+  );
+}
+
+@media (min-width: 64rem) {
+  .sky {
+    --sun-x: 66%;
+    --sun-size: 4.25rem;
+    padding-block: 5.5rem 8.5rem;
+  }
+}

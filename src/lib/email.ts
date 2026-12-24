@@ -1,3 +1,5 @@
+import { mailto } from "@/lib/input";
+
 /**
  * Cryspar's emails.
  *
@@ -10,7 +12,8 @@
  * so it holds up in Gmail, Outlook and Apple Mail, in dark mode, and with
  * images switched off. Every email also carries a plain-text version.
  *
- * This file has no imports, so it can be rendered on its own for a preview.
+ * Nothing here needs a server or a database, so an email can be rendered on
+ * its own for a preview.
  */
 
 export type EmailContent = { subject: string; html: string; text: string };
@@ -45,8 +48,8 @@ const sans = "-apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-s
 
 /**
  * The status of the procedure, as the first two sentences of the website's
- * footer, word for word. Both emails carry it in their footer, with the link
- * to the Disclosures page, and say it nowhere else.
+ * footer, word for word. Every email carries it in its footer, with the link
+ * to the Disclosures page, and says it nowhere else.
  */
 const STATUS =
   "Cryopreservation is an experimental procedure carried out after legal death, not a medical treatment. Revival is not possible with today’s medicine, and no one can promise it.";
@@ -65,12 +68,13 @@ function escape(value: string): string {
 function readableTime(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return `${new Intl.DateTimeFormat("en-GB", {
+  return `${new Intl.DateTimeFormat("en-US", {
     day: "numeric",
     month: "long",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    hourCycle: "h23",
     timeZone: "UTC",
   }).format(date)} UTC`;
 }
@@ -182,7 +186,7 @@ function layout({
           <td bgcolor="${color.mist}" style="background-color:${color.mist};border-radius:0 0 20px 20px;padding:22px 36px 26px;border-top:1px solid ${color.rule};">
             ${small(footnote)}
             ${small(STATUS)}
-            <p style="margin:0;font-family:${sans};font-size:13px;line-height:20px;color:${color.fathom};"><a href="${SITE}" style="color:${color.tide};text-decoration:underline;">cryspar.com</a> &nbsp;·&nbsp; <a href="${SITE}/disclosures" style="color:${color.tide};text-decoration:underline;">Disclosures and privacy</a></p>
+            <p style="margin:0;font-family:${sans};font-size:13px;line-height:20px;color:${color.fathom};"><a href="${SITE}" style="color:${color.tide};text-decoration:underline;">cryspar.com</a><br><a href="${SITE}/disclosures" style="color:${color.tide};text-decoration:underline;">Disclosures and privacy</a></p>
           </td>
         </tr>
 
@@ -194,7 +198,7 @@ function layout({
 </html>`;
 }
 
-const FOOTER_TEXT = [STATUS, `${SITE}  |  Disclosures and privacy: ${SITE}/disclosures`].join("\n");
+const FOOTER_TEXT = [STATUS, SITE, `Disclosures and privacy: ${SITE}/disclosures`].join("\n");
 
 /* ───────────── The emails ───────────── */
 
@@ -211,7 +215,7 @@ export function requestNotification(request: RequestDetails): EmailContent {
     ["Name", escape(request.name)],
     [
       "Email",
-      `<a href="mailto:${escape(request.email)}" style="color:${color.tide};text-decoration:underline;">${escape(request.email)}</a>`,
+      `<a href="${escape(mailto(request.email))}" style="color:${color.tide};text-decoration:underline;">${escape(request.email)}</a>`,
     ],
   ];
   if (request.phone) rows.push(["Phone", escape(request.phone)]);
@@ -227,7 +231,7 @@ export function requestNotification(request: RequestDetails): EmailContent {
       request.message
         ? small("Their message, exactly as typed:") + aside(lines.map(escape).join("<br>"))
         : paragraph("They did not include a message."),
-      button("Reply to them", `mailto:${escape(request.email)}`),
+      button("Reply to them", escape(mailto(request.email))),
       small(
         `Replying to this email also goes to ${escape(request.email)}. Check the recipient before you send: the name and address above were typed by the visitor and have not been verified.`,
       ),
@@ -292,7 +296,7 @@ export function requestAcknowledgement(): EmailContent {
       ),
     ].join("\n"),
     footnote:
-      "You are receiving this because this address was entered in the consultation form on cryspar.com. If that was not you, ignore this email and nothing further will happen.",
+      "You are receiving this because this address was entered in the consultation form on cryspar.com. If that was not you, reply to tell us, and we will not write again.",
   });
 
   const text = [
@@ -311,11 +315,83 @@ export function requestAcknowledgement(): EmailContent {
     "",
     "We will never ask you for payment details, private keys or a seed phrase by email. If a message claiming to be from Cryspar does, do not act on it; reply here and tell us.",
     "",
-    "You are receiving this because this address was entered in the consultation form on cryspar.com. If that was not you, ignore this email and nothing further will happen.",
+    "You are receiving this because this address was entered in the consultation form on cryspar.com. If that was not you, reply to tell us, and we will not write again.",
     "",
     "--",
     FOOTER_TEXT,
   ].join("\n");
 
   return { subject: "We have your request for a consultation", html, text };
+}
+
+/**
+ * To the team: a member wrote in the portal. It carries the member's
+ * reference and a link, never the message or the name, because email is not
+ * where a private conversation belongs.
+ */
+export function memberMessageNotice(memberId: string, reference: string): EmailContent {
+  const link = `${SITE}/admin/members/${encodeURIComponent(memberId)}`;
+  const html = layout({
+    preheader: `Member ${reference} is waiting for a reply.`,
+    heading: "A member has written to you",
+    body: [
+      paragraph(
+        `Member ${escape(reference)} sent a message in the member portal. The message itself stays there, so that it stays private.`,
+      ),
+      button("Read and reply", link),
+    ].join("\n"),
+    footnote:
+      "You are receiving this because this inbox is set to receive consultation requests from cryspar.com, and a notice when a member writes.",
+  });
+  const text = [
+    "A member has written to you",
+    "",
+    `Member ${reference} sent a message in the member portal. The message itself stays there, so that it stays private.`,
+    "",
+    `Read and reply: ${link}`,
+    "",
+    "--",
+    FOOTER_TEXT,
+  ].join("\n");
+  return { subject: `New message from member ${reference}`, html, text };
+}
+
+/**
+ * To a member: the team has written, first or in reply. It says nothing of
+ * what was written, and names nobody, because the address was typed by whoever
+ * opened the account and has not been verified.
+ */
+export function replyNotice(): EmailContent {
+  const link = `${SITE}/portal/messages`;
+  const footnote =
+    "You are receiving this because this address is the one kept with an account at cryspar.com. If you have no account with us, someone may have typed your address by mistake, and you can ignore this email.";
+  const html = layout({
+    preheader: "A new message is waiting for you in your portal.",
+    heading: "We have written to you",
+    body: [
+      paragraph(
+        "There is a new message for you in your portal. It stays there, so that what we talk about stays between us.",
+      ),
+      button("Read the message", link),
+      small(
+        "We will never ask for your recovery code, payment details, private keys or a seed phrase by email. If a message claiming to be from Cryspar does, do not act on it. Tell us in your portal.",
+      ),
+    ].join("\n"),
+    footnote,
+  });
+  const text = [
+    "We have written to you",
+    "",
+    "There is a new message for you in your portal. It stays there, so that what we talk about stays between us.",
+    "",
+    `Read the message: ${link}`,
+    "",
+    "We will never ask for your recovery code, payment details, private keys or a seed phrase by email. If a message claiming to be from Cryspar does, do not act on it. Tell us in your portal.",
+    "",
+    footnote,
+    "",
+    "--",
+    FOOTER_TEXT,
+  ].join("\n");
+  return { subject: "A message from Cryspar is waiting in your portal", html, text };
 }

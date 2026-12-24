@@ -1,56 +1,18 @@
 import type { ReactNode } from "react";
-import { Morning } from "@/components/art/hope/Morning";
-import { Reveal } from "@/components/art/Reveal";
+import { SeaRise } from "@/components/art/sea/SeaRise";
 import { ButtonLink, Container, TextLink } from "@/components/ui";
 import { site } from "@/content";
 import type { Source } from "@/content/types";
-
-/**
- * The opening of an inner page: a title in the sky and one paragraph under it.
- * `art` is the page's opening drawing; it sits beside the text on wide
- * screens and under it on narrow ones.
- */
-export function PageIntro({
-  title,
-  lede,
-  art,
-  children,
-}: {
-  title: string;
-  lede: string;
-  art?: ReactNode;
-  children?: ReactNode;
-}) {
-  return (
-    <header className="pt-[calc(var(--header-h)+4.5rem)] pb-4 sm:pt-[calc(var(--header-h)+6.5rem)]">
-      <Container>
-        <div className="grid items-end gap-x-10 gap-y-12 lg:grid-cols-12">
-          <div className={art ? "lg:col-span-7" : "lg:col-span-12"}>
-            <h1 className="type-h1 max-w-[18ch] text-abyss">{title}</h1>
-            <p className="type-lede mt-7 max-w-[40rem] text-abyss/90">{lede}</p>
-            {children ? <div className="mt-9">{children}</div> : null}
-          </div>
-          {art ? (
-            <div className="max-w-[22rem] sm:max-w-[26rem] lg:col-span-5 lg:w-full lg:max-w-none lg:justify-self-end lg:pb-2">
-              {art}
-            </div>
-          ) : null}
-        </div>
-      </Container>
-    </header>
-  );
-}
 
 /**
  * The last thing on every page: an invitation, never a push. With no props it
  * shows the site’s closing. A page may give its own title, body and button
  * label, and a `secondary` text link set beside the consultation button.
  *
- * Every visit ends in the same morning, at every size: the closing drawing,
- * with a warm glow behind it (never behind the heading). Below `lg` the
- * drawing follows the words in the flow, set into the panel’s lower right
- * corner (on a phone it spans the panel); from `lg` up it sits in that corner
- * beside them. The words are stacked above it, so it never covers them.
+ * Every visit ends in the same morning: the water of the first screen, with
+ * the sun risen and warmer over it. The panel's lower part is the sea, and the
+ * words always end above it. From `lg` up the sun stands to the right of them;
+ * below `lg` it has room of its own under them.
  */
 export function ClosingCall({
   title = site.closing.title,
@@ -66,12 +28,9 @@ export function ClosingCall({
   return (
     <section aria-labelledby="closing-title" className="pt-8 pb-10 sm:pt-12">
       <Container>
-        <div className="relative overflow-hidden rounded-[1.75rem] bg-linear-to-b from-zenith/55 via-sky/50 to-white/70 px-7 py-14 ring-1 ring-white/80 ring-inset sm:px-12 sm:py-20 lg:px-16">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-radial-[at_70%_95%] from-sunrise/30 via-dawn/20 to-transparent to-70% lg:bg-radial-[at_74%_78%]"
-          />
-          <div className="relative z-10">
+        <div className="relative isolate overflow-hidden rounded-[1.75rem] px-7 pt-14 pb-[calc(var(--sea-h)+10rem)] [--sea-h:7rem] [--sun-move:5.5s] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-white/70 after:ring-inset sm:px-12 sm:pt-20 lg:px-16 lg:pb-[calc(var(--sea-h)+3.5rem)] lg:[--birds-x:5.5rem] lg:[--birds-y:9rem] xl:[--birds-x:-10rem] lg:[--sea-h:9rem]">
+          <SeaRise className="absolute inset-0" sunX={0.76} sunLift={0.8} warmth={0.75} />
+          <div className="relative">
             <h2 id="closing-title" className="type-h2 max-w-[17ch] text-abyss">
               {title}
             </h2>
@@ -79,7 +38,7 @@ export function ClosingCall({
             {secondary ? (
               <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
                 <ButtonLink href="/consultation">{action}</ButtonLink>
-                <TextLink href={secondary.href} className="font-medium">
+                <TextLink href={secondary.href} className="inline-flex min-h-11 items-center font-medium">
                   {secondary.label}
                 </TextLink>
               </div>
@@ -88,12 +47,6 @@ export function ClosingCall({
                 {action}
               </ButtonLink>
             )}
-          </div>
-          {/* Out to the panel’s edges below `lg`, so the drawing meets its right and bottom sides. */}
-          <div className="pointer-events-none relative -mx-7 mt-10 -mb-14 sm:-mx-12 sm:-mb-20 lg:absolute lg:right-0 lg:bottom-0 lg:m-0 lg:w-[min(52%,34rem)]">
-            <Reveal className="ml-auto max-w-[25rem] lg:max-w-none">
-              <Morning />
-            </Reveal>
           </div>
         </div>
       </Container>
@@ -123,7 +76,7 @@ export function SourceList({ sources }: { sources: Source[] }) {
         <li
           key={source.id}
           id={`source-${source.id}`}
-          className="type-small grid scroll-mt-28 grid-cols-[2rem_1fr] text-fathom target:text-abyss"
+          className="type-small grid scroll-mt-28 grid-cols-[2rem_minmax(0,1fr)] text-fathom target:text-abyss"
         >
           <span className="tabular text-abyss">{index + 1}</span>
           <span>
@@ -136,7 +89,8 @@ export function SourceList({ sources }: { sources: Source[] }) {
             >
               {source.title}
             </a>
-            . {source.venue}.
+            {/[.?!…]$/.test(source.title) ? " " : ". "}
+            {source.venue}.
           </span>
         </li>
       ))}

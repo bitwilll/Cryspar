@@ -1,0 +1,90 @@
+/*
+ * A public page on paper, for a lawyer, a physician or the family: dark words
+ * on white, every answer open, every citation with its source. The sky and the
+ * deep water stay on the screen.
+ */
+@media print {
+  /* Browsers leave out the deep water, and print its white words in a pale gray. */
+  .page :global(.on-deep),
+  .page :global(.on-deep) :not(img),
+  .page :global(.text-white) {
+    color: var(--color-abyss);
+    background: none;
+  }
+
+  .page :global(.on-deep .link) {
+    text-decoration-color: currentColor;
+  }
+
+  .page :global(.on-deep .sea-scene) {
+    display: none;
+  }
+
+  /*
+   * The moving water was drawn for the width of the screen, with every
+   * reflection in it. On paper the still water takes its place, and what
+   * stands in it is mirrored under its own feet.
+   */
+  .page :global(.live-sea canvas) {
+    display: none;
+  }
+
+  .page :global(.live-sea:not([data-tone="deep"]))::before {
+    opacity: 1;
+    transition: none;
+    print-color-adjust: exact;
+  }
+
+  .page :global(.live-sea ~ .sea-mirror) {
+    opacity: 0.2;
+    transition: none;
+  }
+
+  /* Some viewers turn soft light into solid blocks. */
+  .page *,
+  .page *::before,
+  .page *::after {
+    box-shadow: none !important;
+  }
+
+  /* Nothing unfolds on paper, or waits to be seen. */
+  .page details::details-content {
+    content-visibility: visible;
+  }
+
+  .page :global(.disclosure-mark) {
+    display: none;
+  }
+
+  .page :global([data-art="armed"] :is(.art-fade, .art-rise)) {
+    opacity: 1 !important;
+  }
+
+  .page :global(.art-draw) {
+    stroke-dasharray: none !important;
+    animation: none !important;
+  }
+
+  /* Where to find each source, for someone who cannot follow a link. */
+  .page :global(#sources) a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    overflow-wrap: anywhere;
+  }
+
+  .page :is(h1, h2, h3, summary) {
+    break-after: avoid;
+  }
+
+  /* Every paragraph is short enough to stay whole, and a heading keeps the one that stands beside it on a wide screen. */
+  .page :is(h1, h2, h3, p, li, dl > div, figure, tr),
+  .page :global(.grid):has(> h2 + p:last-child),
+  .page :global([aria-labelledby="closing-title"]) {
+    break-inside: avoid;
+  }
+
+  /* The last panel has no edges on paper, so it needs no room inside them: the footer fits under it. */
+  .page :global([aria-labelledby="closing-title"]),
+  .page :global([aria-labelledby="closing-title"] > * > *) {
+    padding-top: 0;
+  }
+}

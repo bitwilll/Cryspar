@@ -1,0 +1,57 @@
+/*
+ * The shore the consultation is asked for on, as on the public page. Its sky
+ * and sea run from the pane to the far edge of the window and reach as far
+ * down as the section does, whatever stands in it. A browser without anchors
+ * keeps them in the page's column.
+ */
+.place {
+  --sea-h: 9rem;
+  position: relative;
+  anchor-name: --consultation;
+  padding-block: 4rem 12rem;
+}
+
+/* The words of a request that is on its way, and under them the sky and the sea. */
+.place[data-asked] {
+  padding-bottom: calc(var(--sea-h) + 9rem);
+}
+
+.shore {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+@supports (top: anchor(top)) {
+  .place {
+    position: static;
+  }
+
+  .shore {
+    inset: anchor(--consultation top) 0 anchor(--consultation bottom) var(--pane);
+  }
+}
+
+/* The sky begins as the white of the page. */
+.shore :global(.sea-sky) {
+  background: linear-gradient(180deg, transparent, var(--color-haze) 40%, #e6f3fc 84%, #fff);
+}
+
+@media (min-width: 64rem) {
+  .place {
+    --sea-h: clamp(10rem, 26svh, 15rem);
+    padding-top: 6rem;
+  }
+
+  .place[data-asked] {
+    --sea-h: 12rem;
+    padding-bottom: calc(var(--sea-h) + 11rem);
+  }
+}
+
+/* Beside the words the letter stands in the water. */
+@media (min-width: 80rem) {
+  .place:not([data-asked]) {
+    padding-bottom: 5rem;
+  }
+}

@@ -1,41 +1,39 @@
-import { hope, legacy, membership, questions, research, science } from "@/content";
-import type {
-  FaqTopic,
-  QuestionsLink,
-  QuestionsTopic,
-  QuestionsTopicId,
-  Source,
-} from "@/content/types";
+import { legacy, membership, questions } from "@/content";
+import type { FaqTopic, QuestionsLink, QuestionsTopicId, Source } from "@/content/types";
 
-/** One question as /questions shows it, its answer and sources already found. */
+/** One question as /questions shows it, its answer already found. */
 export type PageQuestion = {
-  /** The question's anchor on the page. */
+  /** Its anchor on the page: "Will this work?" is #will-this-work. */
   id: string;
   q: string;
   a: string;
-  /** In the order the answer cites them, numbered as in the list at the foot. */
-  sources: Array<{ source: Source; number: number }>;
+  words?: string;
+  sourceIds: string[];
   link?: QuestionsLink;
   /** Show the membership prices, with the terms beside them, under the answer. */
   prices?: boolean;
 };
 
-export type PageTopic = Omit<QuestionsTopic, "items"> & { questions: PageQuestion[] };
+export type PageTopic = {
+  anchor: string;
+  title: string;
+  link: QuestionsLink;
+  questions: PageQuestion[];
+};
 
 export type QuestionsPage = {
+  /** The one that stands open at the top. It is in no topic. */
+  hardest: PageQuestion;
   topics: PageTopic[];
-  /** Every cited source, in order of first citation: entry n is source n. */
+  /** Every cited source, in order of first citation. */
   sources: Source[];
-  /** The hardest questions, as anchors on the page. */
-  hardest: Array<{ id: string; q: string }>;
   count: number;
 };
 
-type Answered = { q: string; a: string; sourceIds?: string[] };
-type Drafted = Answered & { link?: QuestionsLink; prices?: boolean };
+type Draft = Omit<PageQuestion, "id" | "sourceIds"> & { sourceIds?: string[] };
 
 /** Where a question from membership.ts goes when no topic names it. */
-const membershipHome: Record<FaqTopic, QuestionsTopicId> = {
+const home: Record<FaqTopic, QuestionsTopicId> = {
   science: "science",
   membership: "membership",
   money: "membership",
@@ -46,127 +44,81 @@ function warn(message: string) {
   if (process.env.NODE_ENV !== "production") console.warn(`/questions: ${message}`);
 }
 
-/** A readable anchor from a question: "Will this work?" becomes "will-this-work". */
-function slug(text: string): string {
-  return text
+/** A readable anchor. The page's own anchors ("family", "sources") are never a whole question. */
+const slug = (text: string) =>
+  text
     .toLowerCase()
     .replace(/[’']/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
-}
 
 /**
  * Builds the page from src/content/questions.ts. Questions answered on
- * /membership and /legacy are found by their exact text, so their answers
- * and sources are those pages' own. Any question there that no topic names
- * is added at the end of its nearest topic, so none is ever left out.
- * Sources are looked up by id across the site's source lists, used exactly
- * as they are there, and numbered in order of first citation.
+ * /membership and /legacy are found by their exact text, with those pages'
+ * own answers and sources. One that no topic names is added to its nearest
+ * topic, so none is ever left out.
  */
 export function buildQuestionsPage(): QuestionsPage {
-  const pool = new Map<string, Source>();
-  for (const list of [membership.sources, science.sources, hope.sources, research.sources, legacy.sources]) {
-    for (const source of list) {
-      const known = pool.get(source.id);
-      if (!known) pool.set(source.id, source);
-      else if (JSON.stringify(known) !== JSON.stringify(source)) {
-        warn(`source “${source.id}” is not the same in every module that lists it`);
-      }
-    }
-  }
-
-  const used = { membership: new Set<string>(), legacy: new Set<string>() };
-  const drafts = questions.topics.map((topic) => {
-    const items: Drafted[] = [];
-    for (const item of topic.items) {
-      if ("from" in item) {
-        const list: Answered[] = item.from === "membership" ? membership.faq : legacy.faq;
-        const found = list.find((entry) => entry.q === item.q);
-        if (!found) {
-          warn(`no question “${item.q}” in ${item.from}.faq`);
-          continue;
-        }
-        used[item.from].add(found.q);
-        items.push({
-          q: found.q,
-          a: found.a,
-          sourceIds: found.sourceIds,
-          link: item.link,
-          prices: item.prices === true,
-        });
-      } else {
-        items.push(item);
-      }
-    }
-    return { topic, items };
-  });
-
-  const topicOf = (id: QuestionsTopicId) => drafts.find((draft) => draft.topic.id === id);
-  for (const entry of membership.faq) {
-    if (used.membership.has(entry.q)) continue;
-    warn(`“${entry.q}” is not placed in a topic`);
-    topicOf(membershipHome[entry.topic])?.items.push(entry);
-  }
-  for (const entry of legacy.faq) {
-    if (used.legacy.has(entry.q)) continue;
-    warn(`“${entry.q}” is not placed in a topic`);
-    topicOf("legacy")?.items.push(entry);
-  }
-
-  // Ids the page already uses for itself, so no question's anchor can take one.
-  const reserved = new Set([
-    "content",
-    "sources",
-    "topics",
-    "hardest",
-    "voices",
-    ...questions.topics.map((t) => t.anchor),
-  ]);
-  const ids = new Set<string>();
-  const anchorFor = (q: string) => {
-    let base = slug(q) || "question";
-    if (reserved.has(base)) base = `${base}-question`;
-    let id = base;
-    for (let n = 2; ids.has(id); n += 1) id = `${base}-${n}`;
-    ids.add(id);
-    return id;
+  const lists: Record<"membership" | "legacy", Draft[]> = {
+    membership: membership.faq,
+    legacy: legacy.faq,
   };
+  const placed = new Set<Draft>();
 
-  const cited: Source[] = [];
-  const numberOf = (id: string) => {
-    const source = pool.get(id);
-    if (!source) {
-      warn(`no source with id “${id}”`);
-      return null;
-    }
-    let index = cited.indexOf(source);
-    if (index === -1) index = cited.push(source) - 1;
-    return { source, number: index + 1 };
+  const drafts = questions.topics.map((topic) => ({
+    topic,
+    items: topic.items.flatMap((item): Draft[] => {
+      if (!("from" in item)) return [item];
+      const answered = lists[item.from].find(({ q }) => q === item.q);
+      if (!answered) {
+        warn(`no question “${item.q}” in ${item.from}.faq`);
+        return [];
+      }
+      placed.add(answered);
+      const { q, a, sourceIds } = answered;
+      return [{ q, a, sourceIds, words: item.words, link: item.link, prices: item.prices }];
+    }),
+  }));
+
+  const add = (id: QuestionsTopicId, item: Draft) => {
+    if (placed.has(item)) return;
+    warn(`“${item.q}” is not placed in a topic`);
+    drafts.find(({ topic }) => topic.id === id)?.items.push(item);
   };
+  for (const item of membership.faq) add(home[item.topic], item);
+  for (const item of legacy.faq) add("legacy", item);
 
-  const topics: PageTopic[] = drafts.map(({ topic, items }) => ({
-    id: topic.id,
-    anchor: topic.anchor,
-    title: topic.title,
-    lede: topic.lede,
-    link: topic.link,
-    questions: items.map((item) => ({
-      id: anchorFor(item.q),
-      q: item.q,
-      a: item.a,
-      sources: (item.sourceIds ?? [])
-        .map(numberOf)
-        .filter((mark): mark is NonNullable<typeof mark> => mark !== null),
-      link: item.link,
-      prices: item.prices,
-    })),
+  const topics = drafts.map(({ topic: { anchor, title, link }, items }) => ({
+    anchor,
+    title,
+    link,
+    questions: items.map(
+      ({ sourceIds = [], ...item }): PageQuestion => ({ ...item, id: slug(item.q), sourceIds }),
+    ),
   }));
 
   const all = topics.flatMap((topic) => topic.questions);
-  const hardest = questions.hardest.questions
-    .map((q) => all.find((question) => question.q === q))
-    .filter((question): question is PageQuestion => question !== undefined)
-    .map(({ id, q }) => ({ id, q }));
+  const hardest = all.find(({ q }) => q === questions.hardest) ?? all[0];
+  const inOrder = [hardest, ...all.filter((question) => question !== hardest)];
 
-  return { topics, sources: cited, hardest, count: all.length };
+  const pool = new Map<string, Source>();
+  for (const { sources } of [membership, legacy, questions]) {
+    for (const source of sources) pool.set(source.id, source);
+  }
+  const cited = new Set(inOrder.flatMap(({ sourceIds }) => sourceIds));
+  const sources = [...cited].flatMap((id) => {
+    const source = pool.get(id);
+    if (!source) warn(`no source with id “${id}”`);
+    return source ? [source] : [];
+  });
+
+  return {
+    hardest,
+    topics: topics.map((topic) => ({
+      ...topic,
+      questions: topic.questions.filter((question) => question !== hardest),
+    })),
+    sources,
+    count: all.length,
+  };
 }

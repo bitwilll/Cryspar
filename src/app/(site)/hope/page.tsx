@@ -1,76 +1,49 @@
-import { ClosingCall } from "@/components/site/PageParts";
-import { ContinuitySection } from "@/components/site/hope/ContinuitySection";
+import { ColdSection } from "@/components/site/hope/ColdSection";
 import { FrontierSection } from "@/components/site/hope/FrontierSection";
-import { HopeIntro, type HopeContentsEntry } from "@/components/site/hope/HopeIntro";
-import { LettersSection } from "@/components/site/hope/LettersSection";
 import { LineageSection } from "@/components/site/hope/LineageSection";
-import { NextSection } from "@/components/site/hope/NextSection";
-import { OnceImpossibleSection } from "@/components/site/hope/OnceImpossibleSection";
-import { SOURCES_ID, SourcesSection } from "@/components/site/hope/SourcesSection";
-import { TheColdSection } from "@/components/site/hope/TheColdSection";
-import { TheLineSection } from "@/components/site/hope/TheLineSection";
-import { VisionSection } from "@/components/site/hope/VisionSection";
+import { LineSection } from "@/components/site/hope/LineSection";
+import { NatureSection } from "@/components/site/hope/NatureSection";
 import { WordsSection } from "@/components/site/hope/WordsSection";
-import { hope } from "@/content";
+import { ClosingCall } from "@/components/site/PageParts";
+import { PageOpening, Statement } from "@/components/site/Sections";
+import { SourcesFold } from "@/components/site/SourcesFold";
+import { ButtonLink, TextLink } from "@/components/ui";
+import { hope, site } from "@/content";
 import { pageMetadata } from "@/lib/site";
+import { beginLink } from "@/server/begin";
 
 export const metadata = pageMetadata({
-  title: hope.intro.title,
+  title: "Why hope is reasonable",
   description:
-    "The evidence for hope, fact by fact: how medicine keeps moving the line, what the cold already keeps and the work at the frontier, every claim with its source.",
+    "The end has moved before, eight times within one lifetime. What moved it, what deep cold already keeps, and what is still to solve, each with its source.",
   path: "/hope",
 });
 
-/**
- * /hope, "Why hope is reasonable": the long-form case for hope, the page a
- * visitor could send to a skeptical spouse or lawyer. Built only from the
- * verified history and science in src/content/hope.ts, every claim marked
- * with its source, in the order of the spine: three figures to hold on to,
- * the line has moved, much of medicine was once impossible, what the cold
- * already keeps, the frontier, the vision, continuity (the two futures a
- * plan provides for), letters, words for others, and the lineage. Then where
- * to go next (/the-choice, /how-it-works, /families), the sources, and the
- * closing invitation, which ends the page in light.
+/*
+ * One argument. The end has moved before; the cold already keeps a good deal;
+ * nature got there first; four problems are left; people have chosen this for
+ * two generations; and here is how to say so at home.
  */
 export default function HopePage() {
-  const { words, lineage, next, closing } = hope;
-
-  const contents: HopeContentsEntry[] = [
-    hope.line,
-    hope.onceImpossible,
-    hope.cold,
-    hope.frontier,
-    hope.vision,
-    hope.continuity,
-    hope.letters,
-    words,
-    lineage,
-    next,
-  ]
-    .filter((section) => section !== undefined)
-    .map((section) => ({ id: section.anchor, title: section.title }));
-  contents.push({ id: SOURCES_ID, title: "Sources" });
+  const { intro, line, closing, sources } = hope;
 
   return (
     <>
-      <HopeIntro contents={contents} />
-      <TheLineSection />
-      <OnceImpossibleSection />
-      <TheColdSection />
+      <PageOpening title={intro.title} lede={intro.lede} object={{ name: "cell" }} light={0.6} sunX={0.62}>
+        <ButtonLink href="/consultation">{site.closing.action}</ButtonLink>
+        <TextLink href={intro.link.href} className="inline-flex min-h-11 items-center font-medium">
+          {intro.link.label}
+        </TextLink>
+      </PageOpening>
+      <LineSection />
+      <Statement>{line.close}</Statement>
+      <ColdSection />
+      <NatureSection />
       <FrontierSection />
-      <VisionSection />
-      <ContinuitySection />
-      <LettersSection />
-      {words ? <WordsSection words={words} /> : null}
-      {lineage ? <LineageSection lineage={lineage} /> : null}
-      <NextSection />
-      <SourcesSection />
-      <ClosingCall
-        title={closing.title}
-        body={closing.body}
-        action={closing.action}
-        secondary={closing.secondary}
-      />
+      <LineageSection />
+      <WordsSection />
+      <SourcesFold sources={sources} />
+      <ClosingCall title={closing.title} body={closing.body} secondary={beginLink()} />
     </>
   );
 }

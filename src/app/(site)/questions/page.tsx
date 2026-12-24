@@ -1,12 +1,9 @@
-import { Moorings } from "@/components/art/questions/Moorings";
-import { MemberVoices } from "@/components/site/MemberVoices";
-import { ClosingCall, PageIntro } from "@/components/site/PageParts";
-import { HardestLinks } from "@/components/site/questions/HardestLinks";
-import { OpenOnTarget } from "@/components/site/questions/OpenOnTarget";
-import { QuestionSources } from "@/components/site/questions/QuestionSources";
+import { ClosingCall } from "@/components/site/PageParts";
+import { Hardest, Topic } from "@/components/site/questions/Answers";
+import { Ask } from "@/components/site/questions/Ask";
 import { buildQuestionsPage } from "@/components/site/questions/resolve";
-import { TopicIndex } from "@/components/site/questions/TopicIndex";
-import { TopicSection } from "@/components/site/questions/TopicSection";
+import { SourcesFold } from "@/components/site/SourcesFold";
+import { TextLink } from "@/components/ui";
 import { questions } from "@/content";
 import { pageMetadata } from "@/lib/site";
 
@@ -17,43 +14,44 @@ export const metadata = pageMetadata({
 });
 
 /**
- * /questions, "All questions": every question the site answers, in seven
- * topics. The opening drawing sets seven sea marks on the water, one for
- * each topic; the hardest questions are linked from the top, the topics
- * follow with a sign each, and the numbered sources of the scientific
- * answers sit at the foot. Answers already given on /membership and /legacy
- * are those pages' own, found by their exact question text, and two come
- * from /the-choice by id (src/content/questions.ts says how), so “Will this
- * work?” reads here word for word as it does there. Member voices appear
- * before the sources once real, consented words exist.
+ * /questions: any answer in ten seconds. A field that finds a question as you
+ * type, the topics beside the list, and the hardest question already open.
+ * src/content/questions.ts says where each answer comes from.
  */
 export default function QuestionsPage() {
-  const page = buildQuestionsPage();
-  const { intro, hardest, voices, sources, closing } = questions;
+  const { hardest, topics, sources, count } = buildQuestionsPage();
+  const { intro, find, closing } = questions;
 
   return (
     <>
-      <PageIntro
-        title={intro.title}
-        lede={intro.lede}
-        art={<Moorings play className="lg:ml-auto lg:w-[24rem] xl:w-[27rem]" />}
+      <Ask
+        intro={intro}
+        field={find}
+        count={count}
+        topics={topics.map(({ anchor, title, questions: held }) => ({
+          anchor,
+          title,
+          ids: held.map(({ id }) => id),
+        }))}
+        none={
+          <div>
+            <h2 className="type-h2 text-abyss">{find.none.title}</h2>
+            <p className="type-lede mt-6 max-w-[34rem] text-abyss/90">{find.none.body}</p>
+            <p className="mt-6">
+              <TextLink href={find.none.link.href} className="inline-block py-1.5 font-medium text-abyss">
+                {find.none.link.label}
+              </TextLink>
+            </p>
+          </div>
+        }
       >
-        <HardestLinks title={hardest.title} questions={page.hardest} />
-      </PageIntro>
+        <Hardest question={hardest} sources={sources} />
+        {topics.map((topic) => (
+          <Topic key={topic.anchor} topic={topic} sources={sources} />
+        ))}
+      </Ask>
 
-      <TopicIndex
-        topics={page.topics}
-        count={page.count}
-        sources={{ title: sources.title, count: page.sources.length }}
-      />
-
-      {page.topics.map((topic) => (
-        <TopicSection key={topic.id} topic={topic} />
-      ))}
-
-      <MemberVoices title={voices.title} lede={voices.lede} />
-
-      <QuestionSources title={sources.title} lede={sources.lede} sources={page.sources} />
+      <SourcesFold sources={sources} />
 
       <ClosingCall
         title={closing.title}
@@ -61,8 +59,6 @@ export default function QuestionsPage() {
         action={closing.action}
         secondary={closing.secondary}
       />
-
-      <OpenOnTarget />
     </>
   );
 }

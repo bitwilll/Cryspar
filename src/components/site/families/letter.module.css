@@ -1,0 +1,35 @@
+/* The letter: one sheet, lying a little askew in the morning light, with the seal it was closed with. */
+
+.sheet {
+  position: relative;
+  padding: 2.75rem 2rem 4.75rem;
+  background: linear-gradient(168deg, #fff 20%, #fbfdff 60%, #eef7fd);
+  box-shadow:
+    0 0 0 1px rgb(11 57 84 / 0.05),
+    0 2px 3px rgb(11 57 84 / 0.05),
+    0 42px 70px -38px rgb(11 57 84 / 0.38);
+}
+
+.seal {
+  position: absolute;
+  right: 1.75rem;
+  bottom: -1.75rem;
+  width: 4.25rem;
+  height: auto;
+  filter: drop-shadow(0 0.0625rem 0.0625rem rgb(120 72 20 / 0.28)) drop-shadow(0 0.625rem 0.625rem rgb(11 57 84 / 0.24));
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (min-width: 64rem) {
+  .sheet {
+    padding: 4rem 4.5rem 5.5rem;
+    transform: rotate(-1.1deg);
+  }
+
+  .seal {
+    right: 3.5rem;
+    bottom: -2.5rem;
+    width: 6rem;
+  }
+}

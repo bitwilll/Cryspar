@@ -1,0 +1,124 @@
+.figure {
+  display: none;
+}
+
+.stays {
+  margin-bottom: 3rem;
+}
+
+.problem {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.25rem;
+  gap: 1rem 1.5rem;
+  align-items: start;
+  padding-block: 2.25rem;
+  border-top: 1px solid rgb(11 57 84 / 0.14);
+}
+
+.problem:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.name {
+  font-family: var(--stack-serif);
+  font-size: clamp(1.625rem, 1.35rem + 1.15vw, 2.125rem);
+  font-weight: 300;
+  line-height: 1.14;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 64rem) {
+  .frontier {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    gap: 0 2.5rem;
+    align-items: start;
+  }
+
+  /* Heading and figure stay while the four problems pass. */
+  .stays {
+    position: sticky;
+    top: calc(var(--header-h) + 2.5rem);
+    height: min(40rem, 100svh - var(--header-h) - 5rem);
+    padding-right: 44%;
+    margin-bottom: 0;
+  }
+
+  /* The figure stands on a horizon that comes in from the edge of the window. */
+  .figure {
+    display: block;
+  }
+
+  .figure::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: -50vw;
+    height: 1px;
+    background: linear-gradient(90deg, rgb(27 106 148 / 0.4) 82%, rgb(27 106 148 / 0));
+  }
+
+  .tall {
+    position: absolute;
+    right: 9%;
+    bottom: 0;
+    height: 100%;
+  }
+
+  .figure figcaption {
+    position: absolute;
+    bottom: 1.25rem;
+    left: 0;
+    max-width: 13rem;
+  }
+
+  .problem {
+    grid-template-columns: 1fr;
+    padding-block: 3.25rem;
+  }
+
+  /* The same light as in the figure, beside the problem it belongs to. */
+  .problem::before {
+    content: "";
+    position: absolute;
+    top: 4.125rem;
+    left: -1.75rem;
+    width: 0.625rem;
+    height: 0.625rem;
+    background: var(--color-sunrise);
+    border-radius: 50%;
+    box-shadow: 0 0 0 5px rgb(255 214 138 / 0.4);
+    opacity: 0;
+    scale: 0.4;
+    transition:
+      opacity 0.5s ease,
+      scale 0.5s var(--ease-calm);
+  }
+
+  .problem:first-child::before {
+    top: 0.875rem;
+  }
+
+  [data-reading="warm"] .problem[data-reads="warm"]::before,
+  [data-reading="chemistry"] .problem[data-reads="chemistry"]::before,
+  [data-reading="read"] .problem[data-reads="read"]::before,
+  [data-reading="mend"] .problem[data-reads="mend"]::before {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .problem::before {
+    transition: none;
+  }
+}
+
+:global(html[data-still]) .problem::before {
+  transition: none;
+}

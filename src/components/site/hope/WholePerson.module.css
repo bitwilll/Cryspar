@@ -1,0 +1,125 @@
+/*
+ * The whole person (WholePerson.tsx). Every light lies in the frame of the
+ * figure's own picture; person.webp is its outline.
+ */
+@property --hope-reach {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+.person {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  aspect-ratio: 414 / 1500;
+}
+
+.light {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition:
+    opacity 0.7s ease,
+    --hope-reach 1.8s var(--ease-calm);
+}
+
+.person[data-lit] .light,
+[data-reading="warm"] .warm,
+[data-reading="chemistry"] .vessels,
+[data-reading="read"] .brain,
+[data-reading="mend"] .cells {
+  --hope-reach: 120%;
+  opacity: 1;
+}
+
+/* All of it at one warmth, and a little of that in the air around it. */
+.person::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -4% -60%;
+  background: radial-gradient(closest-side, rgb(255 219 150 / 0.7), rgb(255 226 163 / 0));
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.person[data-lit="warm"]::before,
+[data-reading="warm"] .person:not([data-lit])::before {
+  opacity: 1;
+}
+
+.person[data-lit]::before {
+  inset-inline: -34%;
+}
+
+/* Out from the heart, as the solution goes. */
+.vessels {
+  background: url("../../art/hope/glass/person-vessels.webp") center / 100% 100% no-repeat;
+  mask: radial-gradient(
+    circle farthest-corner at 49% 27.8%,
+    #000 calc(var(--hope-reach) - 18%),
+    transparent var(--hope-reach)
+  );
+}
+
+/* The threads of one head, in its own light. */
+.brain {
+  background:
+    url("../../art/hope/glass/person-vessels.webp") center / 100% 100% no-repeat,
+    radial-gradient(
+      ellipse 30% 5.8% at 48.4% 5.5%,
+      #ffd995 35%,
+      rgb(255 208 143 / 0.75) 62%,
+      rgb(255 208 143 / 0)
+    );
+  mask:
+    url("../../art/hope/glass/person.webp") center / 100% 100% no-repeat,
+    radial-gradient(ellipse 34% 7.2% at 48.4% 5.2%, #000 70%, transparent);
+  mask-composite: intersect;
+}
+
+/* Every cell, from the ground up. */
+.cells {
+  background: url("../../art/hope/glass/cells.svg");
+  mask:
+    url("../../art/hope/glass/person.webp") center / 100% 100% no-repeat,
+    linear-gradient(0deg, #000 calc(var(--hope-reach) - 20%), transparent var(--hope-reach));
+  mask-composite: intersect;
+}
+
+.person[data-lit] .cells {
+  background-size: 2.75rem;
+}
+
+/* That kidney, where the figure's own arteries put it: a person stands fifteen times as tall. */
+.kidney {
+  position: absolute;
+  top: 36.7%;
+  left: 38%;
+  height: 6.6%;
+  aspect-ratio: 3 / 4;
+  background: url("../../art/hope/glass/kidney-lit.webp") center / contain no-repeat;
+  filter: drop-shadow(0 0 0.375rem rgb(255 236 190 / 0.95));
+  translate: -36% -50%;
+  transition: filter 0.7s ease;
+}
+
+.person[data-lit="warm"] .kidney,
+[data-reading="warm"] .person:not([data-lit]) .kidney {
+  filter: brightness(0.9) saturate(1.7) drop-shadow(0 0 0.375rem #fff);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light,
+  .kidney,
+  .person::before {
+    transition: none;
+  }
+}
+
+:global(html[data-still]) .light,
+:global(html[data-still]) .kidney,
+:global(html[data-still]) .person::before {
+  transition: none;
+}

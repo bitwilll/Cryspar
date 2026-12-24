@@ -1,43 +1,47 @@
-import { Section } from "@/components/ui";
-import type { FamiliesContent } from "@/content/types";
-import { AnswerPanel, NextLink, titleId } from "./parts";
+import { SourceMarks } from "@/components/site/SourceMarks";
+import { Section, SectionHeading } from "@/components/ui";
+import type { FamiliesContent, Source } from "@/content/types";
+import { cn } from "@/lib/cn";
 
-/**
- * If someone you love disagrees: why it matters in practice, stated once and
- * calmly, then what helps, as ruled rows. Then the question that often comes
- * with an objection, "Can I change my mind?", answered in the membership
- * page's own words. Plain text and no drawing: this is the page's most
- * practical part. The way on is the full list of questions.
- */
-export function DisagreeSection({ disagree }: { disagree: FamiliesContent["disagree"] }) {
-  const id = titleId(disagree.anchor);
+/** Where each step stands on wide screens: a flight of three drawn in one line, each a tread and the riser before it. */
+const RISER =
+  "relative lg:before:absolute lg:before:bottom-full lg:before:left-0 lg:before:h-24 lg:before:w-px lg:before:bg-abyss/25";
+const STEPS = ["lg:col-span-3", cn("lg:col-span-5 lg:mt-24", RISER), cn("lg:col-span-4 lg:mt-48", RISER)];
 
+/** If someone disagrees: tell them all the same, and three things that help, in the order to do them. */
+export function DisagreeSection({
+  disagree,
+  sources,
+}: {
+  disagree: FamiliesContent["disagree"];
+  sources: Source[];
+}) {
   return (
-    <Section id={disagree.anchor} aria-labelledby={id} rule>
-      <div className="grid gap-x-10 gap-y-10 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <h2 id={id} className="type-h2 max-w-[14ch]">
-            {disagree.title}
-          </h2>
-          <p className="type-lede mt-6 max-w-[32rem] text-fathom">{disagree.lede}</p>
-          <p className="type-body mt-6 max-w-[32rem] text-abyss/90">{disagree.context}</p>
-        </div>
-
-        <div className="lg:col-span-6 lg:col-start-7">
-          <ul className="border-b border-abyss/14">
-            {disagree.helps.map((help) => (
-              <li key={help.title} className="border-t border-abyss/14 py-7">
-                <h3 className="type-h4 text-abyss">{help.title}</h3>
-                <p className="type-body mt-2 max-w-[36rem] text-fathom">{help.body}</p>
-              </li>
-            ))}
-          </ul>
-
-          {disagree.change ? <AnswerPanel answer={disagree.change} className="mt-12" /> : null}
-
-          <NextLink link={disagree.link} className="mt-10" />
-        </div>
-      </div>
+    <Section id={disagree.anchor} aria-labelledby="disagree-title" className="pt-4 sm:pt-4 lg:pt-8 lg:pb-24">
+      <SectionHeading id="disagree-title" title={disagree.title}>
+        <p>
+          {disagree.body.map(({ text, sourceIds }, index) => (
+            <span key={text}>
+              {index > 0 ? " " : null}
+              {text}
+              {sourceIds ? <SourceMarks ids={sourceIds} sources={sources} basePath="/families" /> : null}
+            </span>
+          ))}
+        </p>
+      </SectionHeading>
+      <ol className="mt-12 grid gap-y-8 lg:mt-14 lg:grid-cols-12">
+        {disagree.helps.map(({ when, text }, index) => (
+          <li
+            key={when}
+            className={cn(
+              "border-t border-abyss/25 pt-6 font-serif text-[clamp(1.5rem,1.2rem+1.2vw,2.125rem)] leading-[1.22] font-light tracking-[-0.012em] text-balance text-abyss lg:pr-8",
+              STEPS[index],
+            )}
+          >
+            <span className="text-tide">{when}</span> {text}
+          </li>
+        ))}
+      </ol>
     </Section>
   );
 }

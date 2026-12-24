@@ -1,0 +1,37 @@
+/*
+ * The opening of /membership: the words in the sky, and the three pieces of
+ * glass standing on the water under them. The scene ends a little below their
+ * feet, and their captions stand on the page. --glass-h is shared with Tiers,
+ * and the horizon passes behind the upper third of the pieces.
+ */
+.shore {
+  --glass-h: min(17.5rem, 74vw);
+  --foot: 2.25rem;
+  position: relative;
+  isolation: isolate;
+}
+
+.opening {
+  --sea-h: calc(var(--glass-h) * 0.62 + var(--foot));
+  position: relative;
+  padding-bottom: calc(var(--glass-h) + var(--foot));
+}
+
+.pieces {
+  position: relative;
+  margin-top: calc(-1 * (var(--glass-h) + var(--foot)));
+}
+
+/* Where the three stand side by side. */
+@media (min-width: 48rem) {
+  .shore {
+    --glass-h: clamp(12.5rem, min(27vw, 41svh), 23rem);
+    --foot: 3.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .shore {
+    --glass-h: clamp(16rem, min(27vw, 41svh), 23rem);
+  }
+}

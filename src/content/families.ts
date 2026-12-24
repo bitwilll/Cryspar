@@ -1,201 +1,145 @@
-import { legacy } from "./legacy";
-import { membership } from "./membership";
-import type { FamiliesContent, FamilyAnswer, QA } from "./types";
+import type { FamiliesContent } from "./types";
 
-/*
- * For families: /families. The family question, answered with love and
- * practicality: what the family gains, how to start the conversation, how to
- * arrange membership together, what to do if someone objects, and letters.
+/**
+ * /families, for two readers: the one who is planning, and the one who was
+ * just sent the page. What a plan settles, how to say it, what to read if you
+ * were sent it, what to do if someone disagrees, and a letter.
  *
  * Notes for whoever edits this file:
- * - Every service named here is named, in the same words, in membership.ts or
- *   legacy.ts: coordinating your will and directives with your counsel (every
- *   membership), the standby plan written together and the annual review
- *   (the joining journey), a named care director (Meridian), a family liaison
- *   (Continuum), a BitWill inheritance plan (Meridian, and one for each person
- *   in Continuum) and copies of documents in the portal once it opens. Do not
- *   add a service, and do not describe what a care director or a family
- *   liaison does beyond what membership.ts says.
- * - Two answers are not written here at all. “What will my family have to
- *   do?” comes from legacy.ts and “Can I change my mind?” from membership.ts,
- *   word for word, found by their exact question. If a question is renamed
- *   there, the page leaves that answer out until this file is updated.
- * - The other consent, objection and family facts restate the membership FAQ
- *   (“Can my family join?”, “What should I tell my family?”, “What if someone
- *   in my family objects?”) and the legacy FAQ (“Can my family contest
- *   this?”). If those answers change, change these.
- * - Letters are something to try in the portal preview, not a member feature.
- *   The note about sample data is the legacy page’s, word for word.
- * - The experimental status is not stated here: the site footer carries it.
- *   Revival stays in the conditional, with no “will”, no odds and no dates.
- * - No testimonials, quotes, names or numbers about members. Real, consented
- *   testimonials appear only through <MemberVoices />. The letter prompts are
- *   first lines to write from, never quotes, and are shown without quotation
- *   marks.
- * - Sources are listed in order of first citation on the page, so the marks
- *   number in reading order. bitwill-2026 is copied exactly from legacy.ts and
- *   cited for BitWill’s own description of its design, as legacy.ts cites it.
- *   gwynne-2017 is copied exactly from hope.ts; its claim (the first person
- *   cryopreserved, on January 12, 1967) was checked on the source page on
- *   2026-12-13.
+ * - `answers` are drawn from the invented member in src/lib/account/sample.ts
+ *   (Alex, Jordan and Riley Morgan), and the letter on the page is the first
+ *   letter there. Change the names or the wishes in both places, and always
+ *   say that the people are invented.
+ * - `talking` is speech, meant to be borrowed: contractions are welcome, tips
+ *   are not. Nothing in it says that revival will happen, or gives odds. The
+ *   cost is answered without a figure: prices stay beside their terms.
+ * - What relatives may do in law depends on the place. Say so, and do not say
+ *   more than the source shows.
+ * - Letters are kept in the writer's account. Do not promise that Cryspar
+ *   delivers them.
+ * - Testimonials appear only through <MemberVoices />.
+ * - `sources` follow the order of first citation on the page. gwynne-2017 is
+ *   copied from hope.ts, re-js-2016 and alcor-2010 from legacy.ts, word for
+ *   word. The two courts dealt with families who disagreed: cite them, and do
+ *   not tell their stories here.
  */
-
-/** An answer from the membership or legacy FAQ, word for word, found by its exact question. */
-function answer(faq: (QA & { sourceIds?: string[] })[], q: string): FamilyAnswer | undefined {
-  const item = faq.find((entry) => entry.q === q);
-  return item ? { q: item.q, a: item.a, sourceIds: item.sourceIds } : undefined;
-}
-
 export const families: FamiliesContent = {
   meta: {
     title: "For families",
     description:
-      "How a Cryspar plan provides for your family from the start, how to begin the conversation with them, and how to arrange membership together.",
+      "What a Cryspar plan settles for the people you love, words for telling them, what to do if someone disagrees, and what to read if you were sent this page.",
   },
 
   intro: {
-    title: "The people you love come first",
-    lede: "Choosing cryopreservation is personal, and it touches everyone who loves you. A Cryspar plan provides for them from the start and puts your wishes in writing. This page is for you and for them: what your family gains, how to start the conversation and how to arrange it together.",
-    link: { href: "#talking", label: "See how to start the conversation" },
+    title: "The kindest plan leaves them nothing to guess.",
+    lede: "If the plan is yours, here is how to tell them. If someone you love sent you this, here is what it means for you.",
+    link: { href: "#sent", label: "Someone sent me this page" },
   },
 
-  gains: {
-    anchor: "gains",
-    title: "What your family gains",
-    lede: "If revival never becomes possible, your plan has still provided for the people you love, and your estate passes as you chose. If it does, the possibility was kept open. Either way, your family gains these four things.",
+  answers: {
+    title: "Six questions, already answered.",
+    lede: "In the middle of a hard week, every family needs the same few answers. This is how Alex’s plan gives them to Jordan and Riley.",
     items: [
+      { q: "Who should hear first?", a: "Jordan, before anyone else." },
       {
-        id: "provided",
-        title: "Provided for from the start",
-        body: "Your will takes effect at legal death, as anyone’s does, so the people you love do not wait to learn which future comes. Meridian includes a BitWill inheritance plan, and Continuum one for each person, designed to pass Bitcoin on without anyone taking custody.",
-        sourceIds: ["bitwill-2026"],
+        q: "Did Alex really want this?",
+        a: "Yes. “I would like the people after me to know I tried to keep the door open.”",
       },
       {
-        id: "wishes",
-        title: "Your wishes, in writing",
-        body: "Your own lawyers draft your will, directives and written preservation wishes, and every membership includes coordinating them with your counsel. Counsel confirms who has legal authority over your remains, and your family hears your choice in your own words.",
+        q: "Was there anything Alex asked for?",
+        a: "The record on the shelf by the window, if there is time. The garden, for as long as it is wanted.",
       },
-      {
-        id: "team",
-        title: "A team that knows your wishes",
-        body: "Together we write your standby plan, and once a year we go through it, your contacts and your documents with you. Meridian adds a named care director, and Continuum a family liaison as well.",
-      },
-      {
-        id: "letters",
-        title: "A letter from you",
-        body: "Some of what you leave is not property. Begin a letter to the people you love in the portal preview, and keep the finished letters with your counsel.",
-      },
+      { q: "Where is the will?", a: "With Ines Carvalho, the family’s lawyer. There is a copy on file." },
+      { q: "Who is provided for?", a: "Jordan and Riley, in the shares Alex chose." },
+      { q: "Did Alex leave me anything to read?", a: "Yes, Riley. It is called “For your first house.”" },
     ],
-    question: answer(legacy.faq, "What will my family have to do?"),
-    link: { href: "/legacy", label: "See how the legacy plan provides for them" },
+    note: "From the sample plan in our tour. The people in it are invented.",
+    link: { href: "/tour", label: "Walk through the whole plan" },
   },
 
   talking: {
     anchor: "talking",
-    title: "How to start the conversation",
-    lede: "It is easier for the people you love to hear this from you than to find it in a document. Here is one way to begin.",
-    steps: [
+    title: "Tell them yourself, on an ordinary day.",
+    lede: "It is easier to hear from you than to find in a document. Borrow these words until you have your own.",
+    setting: "An ordinary evening, before dinner.",
+    speakers: { you: "You", them: "Them" },
+    turns: [
       {
-        title: "Begin with why",
-        body: "Tell them what you hope for, and what brought you to it. The details can follow once they know what this means to you.",
+        who: "you",
+        text: "There’s something I’ve decided, and I wanted you to hear it from me. When I die, I’d like to be preserved, in case medicine one day learns what it can’t do now.",
       },
+      { who: "them", text: "Is this serious?" },
       {
-        title: "Say plainly what is known",
-        body: "Share what has been shown and what is still the frontier, without overstating either. You are not proposing something new: people have chosen cryopreservation since January 1967.",
+        who: "you",
+        text: "Yes. People have been choosing it since 1967. Medicine keeps learning, and I’d like to be somewhere it could still reach me.",
         sourceIds: ["gwynne-2017"],
       },
+      { who: "them", text: "And what about us?" },
       {
-        title: "Be practical",
-        body: "Tell them what would happen. A standby team can begin its work once your death is pronounced, and there is no burial or cremation.",
-        link: { href: "/how-it-works#at-the-time", label: "See what happens at the time, step by step" },
+        who: "you",
+        text: "You come first. The will, the house, the letters: all of that is settled for you, whatever medicine does.",
       },
+      { who: "them", text: "What does it cost?" },
+      { who: "you", text: "A lot. I’d like us to go through the figures together before I sign anything." },
+      { who: "them", text: "What would we have to do?" },
       {
-        title: "Show them they are provided for",
-        body: "Walk them through your will and your legacy plan. If revival never becomes possible, they are provided for all the same.",
+        who: "you",
+        text: "Nothing you’d have to work out that day. There’d be a team, with the plan in its hands. There’d be no burial or cremation. You could still hold a goodbye, any way you like.",
       },
+      { who: "them", text: "Would you want me to do it too?" },
+      { who: "you", text: "Only if you wanted to. That one is yours to decide." },
+      { who: "them", text: "I’m not sure I like it." },
       {
-        title: "Listen, and leave room",
-        body: "Let them ask anything, and come back to it as often as they need. When they are ready, bring them and their questions to the consultation.",
+        who: "you",
+        text: "You don’t have to. Ask me anything, tonight or next month. I’m not going anywhere. Now, what’s for dinner?",
       },
     ],
-    words: {
-      title: "If someone asks why",
-      body: "Our page on why hope is reasonable sets out the evidence, each fact with its source, and offers three sentences you could say aloud to a spouse, a friend or an adviser.",
-      label: "Read the words for when someone asks",
+    message: {
+      title: "Easier in\u00a0writing? Send\u00a0them\u00a0this.",
+      text: "I’ve been making a plan, and you come first in it. Read this when you have ten quiet minutes, then ask me anything.",
+      action: "Copy the message",
+      done: "Copied. It is ready to paste.",
     },
   },
 
-  together: {
-    anchor: "together",
-    title: "Arranging it together",
-    lede: "Your family can join you, each in their own name or under one arrangement for the whole household.",
-    ways: [
-      {
-        id: "own-name",
-        title: "Each in their own name",
-        body: "Family members can each hold Horizon or Meridian in their own name, chosen for how each of them lives: mostly in one region, or across borders.",
-      },
-      {
-        id: "household",
-        title: "One arrangement for the household",
-        body: "Continuum covers a family or household under one private arrangement, with terms and price agreed privately. Each person covered receives everything in Meridian, and the family also has a private vault bay, family legacy planning with a BitWill plan for each person, and a family liaison.",
-      },
+  sent: {
+    anchor: "sent",
+    title: "If someone you love sent you this.",
+    lede: "They could have left it for you to find. They sent it instead, so that you could ask.",
+    body: [
+      "It need not mean that anything is wrong. They are thinking about being preserved at −196 °C after legal death, in case medicine could one day do more than it can now.",
+      "The choice is theirs, they can change their mind, and it commits you to nothing. What is meant for you does not wait: the will is carried out like any other.",
+      "You do not need an opinion tonight. If you want somewhere to begin, ask what first made them think of it.",
     ],
-    consent: {
-      title: "Whichever way you arrange it",
-      notes: [
-        {
-          title: "Every adult’s own consent",
-          body: "Each adult who is able to decide gives their own consent, so a choice made together is still each person’s own.",
-        },
-        {
-          title: "Children, and relatives who can no longer decide",
-          body: "For children, or for a relative who can no longer decide, the answer depends on the law and the circumstances. We go through it with you in the private consultation.",
-        },
-      ],
-    },
     links: [
-      { href: "/membership", label: "Compare the three memberships" },
-      { href: "/the-choice#examples", label: "See example plans, including a household" },
+      { href: "/how-it-works", label: "Everything that happens, in order" },
+      { href: "/questions", label: "Read every question" },
     ],
   },
 
   disagree: {
     anchor: "if-someone-disagrees",
-    title: "If someone you love disagrees",
-    lede: "Listen first, then answer in person, in your own words. That is something no document can do.",
-    context:
-      "It matters in practice: in many places, next of kin have a say over what happens to a body, so an objection could delay a preservation.",
-    helps: [
+    title: "They may not agree. Tell them anyway.",
+    body: [
       {
-        title: "Tell them yourself",
-        body: "A family that has heard your wishes from you is the first safeguard. If they would like to hear from us as well, bring them to the consultation.",
+        text: "Depending on where you live, a relative may be able to object, and families have ended up in court over it.",
+        sourceIds: ["re-js-2016", "alcor-2010"],
       },
-      {
-        title: "Put your wishes in writing",
-        body: "Your counsel drafts clear documents, signed while your capacity is not in doubt, and confirms who has legal authority over your remains. Every membership includes coordinating them with your counsel.",
-      },
-      {
-        title: "Keep them current",
-        body: "Families change. Your annual review brings your contacts and documents up to date, so they still say what you want.",
-      },
+      { text: "Three things help." },
     ],
-    change: answer(membership.faq, "Can I change my mind?"),
-    link: { href: "/questions", label: "Read every question, grouped by topic" },
+    helps: [
+      { when: "First,", text: "say it yourself, more than once." },
+      { when: "Then", text: "have your lawyer write it down, and confirm who could carry it out." },
+      { when: "And every year,", text: "read it through again. Families change." },
+    ],
   },
 
   letters: {
     anchor: "letters",
-    title: "Leave them your own words",
-    body: "A will passes on what you own. A letter passes on who you are. Write to the people you love: what you want them to know, what you hope for them and why you made this choice.",
-    promptsLabel: "A first line to write from, if it helps",
-    prompts: [
-      { to: "Your partner", prompt: "Why I chose this, and what it means to me." },
-      { to: "Your children", prompt: "What I want you to know." },
-      { to: "Your grandchildren", prompt: "What I hope for you." },
-    ],
-    action: { href: "/dashboard/letters", label: "Write a letter in the portal preview" },
-    note: "The preview uses sample data, and what you write is saved only in this browser. Keep the finished letters with your counsel.",
+    title: "Some of what you leave is not property.",
+    lede: "This is the letter Alex left for Riley. Yours will be better, because you know who it is for.",
+    note: "Letters are kept in your account, and Cryspar’s team has no screen that opens them. Leave a signed copy with your lawyer, too.",
+    link: { href: "/tour/letters", label: "Read the other sample letters" },
   },
 
   voices: {
@@ -204,21 +148,13 @@ export const families: FamiliesContent = {
   },
 
   closing: {
-    title: "Bring your family to the first conversation.",
-    body: "One private consultation, with no obligation. Bring the people you love, your physician and your lawyer. If someone shared this page with you, come with them, and bring your own questions.",
+    title: "Bring each other to the first conversation.",
+    body: "Come together, or send your questions ahead. We like the difficult ones.",
     action: "Request a private consultation",
-    secondary: { href: "/the-choice", label: "Read about making the choice" },
+    secondary: { href: "/legacy", label: "How the legacy plan works" },
   },
 
   sources: [
-    {
-      id: "bitwill-2026",
-      authors: "BitWill",
-      year: 2026,
-      title: "Non-custodial Bitcoin inheritance",
-      venue: "bitwill.com, the provider’s own description of its service",
-      url: "https://bitwill.com/",
-    },
     {
       id: "gwynne-2017",
       authors: "Gwynne P",
@@ -226,6 +162,22 @@ export const families: FamiliesContent = {
       title: "Preserving bodies in a deep freeze: 50 years later",
       venue: "Inside Science, American Institute of Physics, January 12, 2017",
       url: "https://www.aip.org/inside-science/preserving-bodies-in-a-deep-freeze-50-years-later",
+    },
+    {
+      id: "re-js-2016",
+      authors: "High Court of Justice, Family Division",
+      year: 2016,
+      title: "Re JS (Disposal of Body)",
+      venue: "[2016] EWHC 2859 (Fam), Peter Jackson J, England and Wales",
+      url: "https://caselaw.nationalarchives.gov.uk/ewhc/fam/2016/2859",
+    },
+    {
+      id: "alcor-2010",
+      authors: "Iowa Court of Appeals",
+      year: 2010,
+      title: "Alcor Life Extension Foundation v. Richardson",
+      venue: "785 N.W.2d 717 (Iowa Ct. App. 2010), No. 09-1255",
+      url: "https://www.iowacourts.gov/moduledocuments/embed/18885/0098_86FEF47040AE0.pdf",
     },
   ],
 };

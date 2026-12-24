@@ -1,401 +1,269 @@
-import { Reveal } from "@/components/art/Reveal";
-import { FeeMark, type FeeSign } from "@/components/art/membership/FeeMarks";
-import { JourneyLine, JourneyRing } from "@/components/art/membership/JourneyRail";
-import { NowAndLater } from "@/components/art/membership/NowAndLater";
-import { ThreeArcs } from "@/components/art/membership/ThreeArcs";
-import { TwoWays } from "@/components/art/membership/TwoWays";
+import { Glass } from "@/components/art/glass/Glass";
+import { SeaScene } from "@/components/art/sea/SeaScene";
 import { Faq } from "@/components/site/Faq";
 import { MemberVoices } from "@/components/site/MemberVoices";
-import { ClosingCall, Disclosure, PageIntro } from "@/components/site/PageParts";
-import { TierLedger } from "@/components/site/TierLedger";
-import { Check, Section, SectionHeading, TextLink } from "@/components/ui";
+import { ClosingCall, Disclosure } from "@/components/site/PageParts";
+import { Deep } from "@/components/site/Sections";
+import { SourceMarks } from "@/components/site/SourceMarks";
+import { SourcesFold } from "@/components/site/SourcesFold";
+import { Tiers } from "@/components/site/Tiers";
+import { CompareTable } from "@/components/site/membership/CompareTable";
+import shore from "@/components/site/membership/Shore.module.css";
+import { Container, Section, TextLink } from "@/components/ui";
 import { membership } from "@/content";
-import type {
-  FaqTopic,
-  MembershipSectionHeading,
-  MembershipValueItem,
-  Source,
-} from "@/content/types";
+import type { MembershipLink, Source } from "@/content/types";
+import { getBtcQuote } from "@/lib/btc";
 import { cn } from "@/lib/cn";
+import { formatDay, formatUsd } from "@/lib/format";
 import { pageMetadata } from "@/lib/site";
+import { beginLink } from "@/server/begin";
 
 export const metadata = pageMetadata({
-  title: "Membership",
+  title: "Membership and prices",
   description:
-    "Three memberships from US$1,000,000, in US dollars or Bitcoin: a plan for the people you love now, and preservation, long-term care and research for later.",
+    "Horizon, Meridian and Continuum: one standard of cryopreservation, three ways to arrange it. What each includes, what it costs and how to pay.",
   path: "/membership",
 });
 
-const topics: Array<{ id: FaqTopic; title: string }> = [
-  { id: "science", title: "The science" },
-  { id: "membership", title: "Membership" },
-  { id: "money", title: "Money" },
-  { id: "family", title: "Family" },
-];
+/** The questions this page asks, with their answers. */
+const asked = membership.questions.ask.flatMap((q) => membership.faq.filter((item) => item.q === q));
 
-/** The signs for the four things the fee pays for, in the order the content lists them. */
-const feeSigns: FeeSign[] = ["standby", "care", "research", "legacy"];
+/** What this page cites, numbered in the order it cites them. */
+const cited: Source[] = [
+  ...new Set([...membership.compare.sourceIds, ...asked.flatMap(({ sourceIds }) => sourceIds ?? [])]),
+].flatMap((id) => membership.sources.find((source) => source.id === id) ?? []);
 
-function ComparisonValue({ value }: { value: string }) {
-  if (value === "Included") {
-    return (
-      <span className="inline-flex items-center gap-2 text-abyss">
-        <Check className="text-tide" />
-        Included
-      </span>
-    );
-  }
-  if (value === "—" || value === "-") {
-    return (
-      <span className="text-fathom">
-        <span aria-hidden="true">—</span>
-        <span className="sr-only">Not included</span>
-      </span>
-    );
-  }
-  return <span className="text-abyss">{value}</span>;
+function Onward({ link, className }: { link: MembershipLink; className?: string }) {
+  return (
+    <TextLink
+      href={link.href}
+      className={cn("inline-flex min-h-11 items-center font-medium", className)}
+    >
+      {link.label}
+    </TextLink>
+  );
 }
 
-/**
- * The publications behind a group of answers, listed under them. The answers
- * themselves are plain text, so the list names what they rest on.
- */
-function AnswerSources({ sources }: { sources: Source[] }) {
+/** The words in the sky, the three memberships on the water, and the terms beside their prices. */
+async function Opening() {
+  const quote = await getBtcQuote();
+
   return (
-    <div className="mt-8">
-      <h4 className="type-label text-abyss">Sources for these answers</h4>
-      <ul className="mt-3 space-y-3">
-        {sources.map((source) => (
-          <li
-            key={source.id}
-            id={`source-${source.id}`}
-            className="type-small scroll-mt-28 text-fathom target:text-abyss"
-          >
-            {source.authors} ({source.year}).{" "}
-            <a
-              href={source.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link text-abyss"
-            >
-              {source.title}
-            </a>
-            . {source.venue}.
-          </li>
-        ))}
-      </ul>
+    <div className={shore.shore}>
+      <header className={shore.opening}>
+        <SeaScene className="absolute inset-0" sunX={0.5} sunLift={-0.1} warmth={0.2} birds={false} />
+        <Container className="relative pt-[calc(var(--header-h)+3rem)] pb-8 lg:pt-[calc(var(--header-h)+3.25rem)]">
+          <h1 className="type-h1 text-abyss">
+            {/* Each sentence on a line of its own. */}
+            {membership.intro.title.split(/(?<=\.) /).map((sentence) => (
+              <span key={sentence} className="block text-balance">
+                {sentence}{" "}
+              </span>
+            ))}
+          </h1>
+          <p className="type-lede mt-6 max-w-[40rem] text-abyss/90">{membership.intro.lede}</p>
+        </Container>
+      </header>
+      <Container className={shore.pieces}>
+        <h2 className="sr-only">The three memberships</h2>
+        <Tiers tiers={membership.tiers} onSea />
+        <div className="mt-14 grid gap-x-10 gap-y-7 lg:mt-16 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <Disclosure>{membership.disclosure}</Disclosure>
+          </div>
+          <p className="type-small max-w-[34rem] text-balance text-fathom lg:col-span-4 lg:col-start-9">
+            {quote
+              ? `Prices are in US dollars. The bitcoin figures use a rate of ${formatUsd(quote.usd)}, read on ${formatDay(quote.asOf)}, as a guide.`
+              : "Prices are in US dollars. You can pay in dollars or in Bitcoin."}
+          </p>
+        </div>
+      </Container>
     </div>
   );
 }
 
-/**
- * A section's heading and lede, laid out as SectionHeading lays them out,
- * with the one link that leads on from the section under the lede.
- */
-function HeadingWithLink({ id, heading }: { id: string; heading: MembershipSectionHeading }) {
+function Same() {
+  const { title, lede, feeHeading, items } = membership.same;
+
   return (
-    <div className="grid gap-6 lg:grid-cols-12 lg:gap-10">
-      <h2 id={id} className="type-h2 lg:col-span-6">
-        {heading.title}
-      </h2>
-      <div className="max-w-[36rem] lg:col-span-5 lg:col-start-8 lg:pt-2">
-        <p className="type-lede text-fathom">{heading.lede}</p>
-        {heading.link ? (
-          // Balanced, so a long label breaks between phrases rather than at a hyphen.
-          <p className="type-body mt-5 text-balance">
-            <TextLink href={heading.link.href} className="font-medium">
-              {heading.link.label}
-            </TextLink>
-          </p>
-        ) : null}
+    <Deep labelledBy="same-title" className="lg:pt-32 lg:pb-28">
+      <div className="grid gap-x-10 gap-y-14 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <h2 id="same-title" className="type-h1">
+            {title}
+          </h2>
+          <p className="type-lede mt-7 max-w-[34rem] text-white/90">{lede}</p>
+          <h3 className="type-h4 mt-12 text-white">{feeHeading}</h3>
+          <dl className="mt-5 border-b border-white/20">
+            {items.map((item) => (
+              <div
+                key={item.title}
+                className="grid gap-x-8 gap-y-1.5 border-t border-white/20 py-5 sm:grid-cols-[14rem_minmax(0,1fr)]"
+              >
+                <dt className="font-serif text-[1.3125rem] leading-[1.3] text-balance">{item.title}</dt>
+                <dd className="type-body text-white/85">{item.body}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="flex justify-center lg:col-span-4 lg:col-start-9">
+          <Glass
+            name="stage-196"
+            sizes="(min-width: 64rem) 21rem, 12rem"
+            className="h-[28rem]! w-auto! max-w-none lg:h-[48rem]!"
+          />
+        </div>
       </div>
-    </div>
+    </Deep>
   );
 }
 
-/** One side of the value section: its heading, then each thing it holds. */
-function ValueColumn({
-  id,
-  heading,
-  items,
-}: {
-  id: string;
-  heading: string;
-  items: MembershipValueItem[];
-}) {
-  return (
-    <div>
-      <h3 id={id} className="type-h3">
-        {heading}
-      </h3>
-      <ul aria-labelledby={id} className="mt-6 border-b border-abyss/14">
-        {items.map((item) => (
-          <li key={item.title} className="border-t border-abyss/14 py-7">
-            <h4 className="type-h4">{item.title}</h4>
-            <p className="type-body mt-2 max-w-[34rem] text-fathom">{item.body}</p>
-            {item.link ? (
-              <p className="type-small mt-3">
-                <TextLink href={item.link.href} className="font-medium text-abyss">
-                  {item.link.label}
-                </TextLink>
-              </p>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-/*
- * The order follows the questions a visitor brings: what it costs, what it
- * gives in life and what it keeps for later, how the three differ, where the
- * fee goes, how joining works, then how the money moves, and last every
- * remaining question.
- */
-export default function MembershipPage() {
-  const { headings, value } = membership;
+function Compare() {
+  const { title, lede, sourceIds, link } = membership.compare;
 
   return (
-    <>
-      <PageIntro
-        title={membership.intro.title}
-        lede={membership.intro.lede}
-        art={<ThreeArcs play className="lg:w-[22rem] xl:w-[27rem]" />}
-      />
-
-      <Section className="pt-14 sm:pt-16 lg:pt-20" aria-labelledby="tiers-title">
-        <h2 id="tiers-title" className="sr-only">
-          The three memberships
+    <Section aria-labelledby="compare-title" className="lg:pt-28 lg:pb-24">
+      <div className="max-w-[40rem]">
+        <h2 id="compare-title" className="type-h2">
+          {title}
         </h2>
-        <TierLedger tiers={membership.tiers} />
-        {/*
-         * The terms, beside the prices: the same size as the note above them,
-         * at full contrast, and never folded away.
-         */}
-        <div className="mt-8">
-          <Disclosure>{membership.disclosure}</Disclosure>
-        </div>
-      </Section>
+        <p className="type-lede mt-5 text-fathom">
+          {lede}
+          <SourceMarks ids={sourceIds} sources={cited} basePath="" />
+        </p>
+      </div>
+      <div className="mt-10 lg:mt-12">
+        <CompareTable tiers={membership.tiers} rows={membership.comparison} />
+      </div>
+      <Onward link={link} className="mt-10" />
+    </Section>
+  );
+}
 
-      {/*
-       * What membership gives, in the order a member has it: first what is
-       * theirs in life, then what is kept for later. The drawing is centred,
-       * so its middle falls between the two columns and each half stands over
-       * the column it pictures. The two futures close the section.
-       */}
-      <Section id="value" aria-labelledby="value-title" rule>
-        <SectionHeading id="value-title" title={value.title}>
-          {value.lede}
-        </SectionHeading>
-        <Reveal className="mx-auto mt-14 max-w-[34rem] lg:mt-20">
-          <NowAndLater />
-        </Reveal>
-        <div className="mt-10 grid gap-x-10 gap-y-14 md:grid-cols-2 lg:mt-14">
-          <ValueColumn id="value-now" heading={value.now.heading} items={value.now.items} />
-          <ValueColumn id="value-later" heading={value.later.heading} items={value.later.items} />
-        </div>
-        <div className="mt-14 max-w-[44rem] lg:mt-20">
-          <p className="type-lede text-abyss">{value.close}</p>
-          <p className="type-body mt-5">
-            <TextLink href={value.link.href} className="font-medium">
-              {value.link.label}
-            </TextLink>
-          </p>
-        </div>
-      </Section>
+function Joining() {
+  const { title, lede, steps, link } = membership.joining;
 
-      <Section id="compare" aria-labelledby="compare-title" rule>
-        <HeadingWithLink id="compare-title" heading={headings.compare} />
-        {/* relative: keeps the visually hidden labels inside the scroll area */}
-        <p className="type-small mt-10 text-fathom md:hidden">Scroll sideways to see all three.</p>
-        <div
-          className="relative mt-6 overflow-x-auto md:mt-12 lg:mt-16"
-          role="region"
-          aria-label="The three memberships, side by side"
-          tabIndex={0}
-        >
-          <table className="w-full min-w-[44rem] border-collapse text-left">
-            <thead>
-              <tr>
-                <th scope="col" className="w-[28%] pb-5">
-                  <span className="sr-only">What is covered</span>
-                </th>
-                {membership.tiers.map((tier) => (
-                  <th key={tier.id} scope="col" className="type-h4 w-[24%] pb-5 font-normal">
-                    {tier.name}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {membership.comparison.map((row) => (
-                <tr key={row.label} className="border-t border-abyss/14">
-                  <th scope="row" className="type-small py-4.5 pr-6 font-medium text-abyss">
-                    {row.label}
-                  </th>
-                  {row.values.map((value, index) => (
-                    <td key={membership.tiers[index].id} className="type-small py-4.5 pr-6">
-                      <ComparisonValue value={value} />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+  return (
+    <Section id="joining" aria-labelledby="joining-title" className="scroll-mt-10 pt-0 sm:pt-0 lg:pt-0 lg:pb-24">
+      <div className="grid gap-x-10 gap-y-12 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <div className="lg:sticky lg:top-[calc(var(--header-h)+3rem)]">
+            <h2 id="joining-title" className="type-h2 max-w-[16ch]">
+              {title}
+            </h2>
+            <p className="type-lede mt-5 max-w-[24rem] text-fathom">{lede}</p>
+            <Onward link={link} className="mt-5" />
+            {/* The agreement, still sealed. */}
+            <Glass
+              name="letter"
+              sizes="(min-width: 64rem) 25rem, 17rem"
+              className="mt-8 max-w-[17rem] lg:mt-10 lg:max-w-[25rem]"
+            />
+          </div>
         </div>
-      </Section>
-
-      <Section id="fee" aria-labelledby="fee-title" rule>
-        <SectionHeading id="fee-title" title={membership.feeCovers.title}>
-          {membership.feeCovers.lede}
-        </SectionHeading>
-        <Reveal
-          as="ul"
-          className="mt-14 grid gap-x-10 border-b border-abyss/14 md:grid-cols-2 lg:mt-20"
-        >
-          {membership.feeCovers.items.map((item, index) => (
-            /*
-             * On a phone the sign sits beside the title and the text runs the
-             * full width under both; from sm up the sign has its own column.
-             */
+        <ol className="lg:col-span-7">
+          {steps.map((step, index) => (
             <li
-              key={item.title}
-              className="grid grid-cols-[auto_1fr] content-start items-center gap-x-4 gap-y-3 border-t border-abyss/14 py-8 sm:items-start sm:gap-x-6 lg:py-10"
+              key={step.title}
+              className="grid grid-cols-[3.25rem_minmax(0,1fr)] border-t border-abyss/14 py-7 first:border-t-0 first:pt-0 last:pb-0 sm:grid-cols-[5.5rem_minmax(0,1fr)]"
             >
-              {feeSigns[index] ? (
-                <FeeMark
-                  sign={feeSigns[index]}
-                  order={index * 2}
-                  className="-ml-2 sm:row-span-2 sm:-mt-1 sm:ml-0 sm:size-14"
-                />
-              ) : null}
-              <h3 className="type-h3 col-start-2">{item.title}</h3>
-              <p className="type-body col-span-2 max-w-[34rem] text-fathom sm:col-span-1 sm:col-start-2">
-                {item.body}
-              </p>
+              <span
+                aria-hidden="true"
+                className="type-figure -mt-2 text-[3rem] leading-none text-tide sm:-mt-2.5 sm:text-[4rem]"
+              >
+                {index + 1}
+              </span>
+              <div>
+                <div className="gap-x-6 sm:flex sm:items-baseline sm:justify-between">
+                  <h3 className="type-h3">{step.title}</h3>
+                  <p className="type-small text-tide-deep max-sm:mt-0.5">{step.when}</p>
+                </div>
+                <p className="type-body mt-2.5 text-fathom">{step.body}</p>
+              </div>
             </li>
           ))}
-        </Reveal>
-      </Section>
+        </ol>
+      </div>
+    </Section>
+  );
+}
 
-      <Section id="joining" aria-labelledby="joining-title" rule>
-        <HeadingWithLink id="joining-title" heading={headings.joining} />
-        {/*
-         * The path: a ring beside each step and a line down to the next. The
-         * ring sits level with the step's title; --ring-top is its offset from
-         * the top of the row. Hairlines start to the right of the path so the
-         * line runs unbroken from the first step to the last.
-         */}
-        <Reveal
-          as="ol"
-          className="mt-14 [--ring-top:1.4375rem] lg:mt-20 lg:[--ring-top:1.9375rem]"
-        >
-          {membership.journey.map((step, index) => {
-            const last = index === membership.journey.length - 1;
-            const beforeLast = index === membership.journey.length - 2;
-            return (
-              <li
-                key={step.title}
-                className="relative grid gap-x-10 gap-y-3 py-8 pl-16 lg:grid-cols-12 lg:py-10 lg:pl-0"
-              >
-                <div
-                  aria-hidden="true"
-                  className={cn(
-                    "pointer-events-none absolute right-0 left-16 border-t border-abyss/14",
-                    last ? "inset-y-0 border-b" : "top-0",
-                  )}
-                />
-                <div className="absolute top-(--ring-top) -left-0.75">
-                  <JourneyRing order={index * 2} returning={last} />
-                  <span className="type-figure absolute inset-0 grid place-items-center pb-px text-[1.5rem] leading-none text-tide">
-                    {index + 1}
-                  </span>
-                </div>
-                {last ? null : (
-                  <div
-                    aria-hidden="true"
-                    className={cn(
-                      "absolute top-[calc(var(--ring-top)+3.125rem)] -left-0.75",
-                      beforeLast
-                        ? "bottom-[calc(0.5rem-var(--ring-top))]"
-                        : "bottom-[calc(0.125rem-var(--ring-top))]",
-                    )}
-                  >
-                    <JourneyLine order={index * 2 + 1} />
-                  </div>
-                )}
-                <div className="relative lg:col-span-5 lg:pl-16">
-                  <h3 className="type-h3">{step.title}</h3>
-                  <p className="type-label mt-1.5 text-fathom">{step.window}</p>
-                </div>
-                <p className="type-body relative max-w-[38rem] text-abyss/90 lg:col-span-6 lg:col-start-7">
-                  {step.body}
-                </p>
-              </li>
-            );
-          })}
-        </Reveal>
-      </Section>
+async function Payment() {
+  const { title, lede, rate, rulesHeading, rules } = membership.payment;
+  const quote = await getBtcQuote();
 
-      {/*
-       * Members, their families and advisers, in their own words, once real,
-       * consented words exist in voices.ts. Until then this renders nothing,
-       * and nothing on this page stands in for it.
-       */}
-      <MemberVoices title={headings.voices.title} lede={headings.voices.lede} />
-
-      <Section id="payment" aria-labelledby="payment-title" rule>
-        <div className="grid gap-x-10 gap-y-10 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <h2 id="payment-title" className="type-h2">
-              {membership.payment.title}
-            </h2>
-            <Reveal className="mt-10 max-w-[18rem] sm:max-w-[23rem] lg:mt-14">
-              <TwoWays />
-            </Reveal>
-          </div>
-          <div className="lg:col-span-6 lg:col-start-7">
-            <div className="prose-flow type-body max-w-[38rem] text-abyss/90">
-              {membership.payment.paragraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-            <dl className="mt-10 grid gap-x-10 border-b border-abyss/14 sm:grid-cols-2">
-              {membership.payment.methods.map((method) => (
-                <div key={method.name} className="border-t border-abyss/14 py-6">
-                  <dt className="type-h4">{method.name}</dt>
-                  <dd className="type-small mt-2 text-fathom">{method.detail}</dd>
-                </div>
-              ))}
+  return (
+    <Section id="payment" aria-labelledby="payment-title" className="lg:py-24">
+      <div className="grid gap-x-10 gap-y-10 lg:grid-cols-12 lg:items-end">
+        <div className="lg:col-span-6">
+          <h2 id="payment-title" className="type-h2">
+            {title}
+          </h2>
+          <p className="type-lede mt-5 max-w-[30rem] text-fathom">{lede}</p>
+        </div>
+        <div className="lg:col-span-5 lg:col-start-8">
+          {quote ? (
+            <dl>
+              <dt className="type-small text-fathom">One bitcoin on {formatDay(quote.asOf)}, as a guide</dt>
+              <dd className="type-figure mt-2 text-[min(clamp(3.5rem,2.4rem+4.6vw,6rem),27vw)] leading-none">
+                {formatUsd(quote.usd)}
+              </dd>
             </dl>
-          </div>
+          ) : null}
+          <p className={cn("text-fathom", quote ? "type-body mt-5" : "type-lede")}>{rate}</p>
         </div>
-      </Section>
+      </div>
+      <h3 className="type-h3 mt-16 lg:mt-20">{rulesHeading}</h3>
+      <ul className="mt-6 grid gap-x-10 lg:grid-cols-2">
+        {rules.map((rule) => (
+          <li key={rule.title} className="border-t border-abyss/14 pt-5 pb-7">
+            <p className="font-serif text-[clamp(1.3125rem,1.2rem+0.4vw,1.5rem)] leading-[1.3] text-balance">
+              {rule.title}
+            </p>
+            <p className="type-body mt-1.5 text-fathom">{rule.body}</p>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
 
-      <Section id="questions" aria-labelledby="questions-title" rule>
-        <HeadingWithLink id="questions-title" heading={headings.questions} />
-        <div className="mt-14 space-y-14 lg:mt-20">
-          {topics.map((topic) => {
-            const items = membership.faq.filter((item) => item.topic === topic.id);
-            if (items.length === 0) return null;
-            const cited = membership.sources.filter((source) =>
-              items.some((item) => item.sourceIds?.includes(source.id)),
-            );
-            return (
-              <div key={topic.id} className="grid gap-x-10 gap-y-5 lg:grid-cols-12">
-                <h3 className="type-h3 text-fathom lg:col-span-4">{topic.title}</h3>
-                <div className="lg:col-span-7 lg:col-start-6">
-                  <Faq items={items} />
-                  {cited.length > 0 ? <AnswerSources sources={cited} /> : null}
-                </div>
-              </div>
-            );
-          })}
+function Questions() {
+  const { title, link } = membership.questions;
+
+  return (
+    <Section aria-labelledby="asked-title" className="pb-8 sm:pb-10 lg:pt-28 lg:pb-12">
+      <div className="grid gap-x-10 gap-y-10 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <h2 id="asked-title" className="type-h2">
+            {title}
+          </h2>
+          <Onward link={link} className="mt-4" />
         </div>
-      </Section>
+        <Faq items={asked} sources={cited} basePath="" className="lg:col-span-7 lg:col-start-6" />
+      </div>
+    </Section>
+  );
+}
 
-      <ClosingCall />
+export default function MembershipPage() {
+  return (
+    <>
+      <Opening />
+      <div className="mt-20 lg:mt-24">
+        <Same />
+      </div>
+      <Compare />
+      <Joining />
+      <Payment />
+      <Questions />
+      <MemberVoices title={membership.voices.title} lede={membership.voices.lede} />
+      <SourcesFold sources={cited} />
+      <ClosingCall
+        title={membership.closing.title}
+        body={membership.closing.body}
+        secondary={beginLink()}
+      />
     </>
   );
 }

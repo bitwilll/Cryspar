@@ -1,0 +1,86 @@
+/*
+ * The team's side of the water. The frame is the member portal's own
+ * (PortalShell and SectionNav); here it is deep, so nobody has to read a word
+ * to know which portal is open.
+ *
+ * Its parts take their colours from the design tokens, so inside them the
+ * tokens change places: ink becomes light, surfaces become deep water, and
+ * the accent is dawn. What waits is a light on the water. The bar under the
+ * thumb is not among them, because SectionNav has a deep one of its own.
+ */
+.deep {
+  --ink: #0b3954;
+}
+
+.deep header:not(main *),
+.deep aside:not(main *) > :not(nav),
+.deep aside:not(main *) > nav > :first-child,
+.deep dialog:not(main *) > div {
+  --color-abyss: #fff;
+  --color-fathom: #cbe4f3;
+  --color-white: var(--ink);
+  --color-mist: var(--ink);
+  --color-tide: var(--color-dawn);
+  color: #fff;
+}
+
+.deep header:not(main *) {
+  background: var(--ink);
+}
+
+@media (width >= 64rem) {
+  .deep aside:not(main *) {
+    border-color: transparent;
+    background: linear-gradient(180deg, #17608a 0%, #0e4767 30%, var(--ink) 58%, #072a40 100%);
+  }
+}
+
+.deep :is(aside > nav > :first-child, dialog):not(main *) li a:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+
+/* The open section stands in the light, and its sign is drawn in ink on the sun. */
+.deep :is(aside > nav > :first-child, dialog):not(main *) a[aria-current="page"] {
+  background: rgb(255 255 255 / 0.15);
+}
+
+.deep :is(aside > nav > :first-child, dialog):not(main *) [class*="radial-gradient"] {
+  color: var(--ink);
+}
+
+.deep dialog:not(main *) > div > :last-child {
+  border-color: rgb(255 255 255 / 0.15);
+}
+
+/*
+ * Five sections stand under the thumb, and one of them has a long name. On a
+ * narrow phone they give up the room between them, and on the narrowest, or at
+ * 400 % zoom, their least width too. A name breaks only where nothing else helps.
+ */
+@media (width < 24rem) {
+  .deep ul:has(> li > [aria-haspopup="dialog"]) > li > * {
+    padding-inline: 0.1875rem;
+  }
+}
+
+@media (width < 22.5rem) {
+  .deep ul:has(> li > [aria-haspopup="dialog"]) {
+    padding-inline: 0.25rem;
+  }
+
+  .deep ul:has(> li > [aria-haspopup="dialog"]) > li {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .deep ul:has(> li > [aria-haspopup="dialog"]) > li:last-child {
+    flex: 0 0 2.75rem;
+  }
+
+  .deep ul:has(> li > [aria-haspopup="dialog"]) > li > * {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 0.0625rem;
+    overflow-wrap: anywhere;
+  }
+}

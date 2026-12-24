@@ -1,12 +1,9 @@
-import { AboutHero } from "@/components/art/about/AboutHero";
+import { CheckUs, Rules, WorkLedger } from "@/components/site/about/AboutSections";
 import { MemberVoices } from "@/components/site/MemberVoices";
-import { ClosingCall, PageIntro } from "@/components/site/PageParts";
-import { BeliefsSection } from "@/components/site/about/BeliefsSection";
-import { PartnerSection } from "@/components/site/about/PartnerSection";
-import { PracticesSection } from "@/components/site/about/PracticesSection";
-import { SourcesSection } from "@/components/site/about/SourcesSection";
-import { WhySection } from "@/components/site/about/WhySection";
-import { WorkSection } from "@/components/site/about/WorkSection";
+import { ClosingCall } from "@/components/site/PageParts";
+import { PageOpening } from "@/components/site/Sections";
+import { SourceMarks } from "@/components/site/SourceMarks";
+import { SourcesFold } from "@/components/site/SourcesFold";
 import { about } from "@/content";
 import { pageMetadata } from "@/lib/site";
 
@@ -14,35 +11,30 @@ export const metadata = pageMetadata({
   title: about.meta.title,
   description: about.meta.description,
   path: "/about",
-  // The title already names Cryspar, so it takes no " — Cryspar" suffix.
   absoluteTitle: true,
 });
 
-/**
- * /about: trust, built from what the rest of the site already says. Why
- * Cryspar exists, what it does, what it believes, how it works and who it
- * works with, each linked to where the site sets it out in full. Testimonials
- * appear only through MemberVoices, which shows nothing until consented words
- * are added to src/content/voices.ts.
- */
-export default function AboutPage() {
-  const { intro, voices, closing } = about;
+/** One light on the water, kept lit. */
+const LIGHT = [{ x: 0.36, depth: 0.4 }];
 
+/** /about: what Cryspar is for, what it does and does not do, how it decides, and how to check it. */
+export default function AboutPage() {
+  const { intro, voices, closing, sources } = about;
   return (
     <>
-      <PageIntro
+      <PageOpening
         title={intro.title}
         lede={intro.lede}
-        art={<AboutHero play className="lg:w-[24rem] xl:w-[29rem]" />}
+        mark={<SourceMarks ids={intro.sourceIds} sources={sources} basePath="" />}
+        light={0.12}
+        sunX={0.72}
+        lights={LIGHT}
       />
-      <WhySection />
-      <WorkSection />
-      <BeliefsSection />
-      <PracticesSection />
-      <PartnerSection />
-      {/* Before the sources and the invitation: what members say, once they have said it on the record. */}
+      <WorkLedger />
+      <Rules />
+      <CheckUs />
       <MemberVoices title={voices.title} lede={voices.lede} />
-      <SourcesSection />
+      <SourcesFold sources={sources} />
       <ClosingCall
         title={closing.title}
         body={closing.body}

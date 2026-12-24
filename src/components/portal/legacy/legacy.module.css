@@ -1,0 +1,95 @@
+/*
+ * The slider under the two shores: a hairline from one to the other, and a
+ * bead of clear glass with first light in it, as on the public page.
+ */
+.slider {
+  --bead: 2.75rem;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: var(--bead);
+  margin-inline: 0;
+  background: linear-gradient(rgb(11 57 84 / 0.4), rgb(11 57 84 / 0.4)) center / 100% 1px no-repeat;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.slider:active {
+  cursor: grabbing;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: var(--bead);
+}
+
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--bead);
+  height: var(--bead);
+  border: 1px solid rgb(11 57 84 / 0.45);
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none' stroke='%23135377' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.500 18l-4 4 4 4M32.500 18l4 4-4 4'/%3E%3C/svg%3E"),
+    radial-gradient(
+      closest-side,
+      #fffdf6 0 24%,
+      #ffe8b8 40%,
+      rgb(255 226 170 / 0.7) 54%,
+      rgb(186 216 234 / 0.95) 82%,
+      rgb(232 245 252) 100%
+    );
+  box-shadow:
+    0 0 1.75rem 0.2rem rgb(255 224 168 / 0.55),
+    0 0.5rem 1rem -0.5rem rgb(7 42 64 / 0.5);
+  transition: box-shadow 0.25s var(--ease-calm);
+}
+
+.slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--bead);
+  height: var(--bead);
+  border: 1px solid rgb(11 57 84 / 0.45);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fffdf6 0 24%, #ffe8b8 40%, #ffe2aab3 54%, #bad8eaf2 82%, #e8f5fc 100%);
+  box-shadow:
+    0 0 1.75rem 0.2rem rgb(255 224 168 / 0.55),
+    0 0.5rem 1rem -0.5rem rgb(7 42 64 / 0.5);
+}
+
+.slider:focus-visible {
+  outline: none;
+}
+
+.slider:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 5.5px var(--color-tide),
+    0 0 2.25rem 0.6rem rgb(255 224 168 / 0.7);
+}
+
+.slider:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 5.5px var(--color-tide),
+    0 0 2.25rem 0.6rem rgb(255 224 168 / 0.7);
+}
+
+/* High contrast modes draw neither shadows nor gradients, so the line and the bead are plain ones there. */
+@media (forced-colors: active) {
+  .slider {
+    background-image: linear-gradient(CanvasText, CanvasText);
+    forced-color-adjust: none;
+  }
+
+  .slider::-webkit-slider-thumb {
+    border: 2px solid CanvasText;
+    background: Canvas;
+    box-shadow: none;
+  }
+
+  .slider::-moz-range-thumb {
+    border: 2px solid CanvasText;
+    background: Canvas;
+    box-shadow: none;
+  }
+}

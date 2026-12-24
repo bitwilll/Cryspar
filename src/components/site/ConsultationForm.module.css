@@ -1,0 +1,167 @@
+/*
+ * A sheet of writing paper. Each line of the letter begins in our words and
+ * ends in the visitor's: the label, then what they write, on one rule. Where
+ * there is no room beside the label, the writing drops to its own line.
+ */
+.sheet {
+  border-radius: 1.25rem;
+  background: rgb(255 255 255 / 0.9);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.95),
+    0 40px 80px -44px rgb(11 57 84 / 0.45);
+  backdrop-filter: blur(16px) saturate(1.15);
+}
+
+.line {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.875rem;
+  /* About 3.3:1 on the sheet: enough to see where to write. */
+  border-bottom: 1px solid rgb(11 57 84 / 0.55);
+  background: linear-gradient(180deg, rgb(217 238 250 / 0) 20%, rgb(217 238 250 / 0.75)) no-repeat 0 100% /
+    100% 0;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.line:hover {
+  border-color: rgb(11 57 84 / 0.85);
+}
+
+.line:focus-within {
+  border-color: var(--color-tide);
+  background-size: 100% 100%;
+  box-shadow: 0 1.5px 0 var(--color-tide);
+}
+
+.line:has([aria-invalid="true"]) {
+  border-color: var(--color-rose-ink);
+  box-shadow: 0 1.5px 0 var(--color-rose-ink);
+}
+
+.line label {
+  flex: 0 1 auto;
+  padding-top: 0.875rem;
+  color: var(--color-fathom);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+/* Waits at the end of the line, out of the sentence, and leaves when something is written there. */
+.optional {
+  position: absolute;
+  right: 0;
+  bottom: 0.8125rem;
+  font-size: 0.9375rem;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+.line:has(input:not(:placeholder-shown)) .optional {
+  opacity: 0;
+}
+
+.write {
+  min-width: min(11rem, 100%);
+  min-height: 3.25rem;
+  flex: 1 1 min(11rem, 100%);
+  border: 0;
+  background: transparent;
+  color: var(--color-abyss);
+  font-family: var(--stack-serif);
+  font-size: 1.3125rem;
+  line-height: 1.4;
+}
+
+.write:focus {
+  outline: none;
+}
+
+.write:disabled {
+  cursor: not-allowed;
+}
+
+/* The browser's own tint for a line it has filled in would cover the paper. */
+.write:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-abyss);
+  box-shadow: inset 0 0 0 100px #fff;
+}
+
+.choose {
+  appearance: none;
+  padding-right: 1.75rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%230b3954' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E")
+    no-repeat right 0.25rem center / 0.75rem;
+  cursor: pointer;
+}
+
+/* The rest of the letter: ruled, and the rules move with the writing. */
+.page {
+  --rule: 2.5rem;
+  display: block;
+  width: 100%;
+  min-height: calc(var(--rule) * 4 + 1px);
+  resize: vertical;
+  /* Grows with the letter, where the browser can. */
+  field-sizing: content;
+  border: 0;
+  background: linear-gradient(
+      180deg,
+      transparent calc(var(--rule) - 1px),
+      rgb(11 57 84 / 0.55) calc(var(--rule) - 1px)
+    )
+    local 0 0 / 100% var(--rule);
+  color: var(--color-abyss);
+  font-family: var(--stack-serif);
+  font-size: 1.3125rem;
+  line-height: var(--rule);
+}
+
+.page:focus {
+  outline: none;
+  background-image: linear-gradient(
+    180deg,
+    transparent calc(var(--rule) - 1.5px),
+    var(--color-tide) calc(var(--rule) - 1.5px)
+  );
+}
+
+/* On paper: room for a pen, and one line under it as under the other answers. */
+@media print {
+  .page {
+    resize: none;
+    border-bottom: 1px solid rgb(11 57 84 / 0.55);
+    background: none;
+  }
+}
+
+/* On the narrowest screens the button's words take two lines, and the sheet keeps its margins. */
+@media (max-width: 22.49rem) {
+  .sheet .send {
+    height: auto;
+    min-height: 3rem;
+    padding-block: 0.625rem;
+    line-height: 1.3;
+    white-space: normal;
+  }
+}
+
+@media (forced-colors: active) {
+  .page {
+    border: 1px solid;
+  }
+
+  /* The browser's own arrow, in the visitor's colours. */
+  .choose {
+    appearance: auto;
+    background: none;
+  }
+
+  .write:focus,
+  .page:focus {
+    outline: 2px solid;
+  }
+}

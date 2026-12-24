@@ -18,6 +18,11 @@ export function formatBtc(amount: number): string {
   });
 }
 
+/** Ends a sentence, with a period only where its last word brings no mark of its own: "Robert Morgan Jr." */
+export function asSentence(sentence: string): string {
+  return /[.?!…]$/.test(sentence) ? sentence : `${sentence}.`;
+}
+
 /** −196 with a real minus sign, never a hyphen. */
 export function formatTemperature(celsius: number): string {
   const rounded = Math.round(celsius);

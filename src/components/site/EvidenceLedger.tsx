@@ -1,96 +1,131 @@
-import { EstablishedSign, FrontierSign } from "@/components/art/home/EvidenceSigns";
-import { Reveal } from "@/components/art/Reveal";
-import type { LedgerItem, Source } from "@/content/types";
-import { cn } from "@/lib/cn";
-import { SourceMarks } from "./SourceMarks";
+import type { ReactNode } from "react";
+import { SourceMarks } from "@/components/site/SourceMarks";
+import { Container, TextLink } from "@/components/ui";
+import type { ScienceContent, Source } from "@/content/types";
+import css from "./EvidenceLedger.module.css";
 
-function Items({
-  items,
+/**
+ * What has been shown, scale by scale, from a cell to an organ to a brain: the
+ * year, the result, and under it what it was shown in. The last rung is the
+ * whole person, where every line is still open, in the light before sunrise.
+ */
+export function EvidenceLedger({
+  evidence,
   sources,
-  basePath,
-  dashed,
 }: {
-  items: LedgerItem[];
+  evidence: ScienceContent["evidence"];
   sources: Source[];
-  basePath?: string;
-  dashed?: boolean;
 }) {
+  const { title, lede, groups, frontier } = evidence;
+
   return (
-    <ul>
-      {items.map((item) => (
-        <li
-          key={item.claim}
-          className={cn(
-            "border-t border-abyss/14 py-6 first:border-t-0 first:pt-0 last:pb-0",
-            dashed && "border-dashed border-abyss/25",
-          )}
-        >
-          <p className="font-serif text-[1.3125rem] leading-[1.32] text-abyss">
-            {item.claim}
-            <SourceMarks ids={item.sourceIds} sources={sources} basePath={basePath} />
-          </p>
-          <p className="type-small mt-2.5 text-fathom">{item.detail}</p>
-        </li>
-      ))}
-    </ul>
+    <section id="evidence" aria-labelledby="evidence-title">
+      <Container className="pt-20 sm:pt-24 lg:pt-32">
+        <div className="mb-14 grid gap-x-10 gap-y-5 lg:mb-20 lg:grid-cols-12 lg:items-end">
+          <h2 id="evidence-title" className="type-h1 lg:col-span-6">
+            {title}
+          </h2>
+          <p className="type-lede text-balance text-fathom lg:col-span-6 lg:col-start-7 lg:pb-2">{lede}</p>
+        </div>
+        {groups.map((group) => (
+          <Rung key={group.id} title={group.title} status={group.status}>
+            {group.rows.map((row) => (
+              <Line key={row.id} lead={row.year} text={row.text} note={row.scope} ids={row.sourceIds} sources={sources} />
+            ))}
+          </Rung>
+        ))}
+      </Container>
+
+      <div id="open-problems" className={css.frontier}>
+        <div className="sea-scene absolute inset-0 -z-10" aria-hidden="true">
+          <span className="sea-light" />
+          <span className="sea-sun" />
+        </div>
+        <Container>
+          <Rung title={frontier.title} status={frontier.status} lede={frontier.lede} link={frontier.link}>
+            {frontier.problems.map((problem) => (
+              <Line
+                key={problem.id}
+                lead={frontier.open}
+                text={problem.text}
+                note={`${frontier.today}: ${problem.today}`}
+                ids={problem.sourceIds}
+                sources={sources}
+              />
+            ))}
+          </Rung>
+        </Container>
+      </div>
+    </section>
   );
 }
 
-/**
- * Two columns, deliberately different in weight. What has been shown sits on
- * a solid surface. The frontier is open sky, where the work is now; its rules
- * are dashed because that line is still being extended. Each column opens
- * with the same span drawn in its own way: carried all the way across on the
- * left, still being built on the right. Each sign plays when it is reached,
- * since on a phone the second column is far below the first. The home page
- * shows the first few items of each column (`limit`); /science shows them all.
- */
-export function EvidenceLedger({
-  established,
-  frontier,
-  sources,
-  basePath,
-  limit,
+/** One scale. Its name stays in view beside its lines. */
+function Rung({
+  title,
+  status,
+  lede,
+  link,
+  children,
 }: {
-  established: LedgerItem[];
-  frontier: LedgerItem[];
-  sources: Source[];
-  /** The page whose source list the marks jump to; /science when omitted. */
-  basePath?: string;
-  /** Show only the first few of each. */
-  limit?: number;
+  title: string;
+  status: string;
+  lede?: string;
+  link?: { href: string; label: string };
+  children: ReactNode;
 }) {
-  const shown = limit ? established.slice(0, limit) : established;
-  const ahead = limit ? frontier.slice(0, limit) : frontier;
+  return (
+    <div className="grid gap-x-10 border-t border-abyss/20 pt-8 pb-10 lg:grid-cols-12 lg:pt-9 lg:pb-12">
+      <div className="self-start print:break-after-avoid lg:sticky lg:top-[calc(var(--header-h)+2.25rem)] lg:col-span-3">
+        <h3 className="type-h2">{title}</h3>
+        <p className="type-lede mt-1.5 text-tide">{status}</p>
+        {lede ? <p className="type-body mt-5 max-w-[17rem]">{lede}</p> : null}
+        {link ? (
+          <TextLink href={link.href} className="mt-5 inline-block font-medium text-balance max-lg:hidden">
+            {link.label}
+          </TextLink>
+        ) : null}
+      </div>
+      <ol className="mt-5 lg:col-span-9 lg:-mt-5">{children}</ol>
+      {link ? (
+        <TextLink href={link.href} className="mt-4 justify-self-start font-medium lg:hidden">
+          {link.label}
+        </TextLink>
+      ) : null}
+    </div>
+  );
+}
+
+function Line({
+  lead,
+  text,
+  note,
+  ids,
+  sources,
+}: {
+  lead: ReactNode;
+  text: string;
+  note?: string;
+  ids: string[];
+  sources: Source[];
+}) {
+  const marks = <SourceMarks ids={ids} sources={sources} basePath="" />;
 
   return (
-    <div className="grid gap-10 lg:grid-cols-2 lg:gap-8">
-      <section
-        aria-labelledby="ledger-established"
-        className="glass rounded-[1.25rem] p-7 sm:p-9 lg:p-10"
-      >
-        <Reveal className="max-w-[20rem]">
-          <EstablishedSign />
-        </Reveal>
-        <h3 id="ledger-established" className="type-h3 mt-6">
-          What has been shown
-        </h3>
-        <div className="mt-8">
-          <Items items={shown} sources={sources} basePath={basePath} />
-        </div>
-      </section>
-
-      <section aria-labelledby="ledger-frontier" className="p-7 sm:p-9 lg:p-10">
-        <Reveal className="max-w-[20rem]">
-          <FrontierSign />
-        </Reveal>
-        <h3 id="ledger-frontier" className="type-h3 mt-6">
-          The frontier
-        </h3>
-        <div className="mt-8">
-          <Items items={ahead} sources={sources} basePath={basePath} dashed />
-        </div>
-      </section>
-    </div>
+    <li className="grid grid-cols-[4.75rem_minmax(0,1fr)] items-baseline border-b border-abyss/12 py-5 last:border-0 sm:grid-cols-[8.75rem_minmax(0,1fr)]">
+      <span className="type-figure tabular text-[1.75rem] leading-none text-tide sm:text-[3rem]">{lead}</span>
+      <div>
+        <p className="font-serif text-[1.375rem] leading-[1.25] text-balance sm:text-[1.75rem] sm:leading-[1.2] sm:font-light sm:tracking-[-0.01em]">
+          {text}
+          {note ? null : marks}
+        </p>
+        {note ? (
+          <p className="type-body mt-1.5 text-fathom">
+            {note}
+            {marks}
+          </p>
+        ) : null}
+      </div>
+    </li>
   );
 }

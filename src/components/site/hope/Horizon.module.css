@@ -1,0 +1,611 @@
+/*
+ * The horizon (Horizon.tsx): one screen of night over still water that turns
+ * to morning as the light is moved along the line.
+ *
+ * --x       where the light is, 0 to 1 across the scene
+ * --at      the same, 0 to 1 along the line of stops
+ * --night   how dark it is, 1 to 0
+ * --sea-h   how much of the scene is water: the height of the words in it
+ * --sea-floor  the least it is, just over what the longest of the eight texts takes at that width
+ * --move    how long the light takes to follow
+ */
+
+/* A number the browser can count through. */
+@property --hope-year {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 1947;
+}
+
+.stage {
+  --move: 1.7s;
+  --glide: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --sun-move: var(--move);
+  --sun-size: 2.5rem;
+  --sea-floor: clamp(26.5rem, 33.25rem - (100vw - 20rem) * 1.1, 33.25rem);
+  --sea-h: var(--sea-floor);
+  --size: min(43.5vw, 21rem);
+  --column: calc((100% + 1rem) / 8);
+  /* The flock flies clear of the figures. */
+  --birds-x: 2.5rem;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  /* The scene fills the window when a link leads to it: the site's header lies over its sky. */
+  scroll-margin-top: calc(-1 * var(--header-h) - 1.5rem);
+  color: #fff;
+  touch-action: pan-y;
+  transition:
+    --hope-year var(--move) var(--glide),
+    color 0.6s ease;
+}
+
+.stage[data-pace="hand"] {
+  --move: 0.16s;
+}
+
+.stage[data-pace="settle"] {
+  --move: 0.6s;
+}
+
+.stage[data-day] {
+  color: var(--color-abyss);
+}
+
+@media (min-width: 40rem) {
+  .stage {
+    --sea-floor: 23.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .stage {
+    --sea-floor: clamp(22.5rem, 24.25rem - (100vw - 64rem) * 0.37, 24.25rem);
+    --size: min(43.5vw, 54svh, 40rem);
+    --column: calc(100% / 8);
+  }
+
+  .sky {
+    /* The box of the figures is taller than they are: this much of it may lie under the words above. */
+    margin-top: calc(var(--size) * -0.08);
+  }
+}
+
+/* ───────────── What lies behind ───────────── */
+
+.scene,
+.night {
+  position: absolute;
+  inset: 0;
+}
+
+.night {
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--night);
+  transition: opacity var(--move) var(--glide);
+}
+
+/*
+ * The dark, with a soft opening in it that goes where the light goes: high in
+ * the air, and in the water so shallow that the years under the line keep
+ * their contrast. Three times as wide as the scene, so that it never ends.
+ */
+.air,
+.deep {
+  position: absolute;
+  inset-inline: -100%;
+  transform: translateX(calc((var(--x) - 0.5) * 100% / 3));
+  transition: transform var(--move) var(--glide);
+}
+
+.air {
+  top: 0;
+  bottom: var(--sea-h);
+  background: linear-gradient(180deg, #031826 0%, var(--color-trench) 34%, #0a3855 72%, #115179 100%);
+  -webkit-mask-image: radial-gradient(
+    26rem 13rem at 50% 100%,
+    rgb(0 0 0 / 0.06) 0%,
+    rgb(0 0 0 / 0.34) 14%,
+    rgb(0 0 0 / 0.64) 32%,
+    rgb(0 0 0 / 0.85) 56%,
+    rgb(0 0 0 / 0.96) 80%,
+    #000 100%
+  );
+  mask-image: radial-gradient(
+    26rem 13rem at 50% 100%,
+    rgb(0 0 0 / 0.06) 0%,
+    rgb(0 0 0 / 0.34) 14%,
+    rgb(0 0 0 / 0.64) 32%,
+    rgb(0 0 0 / 0.85) 56%,
+    rgb(0 0 0 / 0.96) 80%,
+    #000 100%
+  );
+}
+
+.deep {
+  bottom: 0;
+  height: var(--sea-h);
+  background: linear-gradient(180deg, #0c4365 0%, #093450 16%, var(--color-trench) 52%, #051f2f 100%);
+  -webkit-mask-image: radial-gradient(
+    min(17rem, 56vw) 3.125rem at 50% 0,
+    rgb(0 0 0 / 0.1) 0%,
+    rgb(0 0 0 / 0.42) 18%,
+    rgb(0 0 0 / 0.76) 44%,
+    rgb(0 0 0 / 0.95) 74%,
+    #000 100%
+  );
+  mask-image: radial-gradient(
+    min(17rem, 56vw) 3.125rem at 50% 0,
+    rgb(0 0 0 / 0.1) 0%,
+    rgb(0 0 0 / 0.42) 18%,
+    rgb(0 0 0 / 0.76) 44%,
+    rgb(0 0 0 / 0.95) 74%,
+    #000 100%
+  );
+}
+
+.stars {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: calc(100% - var(--sea-h));
+  fill: #dff0fb;
+}
+
+/* By day the water is quieter under the words. */
+.haze {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--sea-h);
+  background: linear-gradient(180deg, transparent, rgb(235 246 253 / 0.62) 26%, rgb(241 248 253 / 0.72) 74%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.stage[data-day] .haze {
+  opacity: 1;
+}
+
+/* The horizon itself: faint ahead, bright where the light has been. */
+.line {
+  position: absolute;
+  inset: auto 0 calc(var(--sea-h) - 1px);
+  height: 2px;
+  background: rgb(255 255 255 / 0.28);
+  pointer-events: none;
+}
+
+.line span {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.4), #fff);
+  transform: scaleX(var(--x));
+  transform-origin: left;
+  transition: transform var(--move) var(--glide);
+}
+
+/* ───────────── The year ───────────── */
+
+.frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.head {
+  padding-top: calc(var(--header-h) + 1.75rem);
+}
+
+.lede {
+  max-width: 33rem;
+  margin-top: 1rem;
+  opacity: 0.88;
+}
+
+.sky {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  cursor: grab;
+  user-select: none;
+}
+
+.stage[data-pace="hand"] .sky {
+  cursor: grabbing;
+}
+
+/* The figures stand on the line: 0.202 em is how far Spectral's baseline lies above the foot of a box one em high. */
+.year {
+  margin: 0 0 -0.202em -0.045em;
+  font-family: var(--stack-serif);
+  font-size: var(--size);
+  font-weight: 300;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  /* Some browsers draw letters this large without smoothing their edges. */
+  text-shadow: 0 0 1.5px currentColor;
+  transition: color 0.6s ease;
+}
+
+.stage[data-day] .year {
+  color: var(--color-tide);
+}
+
+/*
+ * calc() is what rounds the year. On the way from one stop to the next Safari
+ * hands over 1949.7, which is no whole number, and a counter then shows 0.
+ */
+.digits {
+  display: block;
+  counter-reset: year calc(var(--hope-year));
+}
+
+.digits::before {
+  content: counter(year);
+}
+
+/* The same year on the water, upside down and almost gone. */
+.mirror {
+  position: absolute;
+  top: -0.798em;
+  left: 0;
+  margin-bottom: 0;
+  transform: scaleY(-1);
+  transform-origin: 50% 79.8%;
+  opacity: 0.16;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to top, #000 20%, transparent 62%);
+  mask-image: linear-gradient(to top, #000 20%, transparent 62%);
+}
+
+/* ───────────── The line under the hand ───────────── */
+
+.water {
+  position: relative;
+  min-height: var(--sea-floor);
+  padding-bottom: 3.5rem;
+}
+
+/* From the middle of the first stop to the middle of the last. */
+.rail {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(var(--column) / 2 - 0.5rem);
+  width: calc(var(--column) * 7);
+  height: 0;
+}
+
+.slider {
+  --thumb: 4rem;
+  position: absolute;
+  top: calc(var(--thumb) / -2);
+  left: calc(var(--thumb) / -2);
+  width: calc(100% + var(--thumb));
+  height: var(--thumb);
+  margin: 0;
+  background: transparent;
+  outline: none;
+  appearance: none;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.slider:active {
+  cursor: grabbing;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: var(--thumb);
+  background: transparent;
+}
+
+.slider::-moz-range-track {
+  height: var(--thumb);
+  background: transparent;
+}
+
+.slider::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  appearance: none;
+}
+
+.slider::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+}
+
+/* What the hand takes hold of: a point of light in a ring. */
+.ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  pointer-events: none;
+  transform: translateX(calc(var(--at) * 100%));
+  transition: transform var(--move) var(--glide);
+}
+
+.ring svg {
+  position: absolute;
+  top: -2rem;
+  left: -2rem;
+  width: 4rem;
+  height: 4rem;
+  overflow: visible;
+  border-radius: 50%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: scale 0.3s var(--ease-calm);
+}
+
+.ring svg circle:first-child {
+  fill: rgb(255 255 255 / 0.14);
+}
+
+.ring svg circle:last-child {
+  fill: #fff;
+  stroke: none;
+}
+
+.slider:hover + .ring svg {
+  scale: 1.08;
+}
+
+.slider:focus-visible + .ring svg {
+  outline: 2px solid currentColor;
+  outline-offset: 0;
+}
+
+.stops {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  margin: 0 -0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.stops button {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 1.875rem 0 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+  opacity: 0.86;
+  transition: opacity 0.3s ease;
+}
+
+.stops button::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+  opacity: 0.6;
+  transition: opacity 0.6s ease;
+}
+
+.stops button[data-passed]::before {
+  opacity: 1;
+}
+
+.stops button:hover,
+.stops button[aria-current] {
+  opacity: 1;
+}
+
+.stopYear {
+  display: block;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Eight years side by side are a tight fit on the narrowest phones. */
+@media (max-width: 22.49rem) {
+  .stopYear {
+    font-size: 0.8125rem;
+  }
+}
+
+.stops button[aria-current] .stopYear {
+  font-weight: 600;
+}
+
+/* On a phone the years are enough; the words under them are for those who listen. */
+.stopName {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ───────────── The words in the water ───────────── */
+
+.panels {
+  display: grid;
+  margin-top: 1.25rem;
+}
+
+/* All in one place, so that nothing moves when they change. */
+.panel {
+  display: grid;
+  grid-area: 1 / 1;
+  gap: 1.125rem;
+  align-content: start;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.3s ease,
+    visibility 0s 0.3s;
+}
+
+.panel[data-on] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.6s ease 0.2s;
+}
+
+.when {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.was {
+  font-family: var(--stack-serif);
+  font-size: clamp(1.625rem, 1.1rem + 1.75vw, 2.375rem);
+  font-weight: 300;
+  line-height: 1.16;
+  letter-spacing: -0.014em;
+  text-wrap: balance;
+}
+
+.happened {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.now {
+  font-family: var(--stack-serif);
+  font-size: 1.25rem;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+@media (min-width: 64rem) {
+  /* The words stand flush with the text above; the stops' dots over the middle of their years. */
+  .rail {
+    left: 1.125rem;
+  }
+
+  .stops {
+    margin: 0;
+  }
+
+  .stops button {
+    padding: 1.5rem 0.5rem 0.75rem 0;
+    font-size: 1rem;
+    text-align: left;
+  }
+
+  .stops button::before {
+    left: calc(1.125rem - 3px);
+  }
+
+  .stopName {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    font-size: 0.9375rem;
+  }
+
+  .panels {
+    margin-top: 1.75rem;
+  }
+
+  .panel {
+    grid-template-columns: 5fr 4fr 3fr;
+    gap: 0 3.5rem;
+  }
+
+  .happened,
+  .now {
+    padding-top: 0.35rem;
+  }
+
+  .now {
+    font-size: 1.375rem;
+    line-height: 1.32;
+  }
+}
+
+/* ───────────── Still, or without scripts ───────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .stage[data-pace] {
+    --move: 0s;
+  }
+}
+
+:global(html[data-still]) .stage[data-pace] {
+  --move: 0s;
+}
+
+/*
+ * Without scripts, and on paper, nothing can be moved, so every moment is
+ * told, each under its year. The night reaches down past the last of them, and
+ * the first light is at its foot, clear of the words.
+ */
+@media (scripting: none), print {
+  .stage {
+    --sea-h: 5rem;
+  }
+
+  .stars {
+    display: none;
+  }
+
+  .water {
+    padding-bottom: 17rem;
+  }
+
+  .sky,
+  .mirror,
+  .rail,
+  .stops {
+    display: none;
+  }
+
+  .panels {
+    gap: 3rem;
+    margin-top: 3rem;
+  }
+
+  .panel {
+    grid-area: auto;
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .when {
+    position: static;
+    grid-column: 1 / -1;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    font-family: var(--stack-serif);
+    font-size: 3.5rem;
+    font-weight: 300;
+    line-height: 1.1;
+  }
+}

@@ -1,0 +1,115 @@
+/*
+ * Two lines from one year. On a wide screen they run across, and the open one
+ * past the edge of the window; on a phone they run down.
+ */
+.lines {
+  /* The two lines and their light lie under every word of this section. */
+  isolation: isolate;
+  margin-top: 3.5rem;
+  print-color-adjust: exact;
+}
+
+.year {
+  font-family: var(--stack-serif);
+  font-size: clamp(3.5rem, 2rem + 6vw, 7.5rem);
+  font-weight: 300;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--color-tide);
+  break-after: avoid;
+}
+
+.lines li {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.5rem 0 1.5rem 2rem;
+}
+
+.track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 5px;
+  width: 2px;
+  z-index: -1;
+  background: var(--color-tide);
+}
+
+.first {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.now {
+  font-family: var(--stack-serif);
+  font-size: clamp(1.375rem, 1.15rem + 0.95vw, 1.875rem);
+  font-weight: 300;
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* It arrived: the line ends in a full point. */
+.heart .track::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: -5px;
+  width: 12px;
+  height: 12px;
+  background: var(--color-tide);
+  border-radius: 50%;
+}
+
+/* It has not: the line runs on, into first light. */
+.person .track {
+  bottom: -3.5rem;
+  background: linear-gradient(180deg, var(--color-tide) 45%, var(--color-sunrise) 82%, transparent);
+}
+
+@media (min-width: 64rem) {
+  .lines li {
+    grid-template-columns: 5fr 5fr;
+    gap: 0 6rem;
+    align-items: start;
+    padding: 1.75rem 0 4rem;
+  }
+
+  .lines li + li {
+    padding-bottom: 0;
+  }
+
+  .track {
+    top: 0;
+    bottom: auto;
+    left: 0;
+    width: 100%;
+    height: 2px;
+  }
+
+  .heart .track::after {
+    bottom: -5px;
+    left: auto;
+    right: 0;
+  }
+
+  .person .track {
+    right: calc(50% - 50vw);
+    bottom: auto;
+    width: auto;
+    background: linear-gradient(90deg, var(--color-tide) 55%, var(--color-sunrise) 90%);
+  }
+
+  .person .track::after {
+    content: "";
+    position: absolute;
+    top: -11rem;
+    right: -14rem;
+    width: 34rem;
+    height: 22rem;
+    background: radial-gradient(closest-side, rgb(255 226 163 / 0.95), rgb(255 232 184 / 0.4) 45%, rgb(255 236 200 / 0));
+  }
+}

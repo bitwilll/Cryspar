@@ -1,0 +1,353 @@
+/*
+ * The strand under the guide (Strand.tsx). --pitch is the size of one letter's
+ * place: nine of them always fit the window, and on a wide screen the strand,
+ * the slider and what is said about them fit it together.
+ */
+.strand {
+  --pitch: clamp(2.2rem, 5.7vw, 5.25rem);
+}
+
+@media (min-width: 64rem) {
+  .strand {
+    --pitch: clamp(3.5rem, min(5.7vw, 8.6svh), 5.75rem);
+  }
+}
+
+/* From edge to edge of the window, and fading there: the text has no end. */
+.picture {
+  display: block;
+  width: 100vw;
+  height: calc(var(--pitch) * 4.8);
+  margin-inline: calc(50% - 50vw);
+  overflow: visible;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+
+.picture:active {
+  cursor: grabbing;
+}
+
+.strand[data-state="changed"] .picture {
+  cursor: default;
+}
+
+.back,
+.front,
+.gleam {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.back {
+  stroke: #5fa9d3;
+  stroke-width: 15;
+  opacity: 0.42;
+}
+
+.front {
+  stroke: var(--color-zenith);
+  stroke-width: 19;
+}
+
+.gleam {
+  stroke: #fff;
+  stroke-width: 5;
+  opacity: 0.85;
+}
+
+/* ───────────── The letters ───────────── */
+
+.rung rect {
+  fill: rgb(181 221 245 / 0.14);
+  stroke: rgb(217 238 250 / 0.4);
+  stroke-width: 1.5;
+  transition:
+    fill 0.35s ease,
+    stroke 0.35s ease;
+}
+
+.rung text,
+.guide text {
+  font-family: var(--stack-sans);
+  font-size: 58px;
+  font-weight: 500;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: #fff;
+  transition: fill 0.35s ease;
+}
+
+.rung .partner {
+  opacity: 0.5;
+}
+
+.rung[data-matched] rect:not(.partner) {
+  fill: rgb(255 255 255 / 0.94);
+  stroke: #fff;
+}
+
+.rung[data-matched] text:not(.partner) {
+  fill: var(--color-abyss);
+}
+
+/* Once all nine match, eight step back and the wrong one is left standing. */
+.strand[data-state="found"] .rung[data-matched]:not([data-mark]) rect:not(.partner) {
+  fill: rgb(181 221 245 / 0.44);
+  stroke: rgb(255 255 255 / 0.6);
+}
+
+.strand[data-state="found"] .rung[data-matched]:not([data-mark]) text:not(.partner) {
+  fill: #fff;
+}
+
+/* The one bright rung. */
+.rung[data-mark="mended"] rect {
+  fill: var(--color-dawn);
+  stroke: var(--color-dawn);
+  opacity: 1;
+}
+
+.rung[data-mark="mended"] text {
+  fill: var(--color-abyss);
+  opacity: 1;
+}
+
+/* ───────────── The guide ───────────── */
+
+.guide {
+  transition:
+    transform 0.6s var(--ease-calm),
+    opacity 0.6s ease;
+}
+
+.guide rect {
+  fill: rgb(255 255 255 / 0.12);
+  stroke: rgb(255 255 255 / 0.6);
+  stroke-width: 2;
+}
+
+.guide text {
+  font-size: 44px;
+  opacity: 0.72;
+}
+
+.guide path {
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.guide [data-matched] text {
+  opacity: 1;
+}
+
+.guide [data-matched] path {
+  opacity: 0.9;
+}
+
+/* It lets go when its work is done. */
+.strand[data-state="changed"] .guide {
+  transform: translateY(-12px);
+  opacity: 0.35;
+}
+
+/* ───────────── Beneath it ───────────── */
+
+.below {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+  margin-top: 0.5rem;
+}
+
+.slider {
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: 2px;
+  background: rgb(255 255 255 / 0.4);
+  border-radius: 999px;
+}
+
+.slider::-moz-range-track {
+  height: 2px;
+  background: rgb(255 255 255 / 0.4);
+  border-radius: 999px;
+}
+
+.slider::-webkit-slider-thumb {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-top: calc(-0.875rem + 1px);
+  background: #fff;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 7px rgb(255 255 255 / 0.16);
+  appearance: none;
+}
+
+.slider::-moz-range-thumb {
+  width: 1.75rem;
+  height: 1.75rem;
+  background: #fff;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 7px rgb(255 255 255 / 0.16);
+}
+
+.slider:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.count {
+  font-family: var(--stack-serif);
+  font-size: clamp(3.25rem, 2.4rem + 3.6vw, 5.5rem);
+  font-weight: 300;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.count span {
+  font-size: 0.42em;
+  letter-spacing: -0.01em;
+  color: var(--color-sky);
+}
+
+.said {
+  display: grid;
+  gap: 1rem;
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.actions {
+  margin-top: 1.5rem;
+}
+
+.button {
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--color-abyss);
+  background: #fff;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.button:hover {
+  background: var(--color-haze);
+}
+
+.quiet {
+  color: #fff;
+  background: rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+}
+
+.quiet:hover {
+  color: var(--color-abyss);
+  background: #fff;
+}
+
+@media (min-width: 64rem) {
+  .below {
+    grid-template-columns: 3fr 8fr 1fr;
+    row-gap: 1.25rem;
+    margin-top: 0;
+  }
+
+  .control {
+    grid-column: 1 / -1;
+  }
+
+  /* As much room as the longest of its texts needs, so that nothing under it moves. */
+  .words {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2.5rem;
+    grid-column: 2 / -1;
+    align-items: start;
+    min-height: 9.75rem;
+  }
+
+  .said {
+    max-width: 34rem;
+  }
+
+  .actions {
+    margin-top: 0.25rem;
+  }
+}
+
+@media (max-width: 63.99rem) {
+  .words {
+    min-height: 14.75rem;
+  }
+}
+
+/* Kept still, the guide only fades: it is at once where it belongs. */
+@media (prefers-reduced-motion: reduce) {
+  .guide {
+    transition: opacity 0.6s ease;
+  }
+}
+
+:global(html[data-still]) .guide {
+  transition: opacity 0.6s ease;
+}
+
+/* On paper the letters are dark, and nothing waits for a hand. */
+@media print {
+  .control,
+  .actions {
+    display: none;
+  }
+
+  .rung text,
+  .guide text {
+    fill: var(--color-abyss) !important;
+  }
+
+  .rung:not([data-mark="mended"]) rect,
+  .guide rect {
+    fill: none !important;
+    stroke: var(--color-zenith) !important;
+  }
+
+  .guide path {
+    stroke: var(--color-tide);
+  }
+}
+
+/* Without scripts there is nothing to move: the picture shows the letter changed. */
+@media (scripting: none) {
+  .control,
+  .count {
+    display: none;
+  }
+
+  .words {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+}

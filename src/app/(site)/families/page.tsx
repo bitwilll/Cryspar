@@ -1,13 +1,13 @@
-import { FamilyTree } from "@/components/art/families/FamilyTree";
+import { AnswersSection } from "@/components/site/families/AnswersSection";
 import { DisagreeSection } from "@/components/site/families/DisagreeSection";
-import { GainsSection } from "@/components/site/families/GainsSection";
 import { LettersSection } from "@/components/site/families/LettersSection";
-import { SourcesSection } from "@/components/site/families/SourcesSection";
+import { SentSection } from "@/components/site/families/SentSection";
 import { TalkingSection } from "@/components/site/families/TalkingSection";
-import { TogetherSection } from "@/components/site/families/TogetherSection";
 import { MemberVoices } from "@/components/site/MemberVoices";
-import { ClosingCall, PageIntro } from "@/components/site/PageParts";
-import { TextLink } from "@/components/ui";
+import { ClosingCall } from "@/components/site/PageParts";
+import { PageOpening } from "@/components/site/Sections";
+import { SourcesFold } from "@/components/site/SourcesFold";
+import { ButtonLink, TextLink } from "@/components/ui";
 import { families } from "@/content";
 import { pageMetadata } from "@/lib/site";
 
@@ -18,48 +18,45 @@ export const metadata = pageMetadata({
 });
 
 /**
- * /families, "For families": the family question, answered with love and
- * practicality, for a member and for the people who love them. Built only
- * from src/content/families.ts, which restates what membership.ts and
- * legacy.ts already say and quotes two of their answers word for word: what
- * the family gains and what they would have to do, how to start the
- * conversation (#talking, which other pages link to), arranging it together,
- * what to do if someone disagrees, and letters. Real, consented testimonials
- * appear through <MemberVoices /> once the founder adds them; until then it
- * renders nothing. The page ends, as every page does, with the invitation to
- * a consultation, here addressed to the whole family.
+ * /families, for the one who is planning and the one who was sent the page.
+ * What a plan settles, how to say it (#talking, which other pages link to),
+ * what to read if you were sent it (#sent, which the message there links to),
+ * what to do if someone disagrees, and a letter.
  */
 export default function FamiliesPage() {
-  const { intro, voices, closing } = families;
+  const { intro, voices, closing, sources } = families;
 
   return (
     <>
-      <PageIntro
-        title={intro.title}
-        lede={intro.lede}
-        art={<FamilyTree play className="lg:w-[24rem] xl:w-[28rem]" />}
-      >
-        <p className="type-body">
-          <TextLink href={intro.link.href} className="font-medium">
+      {/* Below lg the flock is smaller and flies further left, so that it never crosses the family. */}
+      <div className="max-lg:[--birds-size:1rem] max-lg:[--birds-x:-10rem]">
+        <PageOpening
+          title={intro.title}
+          lede={intro.lede}
+          object={{
+            name: "family",
+            height: "min(48svh, 27rem, 33vw)",
+            phone: "13rem",
+            x: "calc(50% + min(28vw, 24rem))",
+          }}
+          light={0.55}
+          sunX={0.6}
+        >
+          <ButtonLink href="/consultation">{closing.action}</ButtonLink>
+          <TextLink href={intro.link.href} className="inline-flex min-h-11 items-center font-medium">
             {intro.link.label}
           </TextLink>
-        </p>
-      </PageIntro>
+        </PageOpening>
+      </div>
 
-      <GainsSection gains={families.gains} />
-      <TalkingSection talking={families.talking} />
-      <TogetherSection together={families.together} />
-      <DisagreeSection disagree={families.disagree} />
+      <AnswersSection answers={families.answers} />
+      <TalkingSection talking={families.talking} sentAnchor={families.sent.anchor} sources={sources} />
+      <SentSection sent={families.sent} />
+      <DisagreeSection disagree={families.disagree} sources={sources} />
       <LettersSection letters={families.letters} />
       <MemberVoices id="voices" title={voices.title} lede={voices.lede} />
-      <SourcesSection sources={families.sources} />
-
-      <ClosingCall
-        title={closing.title}
-        body={closing.body}
-        action={closing.action}
-        secondary={closing.secondary}
-      />
+      <SourcesFold sources={sources} />
+      <ClosingCall {...closing} />
     </>
   );
 }

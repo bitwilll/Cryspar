@@ -1,9 +1,10 @@
 import { SourceMarks } from "@/components/site/SourceMarks";
+import { TextLink } from "@/components/ui";
 import type { QA, Source } from "@/content/types";
 import { cn } from "@/lib/cn";
 
-/** A question, and the ids of the sources its answer rests on, if any. */
-type FaqItem = QA & { sourceIds?: string[] };
+/** A question, the ids of the sources its answer rests on, and where to read on, if anywhere. */
+type FaqItem = QA & { sourceIds?: string[]; link?: { href: string; label: string } };
 
 /**
  * Questions as native disclosure rows: keyboard and screen-reader friendly
@@ -28,16 +29,21 @@ export function Faq({
     <div className={cn("border-b border-abyss/14", className)}>
       {items.map((item) => (
         <details key={item.q} className="group border-t border-abyss/14">
-          <summary className="flex list-none items-start justify-between gap-6 py-6 text-abyss">
-            <span className="font-serif text-[1.3125rem] leading-[1.3] sm:text-[1.4375rem]">
+          <summary className="flex list-none items-start justify-between gap-6 py-5 text-abyss">
+            <span className="font-serif text-[1.3125rem] leading-[1.3] font-light text-balance sm:text-[1.5rem]">
               {item.q}
             </span>
             <span className="disclosure-mark mt-2.5 text-tide" aria-hidden="true" />
           </summary>
-          <p className="type-body max-w-[44rem] pr-10 pb-8 text-fathom">
+          <p className="type-body max-w-[42rem] pr-4 pb-8 text-abyss/90 sm:pr-10">
             {item.a}
             {sources && item.sourceIds ? (
               <SourceMarks ids={item.sourceIds} sources={sources} basePath={basePath} />
+            ) : null}
+            {item.link ? (
+              <TextLink href={item.link.href} className="mt-5 block w-fit py-1.5 font-medium text-abyss">
+                {item.link.label}
+              </TextLink>
             ) : null}
           </p>
         </details>

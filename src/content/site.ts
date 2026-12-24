@@ -1,191 +1,70 @@
-/**
- * Site-wide words: navigation, the hero and the home page's own headings, the
- * closing, the footer and the standing disclosure. Page content lives in the
- * sibling modules. The home sections that make the case for hope (the moving
- * line, the three fields, letters and the lineage) render hope.ts, so the home
- * page and /hope never disagree; do not copy their words here.
- * The one exception is the two kinds of continuity: the home page frames them
- * as the two futures a plan is made for (`twoFutures`), and still renders the
- * items themselves from hope.ts. In the same way, the three parts of the path
- * come from how-it-works.ts; only their heading here is the home page's own.
+import type { HomeContent } from "./types";
+
+/*
+ * `site`: the words every page shares. The navigation, the first screen, the
+ * closing, the footer and the standing disclosure.
+ * `home`: the home page after its first screen, section by section.
  *
  * Notes for whoever edits this file:
  * - The house rules at the top of types.ts apply to every string.
- * - `disclosure` is the footer's statement of the experimental status, as
- *   agreed in the strategy. Beyond the footer the status is stated only on
- *   /disclosures, beside the membership prices, beside the consultation
- *   consent and in the answer to "Will this work?". Keep the five consistent,
- *   and do not restate the status anywhere else in this file.
- * - The hero's sea band carries a sourced line of hope, never the status.
- * - Frame the legal timing as readiness (a team on standby), never as a
- *   restriction, and give it once on the home page: the first stage of the
- *   descent says it (science.ts), so the descent's lede does not repeat it.
+ * - `disclosure` is one of the few places that state the experimental status.
+ *   The others are /disclosures, beside every membership price, beside the
+ *   consultation consent and in the answer to “Will this work?”. Keep them
+ *   consistent, and state it nowhere else in this file.
+ * - The header runs in the browser and imports `site` directly, so `home` is
+ *   an export of its own and stays out of what every page downloads. It also
+ *   means that a space before °C is written as a no-break space by hand.
  */
 export const site = {
   name: "Cryspar",
   year: 2026,
 
-  /** "Why hope" comes first: it is where a careful visitor should start. The footer's Cryspar column repeats this list. */
+  /** In the header, the menu and the footer’s first column. "Why hope" comes first: it is where a careful visitor should start. */
   nav: [
     { href: "/hope", label: "Why hope" },
     { href: "/how-it-works", label: "How it works" },
     { href: "/science", label: "Science" },
-    { href: "/research", label: "Research" },
     { href: "/membership", label: "Membership" },
     { href: "/legacy", label: "Legacy" },
   ],
-  /** The guides beyond the main navigation: the footer's Explore column, and the menu on small screens. */
+  /** Everything else worth reading: the footer’s Explore column, and the menu on small screens. */
   explore: [
+    { href: "/research", label: "Research" },
     { href: "/the-choice", label: "Making the choice" },
     { href: "/families", label: "For families" },
     { href: "/questions", label: "All questions" },
     { href: "/about", label: "About Cryspar" },
   ],
-  portal: { href: "/dashboard", label: "Member portal" },
   signIn: { href: "/sign-in", label: "Sign in" },
-  /** The consultation reads the same wherever it is offered: the header, the menu and the footer. */
+  /** Takes the place of `signIn` in the header for someone who is signed in. */
+  myPortal: { href: "/portal", label: "My portal" },
+  createAccount: { href: "/sign-up", label: "Create an account" },
+  portal: { href: "/tour", label: "Tour the member portal" },
+  /** The same, where there is little room: in the bar, while accounts are not open yet. */
+  portalShort: { href: "/tour", label: "Tour the portal" },
+  /** The smaller first step, for someone not ready to talk. Pages take it from beginLink() in src/server/begin.ts. */
+  begin: { href: "/sign-up", label: "Begin your plan" },
+  /** The consultation reads the same wherever it is offered. */
   consultation: { href: "/consultation", label: "Request a private consultation" },
 
   hero: {
     /** Approved by the owner. Do not change. */
     titleLines: ["Beyond one lifetime.", "An afterlife of possibility,", "kept open for tomorrow."],
-    lede: "Cryspar preserves you at −196 °C after legal death and puts a plan in place now for the people you love, whichever future comes. What medicine could do next is unwritten: treatments not yet invented, a world not yet imagined. Preservation keeps that future open.",
+    lede: "Cryspar keeps a person at −196 °C after legal death, in case medicine can one day do what it cannot do today. And it puts a plan in place now for the people you love, whichever future comes.",
     primary: "Request a private consultation",
-    secondary: { href: "/hope", label: "Why hope is reasonable" },
-    /**
-     * The words in the sea band under the hero, one sentence to a line. Their
-     * source is kept in science.ts; its mark is numbered by the home page’s
-     * source list.
-     */
+    /** On the water under the words, one sentence to a line. Numbered from the home page’s source list. */
     band: {
       lines: ["At −196 °C, time holds still.", "Medicine does not."],
       sourceIds: ["mazur-1984"],
     },
   },
 
-  /** The evidence section takes its heading and lede from science.ts, as /science does. */
-  evidenceLink: { href: "/science#evidence", label: "Read all of the evidence, with sources" },
-
-  /**
-   * The home page's short version of /how-it-works: the whole path in three
-   * parts, just above the descent, which then shows the second part stage by
-   * stage. The parts themselves (title, when, summary) are the overview in
-   * how-it-works.ts, so the two pages never disagree; only the heading, the
-   * lede and the link are the home page's own. lede: 20–35 words, facts from
-   * membership.ts (the first conversation, nothing signed until read with
-   * counsel) and science.ts (care that may last for decades).
-   */
-  howItWorks: {
-    title: "How it works, in three parts",
-    lede: "From a first conversation that commits you to nothing, to care that may last for decades. You, your family and your counsel can weigh every step before anything is signed.",
-    link: { href: "/how-it-works", label: "See how it works, step by step" },
-  },
-
-  descentHeading: {
-    title: "From body temperature to −196 °C",
-    lede: "What happens at the time, in four stages. Each is colder than the last, and each protects the one after it.",
-    action: { href: "/science", label: "How preservation works, in detail" },
-    /** The second link after the stages, to the same four stages drawn on the body. 4–12 words. */
-    body: {
-      href: "/how-it-works#at-the-time",
-      label: "The four stages drawn on the body, in plain words",
-    },
-  },
-
-  /** Under the three fields' chart. The second sentence shows only if a step on the chart is a preprint. */
-  fieldsCaption: "One time scale for all three. Each line goes on past its latest step.",
-  fieldsPreprint: "An open ring marks a preprint, not yet peer reviewed.",
-
-  researchHeading: {
-    title: "Preservation buys time. Research puts it to work.",
-    link: { href: "/research", label: "Read about the research program" },
-  },
-
-  /**
-   * Shown under the lede of the vision on /hope: the four directions belong to
-   * the wider field, and this line says which part is Cryspar’s. Say what
-   * Cryspar does, not what it does not.
-   */
-  visionOurs: "Our own part is four focused questions, set out on the research page.",
-  /** Leads the result under each direction that shows where it begins. */
-  visionToday: "Today",
-
-  /**
-   * The home page's two kinds of continuity, told as the two futures a plan is
-   * made for. The columns keep their items from hope.ts; only the headings and
-   * the framing are the home page's own. The asymmetry stays conditional: it is
-   * a reason a plan makes sense either way, never a wager about odds. `close`
-   * is a fact about how membership works, never a deadline.
-   */
-  twoFutures: {
-    title: "Your family, provided for in either future",
-    lede: "If revival never becomes possible, your plan has still provided for the people you love, and your estate passes as you chose. If it does become possible, that future was kept open for you.",
-    now: "In place in either future",
-    open: "Kept open, in case revival becomes possible",
-    close: "Without an arrangement made in life, only the first future exists.",
-    /** The same words /hope uses for the same link. */
-    link: { href: "/the-choice", label: "See how a plan provides for both futures" },
-  },
-
-  /** Beside the button that opens the letters in the portal preview. */
-  lettersNote: "Letters you write in the preview stay in this browser only.",
-
-  /** The still from the portal preview beside the letters. Its figures come from the preview’s own sample data. */
-  portalGlimpse: {
-    sample: "Sample data",
-    vault: "Your place in the vault",
-    reserve: "Held in reserve for you",
-    readiness: "Readiness steps in place",
-  },
-
-  /**
-   * Testimonials on the home page, just before the prices. Shown only once
-   * voices.ts holds real, consented words; until then nothing renders. The
-   * lede says how they were gathered, in /membership's words, and presumes
-   * nothing about who is quoted.
-   */
-  voicesHeading: {
-    title: "In their own words",
-    lede: "Quoted with each person’s written consent. Any connection to Cryspar is shown beside their words.",
-  },
-
-  /**
-   * The procedure is the same in all three; what differs is how far standby
-   * reaches, how much support there is and who is covered (membership.ts).
-   */
-  membershipHeading: {
-    title: "One standard of preservation, three ways to arrange it",
-    lede: "Every membership includes preservation at −196 °C, long-term care and a plan for the people you love. What changes is how far standby reaches, how much support you have and who is covered. Pay in US dollars or Bitcoin.",
-    link: { href: "/membership", label: "Compare the three memberships in full" },
-    /** The labelled illustrations on /the-choice. */
-    examples: { href: "/the-choice#examples", label: "See example plans for different situations" },
-  },
-
-  faqHeading: {
-    title: "Asked first, answered plainly",
-    link: { href: "/questions", label: "Read every question" },
-    /** The questions end with the family; this follows them there, in the words /hope uses. */
-    families: { href: "/families#talking", label: "Read how to begin the conversation with your family" },
-    /** Under the answers, followed by the numbered marks of the sources they rest on. */
-    sources: "Sources for these answers",
-  },
-
-  /**
-   * The source list at the foot of the home page. Every citation mark on the
-   * page is numbered from it, in order of first citation.
-   */
-  sourcesHeading: {
-    title: "Sources",
-    lede: "Read the research for yourself. Each number in the text leads here, and each entry links to the publication.",
-  },
-
+  /** The end of every page, unless a page gives its own. */
   closing: {
-    title: "Start with a conversation, not a contract.",
-    body: "A private consultation is one conversation with no obligation. Bring your physician, your lawyer, your family and every question you have.",
+    title: "One conversation. Nothing to sign.",
+    body: "Bring your physician, your lawyer, your family and every question you have. Deciding against it is a perfectly good outcome.",
     action: "Request a private consultation",
   },
-  /** The home page's closing only: a text link beside the button, for a reader not ready to talk. */
-  closingSecondary: { href: "/the-choice", label: "Read about making the choice" },
 
   footer: {
     line: "Cryopreservation after legal death, gene-editing research and a legacy plan for the people you love.",
@@ -198,3 +77,245 @@ export const site = {
   /** Follows the disclosure in the footer. */
   disclosureLink: { href: "/disclosures", label: "Disclosures and privacy" },
 } as const;
+
+export const home: HomeContent = {
+  statement: {
+    closes: "Most arrangements close the question.",
+    opens: "This one leaves it open.",
+    under:
+      "No one alive can say what medicine will be able to do a century from now. Cryspar is for people who would rather not settle that today.",
+  },
+
+  /* The legal timing is told once on this page, at the first stop, as readiness and never as a restriction. */
+  descent: {
+    title: "Glass, not ice.",
+    lede: [
+      { text: "Freezing harms tissue because water turns to ice.", sourceIds: ["mazur-1984"] },
+      {
+        text: "So before the deep cold, much of the body’s water is replaced with a solution that sets like glass.",
+        sourceIds: ["fahy-wowk-2015", "best-2008"],
+      },
+    ],
+    invite: "Move the temperature, and follow it down.",
+    control: "Temperature of the body",
+    stops: [
+      {
+        id: "37",
+        temperatureC: 37,
+        label: "Body temperature",
+        title: "Where it begins",
+        text: "Once legal death has been pronounced, a standby team begins. The sooner the cold arrives, the more it protects.",
+        sourceIds: ["best-2008"],
+      },
+      {
+        id: "10",
+        temperatureC: 10,
+        label: "Cooled",
+        passing: "cooling in ice water",
+        title: "Cooled, and protected",
+        text: "A machine keeps blood and oxygen moving while the body lies in circulating ice water. Cold slows the injury that begins when circulation stops.",
+        sourceIds: ["best-2008"],
+      },
+      {
+        id: "0",
+        temperatureC: 0,
+        label: "Water replaced",
+        passing: "the solution taking the place of water",
+        title: "Water gives\u00a0way",
+        text: "Through the body’s own vessels, a protective solution replaces the blood, then much of the water in the tissue. Water that has gone cannot turn to ice.",
+        sourceIds: ["fahy-wowk-2015", "best-2008"],
+      },
+      {
+        id: "130",
+        temperatureC: -130,
+        label: "Set as glass",
+        passing: "cooling quickly, past the range where ice could form",
+        title: "Set as glass",
+        text: "Cooled quickly past the range where ice could form, the solution thickens until it no longer flows, and holds the tissue in place.",
+        sourceIds: ["fahy-1990", "best-2008"],
+      },
+      {
+        id: "196",
+        temperatureC: -196,
+        label: "Held",
+        passing: "cooling slowly, as glass",
+        title: "Held",
+        text: "In liquid nitrogen, biological change effectively stops for as long as care continues. Staying this cold takes no electricity, only topping up.",
+        sourceIds: ["mazur-1984", "best-2008"],
+      },
+    ],
+    link: { href: "/how-it-works", label: "Everything that happens, in order" },
+  },
+
+  /* Animal and laboratory results say so beside the sentence. The embryo rests on news reporting, so its source is named. */
+  facts: {
+    title: "Already true.",
+    lede: "None of this is about the future. Each has happened, and each links to its source.",
+    items: [
+      {
+        id: "embryo",
+        figure: "30.5 years",
+        text: "A boy was born in 2025 from an embryo frozen in 1994.",
+        scope: "Reported by MIT Technology Review",
+        sourceIds: ["hamzelou-2025"],
+      },
+      {
+        id: "kidneys",
+        figure: "100 days",
+        text: "Rats lived on kidneys that had been stored as glass for up to 100 days.",
+        scope: "Five animals, followed for 30 days",
+        sourceIds: ["han-2023"],
+      },
+      {
+        id: "brain-slices",
+        figure: "One week",
+        text: "Slices of mouse brain, kept in deep cold for up to a week, began to signal again when warmed.",
+        scope: "Fresh slices, tested over hours",
+        sourceIds: ["german-2026"],
+      },
+      {
+        id: "skier",
+        figure: "13.7\u00a0°C",
+        text: "A skier’s heart stopped under Norwegian ice. After nine hours of resuscitation, she recovered well.",
+        scope: "Accidental hypothermia, 1999",
+        sourceIds: ["gilbert-2000"],
+      },
+    ],
+    links: [
+      { href: "/science#evidence", label: "All the evidence, with its sources" },
+      { href: "/hope", label: "Why hope is reasonable" },
+    ],
+  },
+
+  futures: {
+    title: "One plan, good in either future.",
+    lede: "You do not have to be certain of tomorrow to be glad you arranged it.",
+    never: {
+      title: "If revival never becomes possible",
+      lines: [
+        "The people you love were provided for.",
+        "Your estate passed as you chose.",
+        "The letters you left them are theirs.",
+        "Nobody had to guess.",
+      ],
+    },
+    possible: {
+      title: "If it does",
+      lines: [
+        "All of that is still true.",
+        "You were kept, and cared for.",
+        "Something was set aside for you, if you planned it.",
+      ],
+    },
+    link: { href: "/the-choice", label: "Weigh both futures for yourself" },
+  },
+
+  begin: {
+    title: "Begin with the part only you can write.",
+    asks: [
+      "Who the plan is for",
+      "What brought you here",
+      "Who should be called first",
+      "What you would want said",
+    ],
+    note: "About four minutes. Nothing is agreed or owed.",
+    signIn: "You sign in with your face, your fingerprint or your device’s PIN. There is no password.",
+    sample: { href: "/tour", label: "See a sample plan" },
+    caption: "A sample plan. Alex is invented.",
+  },
+
+  voices: {
+    title: "In their own words",
+    lede: "Quoted with each person’s written consent. Any connection to Cryspar is shown beside their words.",
+  },
+
+  membership: {
+    title: "Three memberships. One standard.",
+    lede: "The procedure is the same at every price. What changes is how far standby reaches, how much help you have and who is covered. Pay in US dollars or Bitcoin.",
+    link: { href: "/membership", label: "Compare the three memberships" },
+  },
+
+  questions: {
+    title: "The hard questions first.",
+    asked: [
+      "Will this work?",
+      "What happens if Cryspar ceases to exist?",
+      "Why does it cost what it costs?",
+      "Can I change my mind?",
+      "What should I tell my family?",
+    ],
+    link: { href: "/questions", label: "Read every question" },
+  },
+
+  sources: [
+    {
+      id: "mazur-1984",
+      authors: "Mazur P",
+      year: 1984,
+      title: "Freezing of living cells: mechanisms and implications",
+      venue: "American Journal of Physiology – Cell Physiology 247(3):C125–C142",
+      url: "https://doi.org/10.1152/ajpcell.1984.247.3.C125",
+    },
+    {
+      id: "fahy-wowk-2015",
+      authors: "Fahy GM, Wowk B",
+      year: 2015,
+      title: "Principles of cryopreservation by vitrification",
+      venue:
+        "Cryopreservation and Freeze-Drying Protocols, Methods in Molecular Biology 1257:21–82, Springer",
+      url: "https://doi.org/10.1007/978-1-4939-2193-5_2",
+    },
+    {
+      id: "best-2008",
+      authors: "Best BP",
+      year: 2008,
+      title: "Scientific justification of cryonics practice",
+      venue: "Rejuvenation Research 11(2):493–503",
+      url: "https://doi.org/10.1089/rej.2008.0661",
+    },
+    {
+      id: "fahy-1990",
+      authors: "Fahy GM, Saur J, Williams RJ",
+      year: 1990,
+      title: "Physical problems with the vitrification of large biological systems",
+      venue: "Cryobiology 27(5):492–510",
+      url: "https://doi.org/10.1016/0011-2240(90)90038-6",
+    },
+    {
+      id: "hamzelou-2025",
+      authors: "Hamzelou J",
+      year: 2025,
+      title:
+        "Exclusive: A record-breaking baby has been born from an embryo that’s over 30 years old",
+      venue: "MIT Technology Review, July 29, 2025",
+      url: "https://www.technologyreview.com/2025/07/29/1120769/exclusive-record-breaking-baby-born-embryo-over-30-years-old/",
+    },
+    {
+      id: "han-2023",
+      authors: "Han Z, Rao JS, Gangwar L, et al.",
+      year: 2023,
+      title:
+        "Vitrification and nanowarming enable long-term organ cryopreservation and life-sustaining kidney transplantation in a rat model",
+      venue: "Nature Communications 14:3407",
+      url: "https://doi.org/10.1038/s41467-023-38824-8",
+    },
+    {
+      id: "german-2026",
+      authors:
+        "German A, Buchholz JY, Flügel-Koch C, Erterek E, Frischknecht R, Fejtova A, Winkler J, Alzheimer C, Zheng F",
+      year: 2026,
+      title:
+        "Functional recovery of the adult murine hippocampus after cryopreservation by vitrification",
+      venue: "Proceedings of the National Academy of Sciences 123(10):e2516848123",
+      url: "https://doi.org/10.1073/pnas.2516848123",
+    },
+    {
+      id: "gilbert-2000",
+      authors: "Gilbert M, Busund R, Skagseth A, Nilsen PÅ, Solbø JP",
+      year: 2000,
+      title: "Resuscitation from accidental hypothermia of 13.7\u00a0°C with circulatory arrest",
+      venue: "The Lancet 355(9201):375–376",
+      url: "https://doi.org/10.1016/S0140-6736(00)01021-7",
+    },
+  ],
+};

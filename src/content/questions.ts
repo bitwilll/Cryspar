@@ -1,114 +1,99 @@
-import { hope } from "./hope";
 import { theChoice } from "./the-choice";
 import type { QuestionsContent } from "./types";
 
 /*
- * /questions, "All questions": every question the site answers, in seven
- * topics, with the hardest linked from the top.
+ * /questions: every question the site answers, in seven topics, with a field
+ * that finds one as you type.
  *
- * Notes for whoever edits this file:
- * - Questions already answered on /membership and /legacy are shown here by
- *   reference: `from` and the exact question text. Their answers and sources
- *   come from membership.ts and legacy.ts, so the pages never disagree. Never
- *   copy one of those answers into this file to change it; change it there.
- *   “Will this work?” is one of the site’s agreed statements of the
- *   experimental status, and this page shows it word for word, from
- *   membership.ts. No answer written here states the status again.
- * - If a question in those modules is renamed or added and not referenced
- *   here, the page still shows it, at the end of its nearest topic. Update the
- *   reference so it returns to its place.
- * - “What if it never works?” and “Isn’t it selfish?” are /the-choice’s
- *   answers, read from the-choice.ts by id, so the two pages never disagree.
- *   The text after `??` is only a fallback, should an id ever change; it
- *   repeats what membership.ts and legacy.ts say and adds nothing.
- * - Every scientific or historical claim in a new answer repeats a claim the
- *   site already makes, with the same source ids. The page looks the sources
- *   up in science.ts, hope.ts, research.ts, membership.ts and legacy.ts and
- *   shows each one exactly as it is there, numbered in order of first
- *   citation.
- * - Facts about Cryspar repeat membership.ts and legacy.ts and add nothing:
- *   no people, places, numbers or inclusions. BitWill statements keep the
- *   “designed to” wording. The member portal is described as it will be once
- *   it opens; letters are something to try in the portal preview.
- * - Revival stays conditional: would, could, might, if. Never “will” about
- *   revival or return, and no odds or dates. The 30.5-year embryo rests on
- *   news reporting, so the answer says it was reported. The fixative result
- *   carries its note: the fixative cannot be undone, so it is for study only.
- *   Xue 2024 froze its organoids, so they are “thawed”, never “rewarmed”. The
- *   worm study is one small study, and says so beside the claim.
- * - No pressure: “Why not wait” answers gently, and nothing is a deadline.
- * - The prices appear once, under “Why does it cost what it costs?”, read
- *   from membership.tiers and set beside the terms statement, as on
- *   /membership. Never type a price into an answer here.
- * - Links to /hope sections are built from hope.ts’s own anchors, so they
- *   follow that page if a section is renamed.
+ * For whoever edits this file:
+ * - The first sentence answers, and an answer has 50 words or fewer.
+ * - Questions answered on /membership and /legacy are shown by reference:
+ *   `from` and the exact question. Their answers and sources are those pages'
+ *   own; change them there. One that is added there and not named here still
+ *   appears, at the end of its nearest topic.
+ * - “What if it never works?” and “Isn’t it selfish?” are /the-choice's
+ *   answers, read by id. The text after `??` is only a fallback.
+ * - `words` are other words a visitor might type for that question. Nobody
+ *   sees them. Add one only if the answer really answers it.
+ * - “Will this work?” holds the site's one direct statement of the
+ *   experimental status outside the terms. No other answer repeats it.
+ * - Prices are read from membership.ts and shown beside the terms. Never type
+ *   one here.
+ * - `sources` holds what the answers written here cite, copied exactly from
+ *   the module that cited it first. An animal result says it is one. The
+ *   mouse brain slices spent ten minutes to seven days as glass and could
+ *   then be potentiated; of whole brains, one in three was usable.
  */
-
-/** A link into /hope, built from the anchor hope.ts gives the section. */
-const onHope = (anchor?: string) => (anchor ? `/hope#${anchor}` : "/hope");
-
 export const questions: QuestionsContent = {
   meta: {
     title: "All questions",
     description:
-      "Plain answers on Cryspar: the science, the procedure, the cost, your family, the law and belief. Every scientific answer names its published source.",
+      "Will it work, what does it cost, what would my family have to do? Every question about Cryspar, answered in the first sentence, with sources.",
   },
 
   intro: {
-    title: "Questions worth asking before you decide",
-    lede: "Whether it could work, what happens and when, what it costs and what your family would receive: here is each answer, as plainly as we can give it. Every scientific answer names its published source, so you, your physician and your lawyer can check it.",
+    title: "Ask the hardest one first.",
+    lede: "Every answer here starts with the answer. The ones that rest on science name their sources, so your physician can check them too.",
   },
 
-  hardest: {
-    title: "Start with the four hardest",
-    questions: [
-      "Will this work?",
-      "What if it never works?",
-      "Why does it cost what it costs?",
-      "What should I tell my family?",
-    ],
+  find: {
+    label: "What would you like to know?",
+    placeholder: "cost, memory, my family",
+    none: {
+      title: "Nothing here answers that yet.",
+      body: "Try a single word. Or bring the question to us in person: it may be one we should have answered on this page.",
+      link: { href: "/consultation", label: "Request a private consultation" },
+    },
   },
+
+  hardest: "Will this work?",
 
   topics: [
     {
       id: "science",
       anchor: "the-science",
       title: "The science",
-      lede: "What the cold already keeps, what has been shown in research, and where the frontier is.",
-      link: { href: "/science", label: "Read the science of preservation" },
+      link: { href: "/science", label: "How to hold time still" },
       items: [
         {
           from: "membership",
           q: "Will this work?",
-          link: { href: "/science#evidence", label: "Read what has been shown, with sources" },
+          words: "chance chances odds probability success rate proof guarantee real experimental wake up revive revival come back alive again",
+          link: { href: "/science#evidence", label: "All the evidence, with its sources" },
         },
         {
           q: "What if it never works?",
           a:
             theChoice.questions.items.find((item) => item.id === "never-works")?.a ??
-            "Then the plan has still done its work for the people you love. They were provided for from the start, your wishes were in writing and your estate passed as you chose. With Meridian and Continuum, the revival reserve goes to the heirs or charities you named.",
-          link: { href: "/the-choice#two-futures", label: "See how a plan provides for both futures" },
+            "Then the plan has still done its work: your family was provided for and your estate passed as you chose.",
+          words: "fail fails failure waste wasted pointless nothing lose worth",
+          link: { href: "/the-choice", label: "Weigh both futures for yourself" },
         },
         {
           q: "What does −196 °C actually do?",
-          a: "It holds the body still. At −196 °C, the temperature of liquid nitrogen, there is too little heat energy for the chemistry of decay to proceed in any meaningful way. Cells can be kept at this temperature, and physical estimates suggest they could be kept for centuries. Below about −130 °C, vitrified tissue is a solid that no longer flows, so the cold holds it essentially unchanged for as long as care continues.",
+          a: "It holds everything still. At the temperature of liquid nitrogen there is too little heat to drive the chemistry of decay, and vitrified tissue is a solid that no longer flows. By published estimates, cells could be kept this way for centuries.",
+          words: "temperature cold liquid nitrogen how cold degrees minus centuries decay time",
           sourceIds: ["mazur-1984", "best-2008"],
         },
         {
           q: "Doesn’t freezing destroy cells?",
-          a: "Ice injures them, which is why the aim is glass, not ice. Cryoprotectants replace much of the water in tissue. At high enough concentrations, and with fast enough cooling, the liquid never crystallizes: it thickens into a glass. This is vitrification. In 1985, mouse embryos vitrified at −196 °C survived in high proportions, and today fertility clinics store human eggs and embryos this way as routine practice.",
-          sourceIds: ["mazur-1984", "fahy-wowk-2015", "rall-fahy-1985", "asrm-2013", "rienzi-2017"],
+          a: "Ice does, which is why the aim is to form none. A protective solution replaces much of the water in the tissue, which then sets like glass as it cools. Fertility clinics routinely store human eggs and embryos this way.",
+          words: "frozen freeze ice crystal crystals damage vitrification vitrify vitrified glass cryogenics cryonics cryoprotectant",
+          sourceIds: ["mazur-1984", "fahy-wowk-2015", "asrm-2013", "rienzi-2017"],
+          link: { href: "/science", label: "See ice and glass side by side" },
         },
         {
           q: "Would preservation keep my memories?",
-          a: "It is the central open question. Memory is thought to live in the brain’s structure, which preservation aims to hold still. Whole rabbit and pig brains have kept their synapses with a fixative, which cannot be undone, so that method is for study only. In one small study, roundworms kept a learned response through vitrification and rewarming. Thawed human brain organoids, small lab-grown models of brain tissue, have kept their network activity. Whole brains would be the next test.",
-          sourceIds: ["best-2008", "song-fahy-2015", "bpf-2018", "vita-more-2015", "xue-2024"],
+          a: "No one knows yet. Memory is thought to live in the brain’s structure, which preservation aims to hold. Slices of mouse brain, kept as glass for up to a week, could still strengthen connections as learning does. With whole brains, that work has only begun.",
+          words: "memory remember forget brain mind personality identity self consciousness same person",
+          sourceIds: ["best-2008", "german-2026"],
         },
         {
           q: "What would revival require?",
-          a: "At least three things, each still a frontier. First, rewarming quickly and evenly enough to avoid ice and cracking: rat kidneys rewarmed this way have worked after transplant, and a 2026 preprint reports human-sized pig kidneys making urine. Second, repairing injury from lost circulation and from the procedure itself, which is work for future medicine. Third, treating whatever caused death. Medicine keeps moving: in 2023, the UK and US approved the first CRISPR-based therapy, for sickle-cell disease.",
-          sourceIds: ["han-2023", "han-2026", "best-2008", "mhra-2023", "fda-2023"],
-          link: { href: "/science#open-problems", label: "Read where each open problem stands" },
+          a: "Four things, none of them small. Warming a whole body without ice or cracks; the most so far is an animal’s kidney. A gentler protective solution. Repair of every injury, and of whatever caused death. And a way to read what the brain still holds.",
+          words: "repair rewarm rewarming warm warming thaw cure disease missing solve nanowarming future",
+          sourceIds: ["han-2023", "best-2008"],
+          link: { href: "/science#open-problems", label: "See how far each has come" },
         },
       ],
     },
@@ -117,28 +102,37 @@ export const questions: QuestionsContent = {
       id: "procedure",
       anchor: "the-procedure",
       title: "The procedure",
-      lede: "What happens, in order, once legal death is pronounced, and how care continues after it.",
-      link: { href: "/how-it-works", label: "See the whole path, step by step" },
+      link: { href: "/how-it-works", label: "Everything that happens, in order" },
       items: [
-        { from: "membership", q: "When does the procedure begin?" },
+        {
+          from: "membership",
+          q: "When does the procedure begin?",
+          words: "start death die dying died sudden accident hospital autopsy how soon hours minutes pain hurt alive",
+        },
         {
           q: "What happens, step by step?",
-          a: "After legal death is pronounced, four stages follow, each colder than the last. First, the standby team restores circulation and oxygen mechanically, gives protective medications and cools the body in circulating ice water. Next, the blood is replaced with a cryoprotectant solution while the body is held near 0 °C. Then the body is cooled quickly through the glass transition, at roughly −120 °C to −130 °C. Last, cooling slows to −196 °C, and long-term care begins.",
+          a: "Four stages, each colder than the last. Once legal death is pronounced, the standby team restores circulation and starts cooling. Near 0 °C a protective solution replaces the blood. The body is cooled quickly until that solution sets as glass, then slowly to −196 °C.",
+          words: "stage stages process procedure blood cooling standby how it works whole body",
           sourceIds: ["best-2008", "fahy-wowk-2015", "fahy-1990"],
-          link: { href: "/how-it-works#at-the-time", label: "Follow the four stages, one by one" },
+          link: { href: "/how-it-works#at-the-time", label: "Follow the four stages on the body" },
         },
         {
           q: "What does long-term care involve?",
-          a: "Steady, practical work. The body is held at −196 °C in a dewar, a vessel insulated by a vacuum between its walls, which holds the cold without electricity or moving parts. Liquid nitrogen slowly boils away, so it is replenished at regular intervals, and the vessels are monitored. Because care may need to last for decades or longer, your membership agreement sets out how it is funded.",
+          a: "Keeping the cold constant. The body is held at −196 °C in a dewar, a vessel whose vacuum walls need no electricity. The nitrogen slowly boils away, so it is watched and topped up. Your agreement sets out how decades of care are funded.",
+          words: "storage stored store vessel tank dewar nitrogen electricity power cut upkeep maintenance safe",
           sourceIds: ["best-2008"],
         },
         {
           q: "How long have people been choosing this?",
-          a: "Since January 1967, when a retired psychology professor became the first person to be cryopreserved. Fifty years on, a 2017 report said he was still in care. The science has moved a long way since: in 1985, researchers showed that mouse embryos cooled to −196 °C as a glass, with no ice at all, survived in high proportions. Choosing today, you would have nearly sixty years more science behind you than he had.",
-          sourceIds: ["gwynne-2017", "rall-fahy-1985"],
-          link: { href: onHope(hope.lineage?.anchor), label: "See how the science has moved since 1967" },
+          a: "Since January 1967, when a retired psychology professor became the first. Fifty years later, a report found him still in care. Choosing today, you would have about sixty years more science behind you than he had.",
+          words: "history first others who else famous 1967 since when old idea",
+          sourceIds: ["gwynne-2017"],
         },
-        { from: "membership", q: "Who would decide to attempt revival, and when?" },
+        {
+          from: "membership",
+          q: "Who would decide to attempt revival, and when?",
+          words: "decision date wake consent how long",
+        },
       ],
     },
 
@@ -146,27 +140,45 @@ export const questions: QuestionsContent = {
       id: "membership",
       anchor: "membership-and-money",
       title: "Membership and money",
-      lede: "What the fee pays for, how you pay, and what stays in your hands.",
-      link: { href: "/membership", label: "Compare the three memberships in full" },
+      link: { href: "/membership", label: "Compare the three memberships" },
       items: [
         {
-          q: "Does a consultation commit me to anything?",
-          a: "No. A private consultation is one conversation, with no obligation. Bring your physician, your lawyer, your family and every question you have. If you decide to go further, a medical and legal review with your physician and counsel comes next. Nothing is signed until you and your counsel have read the agreement, and each step is taken at your pace.",
-          link: { href: "/how-it-works#in-life", label: "See every step of joining" },
+          from: "membership",
+          q: "Why does it cost what it costs?",
+          words: "price prices pricing fee fees how much expensive dollars million money cheaper",
+          prices: true,
         },
         {
           q: "Which membership fits me?",
-          a: "It depends on where you live and travel, and on who is arranging it with you. Horizon is for one person who lives mostly in one region. Meridian is for one person who travels often or lives across borders, with worldwide standby. Continuum is for a family or household making the arrangement together. The procedure is the same in all three; what changes is how far standby reaches, how much support you have and who is covered.",
-          link: { href: "/the-choice#examples", label: "See example plans for each membership" },
+          a: "The one that matches how you live: Horizon if you stay mostly in one region, Meridian if you travel often or live across borders, Continuum for a family or household together. The procedure is the same in all three.",
+          words: "horizon meridian continuum difference compare tier tiers package packages travel which one",
+          link: { href: "/membership", label: "Compare the three memberships" },
         },
-        { from: "membership", q: "Why does it cost what it costs?", prices: true },
-        { from: "membership", q: "Can I pay in Bitcoin?" },
-        { from: "legacy", q: "Does Cryspar or BitWill ever hold my Bitcoin or my keys?" },
-        { from: "membership", q: "Can I change my mind?" },
+        {
+          from: "membership",
+          q: "Can I pay in Bitcoin?",
+          words: "btc crypto cryptocurrency payment paying address",
+        },
+        {
+          from: "legacy",
+          q: "Does Cryspar or BitWill ever hold my Bitcoin or my keys?",
+          words: "custody custodial wallet seed phrase private key coins safe stolen hacked scam",
+        },
+        {
+          from: "membership",
+          q: "Can I change my mind?",
+          words: "cancel cancellation refund contract leave withdraw quit stop regret",
+        },
+        {
+          q: "Does a consultation commit me to anything?",
+          a: "No. It is one private conversation, and you can bring anyone you like. If you want to go further, a medical and legal review comes next, and only then an agreement to read with your lawyer.",
+          words: "meeting call appointment talk obligation contract sign pressure sales contact first step",
+          link: { href: "/consultation", label: "How a consultation works" },
+        },
         {
           q: "Why not wait until the science is further along?",
-          a: "You can. A conversation commits you to nothing, and you can take as long as you need to decide. One fact is worth weighing as you do: the arrangement is made in life. Consent, standby, documents and funding help only if they are in place before they are needed. If you decide to begin, each step is taken at your pace, with your counsel.",
-          link: { href: "/the-choice#arranged-in-life", label: "Read why it is arranged in life" },
+          a: "You can, and nothing here has a deadline. But preservation is itself a way of waiting for the science, and only you can choose it for yourself.",
+          words: "later early hurry now sooner",
         },
       ],
     },
@@ -175,18 +187,29 @@ export const questions: QuestionsContent = {
       id: "family",
       anchor: "family",
       title: "Your family",
-      lede: "How the people you love are provided for from the start, told and included.",
-      link: { href: "/families", label: "Read the guide for families" },
+      link: { href: "/families", label: "A page for the people you love" },
       items: [
-        { from: "membership", q: "Can my family join?" },
-        { from: "legacy", q: "What will my family have to do?" },
         {
           from: "membership",
           q: "What should I tell my family?",
-          link: { href: "/families#talking", label: "Read how to start the conversation" },
+          words: "talk conversation explain children kids son daughter wife husband partner say",
+          link: { href: "/families#talking", label: "How to tell the people you love" },
         },
-        { from: "membership", q: "What if someone in my family objects?" },
-        { from: "legacy", q: "Can my family contest this?" },
+        {
+          from: "legacy",
+          q: "What will my family have to do?",
+          words: "heirs executor burden funeral instructions wife husband children kids son daughter",
+        },
+        {
+          from: "membership",
+          q: "Can my family join?",
+          words: "wife husband spouse partner children child kids son daughter parents mother father couple together dementia capacity",
+        },
+        {
+          from: "legacy",
+          q: "Can my family contest this?",
+          words: "object objects objection disagree against refuse refuses oppose stop says no next of kin wife husband son daughter challenge court sue lawsuit disinherit dispute inheritance",
+        },
       ],
     },
 
@@ -194,18 +217,53 @@ export const questions: QuestionsContent = {
       id: "legacy",
       anchor: "legacy-and-the-law",
       title: "Legacy and the law",
-      lede: "What the law does at legal death, and how your plan works within it.",
-      link: { href: "/legacy", label: "See how legacy planning works with BitWill" },
+      link: { href: "/legacy", label: "How the legacy plan works" },
       items: [
-        { from: "membership", q: "Is this legal where I live?" },
-        { from: "legacy", q: "Am I legally dead while I am preserved?" },
-        { from: "membership", q: "What happens to my assets?" },
-        { from: "legacy", q: "Can a trust hold assets for me in case I am revived?" },
-        { from: "legacy", q: "Could Bitcoin be kept waiting for a possible revival?" },
-        { from: "legacy", q: "What about assets that are not Bitcoin?" },
-        { from: "legacy", q: "What does my own lawyer do?" },
-        { from: "legacy", q: "Can I change my plan later?" },
-        { from: "legacy", q: "What if the law changes?" },
+        {
+          from: "membership",
+          q: "Is this legal where I live?",
+          words: "law laws country state allowed banned illegal jurisdiction abroad",
+        },
+        {
+          from: "legacy",
+          q: "Am I legally dead while I am preserved?",
+          words: "alive death certificate status widow married",
+        },
+        {
+          from: "membership",
+          q: "What happens to my assets?",
+          words: "money estate inheritance will house property wealth heirs tax taxes",
+        },
+        {
+          from: "legacy",
+          q: "Can a trust hold assets for me in case I am revived?",
+          words: "trustee reserve money return come back wealth",
+        },
+        {
+          from: "legacy",
+          q: "Could Bitcoin be kept waiting for a possible revival?",
+          words: "time lock timelock btc crypto reserve future return",
+        },
+        {
+          from: "legacy",
+          q: "What about assets that are not Bitcoin?",
+          words: "property house shares stocks companies company art securities",
+        },
+        {
+          from: "legacy",
+          q: "What does my own lawyer do?",
+          words: "counsel attorney solicitor notary legal advice tax will draft",
+        },
+        {
+          from: "legacy",
+          q: "Can I change my plan later?",
+          words: "update edit revise beneficiary beneficiaries heirs divorce",
+        },
+        {
+          from: "legacy",
+          q: "What if the law changes?",
+          words: "future regulation tax rules",
+        },
       ],
     },
 
@@ -213,29 +271,32 @@ export const questions: QuestionsContent = {
       id: "beliefs",
       anchor: "beliefs-and-ethics",
       title: "Beliefs and ethics",
-      lede: "Questions of hope, conscience and faith. The facts are here; the weighing is yours.",
-      link: { href: "/hope", label: "Read why hope is reasonable" },
+      link: { href: "/hope", label: "Why hope is reasonable" },
       items: [
         {
           q: "Is it reasonable to hope for this?",
-          a: "Yes, if hope means what it should: not certainty, but what a careful person feels when the evidence points somewhere and the work is under way. What counts as irreversible has moved before: in 1947, an electric shock restored a quivering heart’s rhythm, the first successful human defibrillation. In 2025, a baby was born from an embryo frozen 30.5 years earlier, MIT Technology Review reported. Animal kidneys have been vitrified, rewarmed and transplanted. The judgment is yours to make.",
-          sourceIds: ["beck-1947", "hamzelou-2025", "fahy-2009", "han-2023"],
-          link: { href: onHope(hope.line.anchor), label: "See how medicine has redrawn the line" },
+          a: "Yes, as long as you do not mistake hope for a forecast. What medicine calls irreversible has moved before. And cold already keeps life for decades: in 2025 a boy was born from an embryo frozen more than thirty years earlier.",
+          words: "crazy foolish realistic believe science fiction evidence sane",
+          sourceIds: ["hamzelou-2025"],
+          link: { href: "/hope#the-line", label: "See how far the line has moved" },
         },
         {
           q: "Isn’t it selfish?",
           a:
             theChoice.questions.items.find((item) => item.id === "selfish")?.a ??
-            "It need not be. Faced with death, people have long done two things: left something behind for the people they love, and hoped for more. A Cryspar plan does both, and provides for your family first, from the start. Before you sign, your counsel can show what the fee and any revival reserve would mean for your heirs. The possibility is for you; the provision is for them.",
-          link: { href: "/families", label: "Read what it means for your family" },
+            "It need not be. Faced with death, people have long done two things: left something for those they love, and hoped for more. This plan does both.",
+          words: "ethics ethical moral wrong right guilt children money",
+          link: { href: "/families#talking", label: "How to tell the people you love" },
         },
         {
           q: "Does it conflict with my faith?",
-          a: "Only you can answer that, with the people you trust to help you think it through. It is a personal question, and it deserves time. You are welcome to bring a faith adviser to the consultation, alongside your family, your physician and your lawyer, and to put every question to us there. Your wishes, whatever they are, can be set down in writing with your counsel.",
+          a: "Only you can answer that, with the people you trust on such questions. Bring your priest, your rabbi, your imam or whoever you turn to: they are as welcome as your lawyer. What your faith asks for can be written down with your wishes.",
+          words: "religion religious god church christian catholic jewish muslim hindu buddhist soul heaven funeral burial",
         },
         {
           q: "Would membership change my medical care?",
-          a: "Your treatment stays yours to decide, with your physicians. Nothing in the procedure begins until legal death has been pronounced, by a physician or another person the law authorizes, and stabilization does not change that legal status. While you live, Cryspar’s part is planning: your standby plan, your medical alert details and your documents. If you cannot decide for yourself, your directive and the healthcare proxy you name apply.",
+          a: "No. Your treatment stays between you and your physicians, and nothing of ours begins until legal death has been pronounced. Until then we only plan: standby, medical alert details, documents. If you cannot speak for yourself, your directive and your healthcare proxy do.",
+          words: "doctor doctors physician hospital treatment sick ill illness cancer terminal diagnosis resuscitation dementia",
         },
       ],
     },
@@ -244,44 +305,158 @@ export const questions: QuestionsContent = {
       id: "about",
       anchor: "about-cryspar",
       title: "About Cryspar",
-      lede: "What Cryspar does, who it works with, and how to check what it tells you.",
-      link: { href: "/about", label: "Read about Cryspar" },
+      link: { href: "/about", label: "What Cryspar does, and does not do" },
       items: [
         {
-          q: "Why does Cryspar fund gene-editing research?",
-          a: "Because preservation holds the body still, and repair would come after. Gene editing is one of the tools repair could draw on, and it is moving fast: from a 2012 discovery to the first licensed CRISPR medicine in 2023. Part of the membership fee funds Cryspar’s research program, which asks focused questions, such as which genes change how well human cells tolerate cryoprotectants.",
-          sourceIds: ["jinek-2012", "mhra-2023", "fda-2023"],
-          link: { href: "/research", label: "Read about the research program" },
+          q: "How can I check what you tell me?",
+          a: "Start with the sources: the science on this site names the publications behind it, and labels a preprint as one. Then bring your physician and your lawyer to the consultation and let them ask.",
+          words: "trust you proof scam fraud real legit legitimate evidence sources verify honest",
+          link: { href: "/about#check", label: "Five ways to check us" },
         },
         {
           q: "What is the member portal?",
-          a: "A private place for your plan. Once it opens, it will keep copies of your will, directives and written wishes, and if you have a BitWill plan, it will show only that plan’s status, never your balances. The signed originals stay with your counsel and trustees. On this website you can try a preview now: it shows a fictional member and sample figures, and you can write a letter in it.",
-          link: { href: "/dashboard", label: "Open the portal preview" },
+          a: "An account where your plan takes shape. You open it with a passkey, so there is no password. It holds the people you name, your letters, a legacy draft, your messages with our team and where each document stands.",
+          words: "account login log in sign in sign up passkey password app online tour website dashboard",
+          link: { href: "/tour", label: "Tour the member portal" },
         },
-        { from: "membership", q: "What happens if Cryspar ceases to exist?" },
         {
-          q: "How can I check what you tell me?",
-          a: "Start with the sources. The science on this website is cited to its sources, in journals such as Nature, Science and the New England Journal of Medicine, and preprints are labelled as preprints. Then bring your physician and your lawyer to the consultation and put the same questions to them. Before you sign anything, you and your counsel read the full membership agreement.",
-          link: { href: "/disclosures", label: "Read the disclosures" },
+          q: "Why does Cryspar fund gene-editing research?",
+          a: "Because anyone preserved today would need repair, and gene editing may be one of the tools. CRISPR took eleven years from test tube to licensed medicine. Part of the fee pays for our own questions, such as which genes help cells bear the protective solution.",
+          words: "crispr genes dna genetic genetics therapy science",
+          sourceIds: ["jinek-2012", "mhra-2023", "fda-2023"],
+          link: { href: "/research", label: "See what our research is asking" },
+        },
+        {
+          from: "membership",
+          q: "What happens if Cryspar ceases to exist?",
+          words: "bankrupt bankruptcy insolvent insolvency closes close down shut goes out of business company fails sold",
         },
       ],
     },
   ],
 
-  voices: {
-    title: "In their own words",
-    lede: "Members, their families and their advisers, quoted with written consent. Any connection to Cryspar is shown beside their words.",
-  },
-
-  sources: {
-    title: "Sources",
-    lede: "The publications behind the answers above, numbered in the order they are first cited. The numbers match the marks under each answer.",
-  },
-
   closing: {
     title: "Some questions are best asked in person.",
-    body: "One private conversation, with no obligation. Bring your physician, your lawyer, your family and every question this page has not answered.",
+    body: "Ask us the one this page did not answer.",
     action: "Request a private consultation",
-    secondary: { href: "/the-choice", label: "Read about making the choice" },
+    secondary: { href: "/the-choice", label: "Weigh both futures for yourself" },
   },
+
+  sources: [
+    {
+      id: "mazur-1984",
+      authors: "Mazur P",
+      year: 1984,
+      title: "Freezing of living cells: mechanisms and implications",
+      venue: "American Journal of Physiology – Cell Physiology 247(3):C125–C142",
+      url: "https://doi.org/10.1152/ajpcell.1984.247.3.C125",
+    },
+    {
+      id: "best-2008",
+      authors: "Best BP",
+      year: 2008,
+      title: "Scientific justification of cryonics practice",
+      venue: "Rejuvenation Research 11(2):493–503",
+      url: "https://doi.org/10.1089/rej.2008.0661",
+    },
+    {
+      id: "fahy-wowk-2015",
+      authors: "Fahy GM, Wowk B",
+      year: 2015,
+      title: "Principles of cryopreservation by vitrification",
+      venue:
+        "Cryopreservation and Freeze-Drying Protocols, Methods in Molecular Biology 1257:21–82, Springer",
+      url: "https://doi.org/10.1007/978-1-4939-2193-5_2",
+    },
+    {
+      id: "asrm-2013",
+      authors:
+        "Practice Committees of the American Society for Reproductive Medicine and the Society for Assisted Reproductive Technology",
+      year: 2013,
+      title: "Mature oocyte cryopreservation: a guideline",
+      venue: "Fertility and Sterility 99(1):37–43",
+      url: "https://doi.org/10.1016/j.fertnstert.2012.09.028",
+    },
+    {
+      id: "rienzi-2017",
+      authors:
+        "Rienzi L, Gracia C, Maggiulli R, LaBarbera AR, Kaser DJ, Ubaldi FM, Vanderpoel S, Racowsky C",
+      year: 2017,
+      title:
+        "Oocyte, embryo and blastocyst cryopreservation in ART: systematic review and meta-analysis comparing slow-freezing versus vitrification to produce evidence for the development of global guidance",
+      venue: "Human Reproduction Update 23(2):139–155",
+      url: "https://doi.org/10.1093/humupd/dmw038",
+    },
+    {
+      id: "german-2026",
+      authors:
+        "German A, Buchholz JY, Flügel-Koch C, Erterek E, Frischknecht R, Fejtova A, Winkler J, Alzheimer C, Zheng F",
+      year: 2026,
+      title:
+        "Functional recovery of the adult murine hippocampus after cryopreservation by vitrification",
+      venue: "Proceedings of the National Academy of Sciences 123(10):e2516848123",
+      url: "https://doi.org/10.1073/pnas.2516848123",
+    },
+    {
+      id: "han-2023",
+      authors: "Han Z, Rao JS, Gangwar L, et al.",
+      year: 2023,
+      title:
+        "Vitrification and nanowarming enable long-term organ cryopreservation and life-sustaining kidney transplantation in a rat model",
+      venue: "Nature Communications 14:3407",
+      url: "https://doi.org/10.1038/s41467-023-38824-8",
+    },
+    {
+      id: "fahy-1990",
+      authors: "Fahy GM, Saur J, Williams RJ",
+      year: 1990,
+      title: "Physical problems with the vitrification of large biological systems",
+      venue: "Cryobiology 27(5):492–510",
+      url: "https://doi.org/10.1016/0011-2240(90)90038-6",
+    },
+    {
+      id: "gwynne-2017",
+      authors: "Gwynne P",
+      year: 2017,
+      title: "Preserving bodies in a deep freeze: 50 years later",
+      venue: "Inside Science, American Institute of Physics, January 12, 2017",
+      url: "https://www.aip.org/inside-science/preserving-bodies-in-a-deep-freeze-50-years-later",
+    },
+    {
+      id: "hamzelou-2025",
+      authors: "Hamzelou J",
+      year: 2025,
+      title:
+        "Exclusive: A record-breaking baby has been born from an embryo that’s over 30 years old",
+      venue: "MIT Technology Review, July 29, 2025",
+      url: "https://www.technologyreview.com/2025/07/29/1120769/exclusive-record-breaking-baby-born-embryo-over-30-years-old/",
+    },
+    {
+      id: "jinek-2012",
+      authors: "Jinek M, Chylinski K, Fonfara I, Hauer M, Doudna JA, Charpentier E",
+      year: 2012,
+      title:
+        "A programmable dual-RNA–guided DNA endonuclease in adaptive bacterial immunity",
+      venue: "Science 337(6096):816–821",
+      url: "https://doi.org/10.1126/science.1225829",
+    },
+    {
+      id: "mhra-2023",
+      authors: "Medicines and Healthcare products Regulatory Agency",
+      year: 2023,
+      title:
+        "MHRA authorises world-first gene therapy that aims to cure sickle-cell disease and transfusion-dependent β-thalassemia",
+      venue: "GOV.UK press release, November 16, 2023",
+      url: "https://www.gov.uk/government/news/mhra-authorises-world-first-gene-therapy-that-aims-to-cure-sickle-cell-disease-and-transfusion-dependent-thalassemia",
+    },
+    {
+      id: "fda-2023",
+      authors: "US Food and Drug Administration",
+      year: 2023,
+      title:
+        "FDA approves first gene therapies to treat patients with sickle cell disease",
+      venue: "FDA press announcement, December 8, 2023",
+      url: "https://www.fda.gov/news-events/press-announcements/fda-approves-first-gene-therapies-treat-patients-sickle-cell-disease",
+    },
+  ],
 };

@@ -1,72 +1,68 @@
-import { WholePath } from "@/components/art/how-it-works/WholePath";
+import type { Metadata } from "next";
+import { Faq } from "@/components/site/Faq";
+import { AtTheTime } from "@/components/site/how-it-works/AtTheTime";
+import { citedSources, question } from "@/components/site/how-it-works/cited";
+import { InLife } from "@/components/site/how-it-works/InLife";
+import { Meanwhile } from "@/components/site/how-it-works/Meanwhile";
 import { MemberVoices } from "@/components/site/MemberVoices";
-import { ClosingCall, PageIntro, SourceList } from "@/components/site/PageParts";
-import { AtTheTimeSection } from "@/components/site/how-it-works/AtTheTimeSection";
-import { InLifeSection } from "@/components/site/how-it-works/InLifeSection";
-import { LongTermSection } from "@/components/site/how-it-works/LongTermSection";
-import { PartsOverview } from "@/components/site/how-it-works/PartsOverview";
-import { citedSources } from "@/components/site/how-it-works/lookup";
-import { Section } from "@/components/ui";
-import { howItWorks } from "@/content";
+import { ClosingCall } from "@/components/site/PageParts";
+import { PageOpening } from "@/components/site/Sections";
+import { SourcesFold } from "@/components/site/SourcesFold";
+import { ButtonLink, Section, TextLink } from "@/components/ui";
+import { howItWorks, site } from "@/content";
 import { pageMetadata } from "@/lib/site";
 
-export const metadata = pageMetadata({
-  title: howItWorks.meta.title,
-  description: howItWorks.meta.description,
-  path: "/how-it-works",
-});
+export const metadata: Metadata = pageMetadata({ ...howItWorks.meta, path: "/how-it-works" });
 
-/**
- * /how-it-works, "How it works": the whole path, from a first conversation
- * to long-term care, so that a visitor, their family and their counsel can
- * see every step before taking the first. The three parts at a glance, then
- * each in turn (#in-life, #at-the-time, #long-term), each closing with the
- * question people ask at that point. Built only from src/content/how-it-works.ts,
- * which restates membership.ts, legacy.ts and science.ts. The sources follow,
- * then members' own words once there are any, and the page ends with the
- * closing invitation.
- */
 export default function HowItWorksPage() {
-  const { intro, sourcesHeading, voices, closing } = howItWorks;
+  const { intro, questions, voices, closing } = howItWorks;
   const sources = citedSources();
 
   return (
     <>
-      <PageIntro
+      <PageOpening
         title={intro.title}
         lede={intro.lede}
-        art={<WholePath play className="lg:w-[24rem] xl:w-[28rem]" />}
-      />
-      <PartsOverview />
-      <InLifeSection sources={sources} />
-      <AtTheTimeSection sources={sources} />
-      <LongTermSection sources={sources} />
+        object={{ name: "figure-dawn", phone: "15rem" }}
+        light={0.35}
+      >
+        <ButtonLink href={site.consultation.href}>{site.consultation.label}</ButtonLink>
+        {/* A plain link: a jump within the page should not wait for the router. */}
+        <a href={intro.link.href} className="link font-medium">
+          {intro.link.label}
+        </a>
+      </PageOpening>
 
-      {sources.length > 0 ? (
-        <Section id="sources" aria-labelledby="sources-title" rule>
-          <div className="grid gap-x-10 gap-y-10 lg:grid-cols-12">
-            <div className="lg:col-span-4">
-              <h2 id="sources-title" className="type-h2">
-                {sourcesHeading.title}
-              </h2>
-              <p className="type-small mt-5 max-w-[20rem] text-fathom">{sourcesHeading.lede}</p>
-            </div>
-            <div className="lg:col-span-7 lg:col-start-6">
-              <SourceList sources={sources} />
-            </div>
+      <InLife />
+
+      <AtTheTime sources={sources} />
+
+      <Meanwhile />
+
+      <Section aria-labelledby="questions-title" className="pt-10 pb-10 sm:pt-12 sm:pb-12 lg:pt-16 lg:pb-16">
+        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <h2 id="questions-title" className="type-h2">
+              {questions.title}
+            </h2>
+            <TextLink href={questions.link.href} className="mt-6 inline-block font-medium">
+              {questions.link.label}
+            </TextLink>
           </div>
-        </Section>
-      ) : null}
+          <Faq
+            className="lg:col-span-7 lg:col-start-6"
+            items={questions.ask.flatMap((q) => question(q) ?? [])}
+            sources={sources}
+            basePath=""
+          />
+        </div>
+      </Section>
 
-      {/* Real, consented words from voices.ts; nothing at all while that list is empty. */}
-      <MemberVoices id="voices" title={voices.title} lede={voices.lede} limit={2} />
+      <MemberVoices title={voices.title} lede={voices.lede} />
 
-      <ClosingCall
-        title={closing.title}
-        body={closing.body}
-        action={closing.action}
-        secondary={closing.secondary}
-      />
+      <SourcesFold sources={sources} />
+
+      <ClosingCall {...closing} />
     </>
   );
 }

@@ -7,45 +7,49 @@ export type BtcQuote = {
   asOf: string;
 };
 
-async function fromMempool(): Promise<BtcQuote | null> {
+const WAIT = 4000;
+const WEEK = 60 * 60 * 24 * 7;
+
+async function fromMempool(): Promise<BtcQuote> {
   const response = await fetch("https://mempool.space/api/v1/prices", {
-    signal: AbortSignal.timeout(4000),
+    signal: AbortSignal.timeout(WAIT),
   });
-  if (!response.ok) return null;
-  const data: unknown = await response.json();
-  if (typeof data !== "object" || data === null) return null;
-  const { USD, time } = data as { USD?: unknown; time?: unknown };
-  if (typeof USD !== "number" || USD <= 0 || typeof time !== "number") return null;
-  return { usd: USD, asOf: new Date(time * 1000).toISOString().slice(0, 10) };
+  const data = (await response.json()) as { USD?: unknown; time?: unknown } | null;
+  if (!response.ok || typeof data?.USD !== "number" || data.USD <= 0 || typeof data.time !== "number") {
+    throw new Error("mempool.space gave no price");
+  }
+  return { usd: data.USD, asOf: new Date(data.time * 1000).toISOString().slice(0, 10) };
 }
 
-async function fromCoinbase(): Promise<BtcQuote | null> {
+async function fromCoinbase(): Promise<BtcQuote> {
   const response = await fetch("https://api.coinbase.com/v2/prices/BTC-USD/spot", {
-    signal: AbortSignal.timeout(4000),
+    signal: AbortSignal.timeout(WAIT),
   });
-  if (!response.ok) return null;
-  const data: unknown = await response.json();
-  const amount = Number((data as { data?: { amount?: string } })?.data?.amount);
-  if (!Number.isFinite(amount) || amount <= 0) return null;
+  const data = (await response.json()) as { data?: { amount?: string } } | null;
+  const amount = Number(data?.data?.amount);
+  if (!response.ok || !Number.isFinite(amount) || amount <= 0) {
+    throw new Error("Coinbase gave no price");
+  }
   return { usd: amount, asOf: new Date().toISOString().slice(0, 10) };
 }
 
 /**
  * An indicative Bitcoin price, read by the server (never by the visitor's
- * browser) and cached for about an hour. Returns null when no source answers;
- * the pages then simply say that Bitcoin is accepted.
+ * browser). Both sources are asked at once and the first price is taken, so
+ * one that is slow or down costs nothing. It is read again about once an hour,
+ * behind a visit: the page shows the day it was read, so nobody has to wait
+ * for a newer one. Returns null when no source answers: the pages then simply
+ * say that Bitcoin is accepted, and it is asked again within minutes.
  */
 export async function getBtcQuote(): Promise<BtcQuote | null> {
   "use cache";
-  cacheLife("hours");
 
-  for (const source of [fromMempool, fromCoinbase]) {
-    try {
-      const quote = await source();
-      if (quote) return quote;
-    } catch {
-      // Try the next source.
-    }
+  try {
+    const quote = await Promise.any([fromMempool(), fromCoinbase()]);
+    cacheLife({ stale: 300, revalidate: 60 * 60, expire: WEEK });
+    return quote;
+  } catch {
+    cacheLife({ stale: 300, revalidate: 60, expire: WEEK });
+    return null;
   }
-  return null;
 }

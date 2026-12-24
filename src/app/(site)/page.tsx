@@ -1,145 +1,127 @@
-import { DescentBand } from "@/components/site/DescentBand";
-import { EvidenceLedger } from "@/components/site/EvidenceLedger";
+import { GlassDescent } from "@/components/site/GlassDescent";
 import { Hero } from "@/components/site/Hero";
-import { ContinuitySection } from "@/components/site/home/ContinuitySection";
-import { FieldsSection } from "@/components/site/home/FieldsSection";
-import { HowItWorksSection } from "@/components/site/home/HowItWorksSection";
-import { LettersSection } from "@/components/site/home/LettersSection";
-import { LineageSection } from "@/components/site/home/LineageSection";
-import { LineSection } from "@/components/site/home/LineSection";
-import { SectionLinks } from "@/components/site/home/parts";
-import { QuestionsSection } from "@/components/site/home/QuestionsSection";
-import { LEDGER_LIMIT, homeSources } from "@/components/site/home/sources";
-import { SourcesSection } from "@/components/site/home/SourcesSection";
+import { BeginYourPlan } from "@/components/site/home/BeginYourPlan";
+import { EitherFuture } from "@/components/site/home/EitherFuture";
+import { HardQuestions } from "@/components/site/home/HardQuestions";
+import { OpenQuestion } from "@/components/site/home/OpenQuestion";
+import { HomeMarks } from "@/components/site/home/parts";
+import { homeSources } from "@/components/site/home/sources";
 import { MemberVoices } from "@/components/site/MemberVoices";
 import { ClosingCall, Disclosure } from "@/components/site/PageParts";
-import { AimTeasers } from "@/components/site/ResearchParts";
-import { TierLedger } from "@/components/site/TierLedger";
+import { Facts } from "@/components/site/Sections";
+import { SourcesFold } from "@/components/site/SourcesFold";
+import { Tiers } from "@/components/site/Tiers";
 import { Section, SectionHeading, TextLink } from "@/components/ui";
-import { membership, research, science, site } from "@/content";
+import { membership } from "@/content";
+import { home } from "@/content/site";
 import { pageMetadata } from "@/lib/site";
+import { beginLink } from "@/server/begin";
 
 export const metadata = pageMetadata({
   title: "Cryspar — Cryopreservation after legal death",
   description:
-    "Cryopreservation at −196 °C after legal death, gene-editing research and a legacy plan for the people you love. From US$1,000,000; Bitcoin accepted.",
+    "Cryspar keeps a person at −196\u00a0°C after legal death, in case medicine can one day do more, and puts a plan in place now for the people you love.",
   path: "/",
   absoluteTitle: true,
 });
 
+/** The descent, with each stage's sources numbered from the list at the foot of the page. */
+const stops = home.descent.stops.map((stop) => ({
+  ...stop,
+  marks: stop.sourceIds.map((id) => ({
+    id,
+    number: homeSources.findIndex((source) => source.id === id) + 1,
+  })),
+}));
+
 /*
- * The home page is one visit, told as one morning (strategy 3.2):
- * wonder (the hero); the reframe that makes hope reasonable (the moving line);
- * proof (the evidence); love, and a decision that holds either way (the two
- * futures a plan provides for); the whole path, so nothing about it is unknown
- * (how it works, in three parts), with its second part shown stage by stage
- * (the descent); momentum and Cryspar's own part (three fields, the research);
- * agency (letters forward); the words of members, once there are any; the
- * price, once the value is clear (membership); belonging (the lineage); the
- * hardest questions answered first (questions); the sources; and an end in
- * light (the closing).
- *
- * Dense sections carry a hairline above them. Airy ones, each with one idea
- * and room around it, do not.
- *
- * Every citation mark on the page is numbered from one list, `homeSources`,
- * shown at the foot of the page, so a number never stands for two sources.
+ * One visit to one shore. The page opens on the water; asks its question; goes
+ * below the surface once, where the visitor does it by hand; comes up to what
+ * has already happened, and to a family for whom the plan is good either way;
+ * offers the smaller step, then the price; answers the hard questions; and
+ * ends in light.
  */
 export default function HomePage() {
+  const { descent, facts, voices } = home;
+
   return (
     <>
       <Hero />
 
-      <LineSection />
+      <OpenQuestion />
 
-      <Section id="evidence" aria-labelledby="evidence-title" rule>
-        <SectionHeading id="evidence-title" title={science.evidence.title}>
-          {science.evidence.lede}
+      <GlassDescent
+        id="descent"
+        labelledBy="descent-title"
+        control={descent.control}
+        stops={stops}
+        after={
+          <TextLink href={descent.link.href} className="font-medium">
+            {descent.link.label}
+          </TextLink>
+        }
+      >
+        <h2 id="descent-title" className="type-h1">
+          {descent.title}
+        </h2>
+        <p className="type-lede mt-6 max-w-[30rem] text-white/92">
+          {descent.lede.map(({ text, sourceIds }) => (
+            <span key={text}>
+              {text}
+              {sourceIds ? <HomeMarks ids={sourceIds} /> : null}{" "}
+            </span>
+          ))}
+        </p>
+        <p className="mt-4 font-serif text-[1.25rem] leading-[1.4] font-light text-balance italic lg:text-[1.375rem]">
+          {descent.invite}
+        </p>
+      </GlassDescent>
+
+      <Section aria-labelledby="facts-title">
+        <SectionHeading id="facts-title" title={facts.title}>
+          {facts.lede}
         </SectionHeading>
         <div className="mt-14 lg:mt-20">
-          <EvidenceLedger
-            established={science.ledger.established}
-            frontier={science.ledger.frontier}
-            sources={homeSources}
-            basePath=""
-            limit={LEDGER_LIMIT}
-          />
+          <Facts large items={facts.items} sources={homeSources} />
         </div>
-        <p className="type-body mt-10">
-          <TextLink href={site.evidenceLink.href} className="font-medium">
-            {site.evidenceLink.label}
-          </TextLink>
+        <p className="type-body mt-10 flex flex-wrap gap-x-10 gap-y-3">
+          {facts.links.map(({ href, label }) => (
+            <TextLink key={href} href={href} className="font-medium">
+              {label}
+            </TextLink>
+          ))}
         </p>
       </Section>
 
-      <ContinuitySection />
+      <EitherFuture />
 
-      <HowItWorksSection />
+      <BeginYourPlan />
 
-      <DescentBand
-        title={site.descentHeading.title}
-        lede={site.descentHeading.lede}
-        stages={science.stages}
-        action={site.descentHeading.action}
-        body={site.descentHeading.body}
-      />
-
-      <FieldsSection />
-
-      <Section id="research" aria-labelledby="research-title" rule>
-        <SectionHeading id="research-title" title={site.researchHeading.title}>
-          {research.intro.lede}
+      <Section id="membership" aria-labelledby="membership-title" className="overflow-x-clip">
+        <SectionHeading id="membership-title" title={home.membership.title}>
+          {home.membership.lede}
         </SectionHeading>
         <div className="mt-14 lg:mt-20">
-          <AimTeasers aims={research.aims} />
+          <Tiers tiers={membership.tiers} short />
         </div>
-        <p className="type-body mt-10">
-          <TextLink href={site.researchHeading.link.href} className="font-medium">
-            {site.researchHeading.link.label}
-          </TextLink>
-        </p>
-      </Section>
-
-      <LettersSection />
-
-      {/*
-       * Testimonials, just before the prices: shown only once real members,
-       * families or advisers have given their words and written consent
-       * (src/content/voices.ts). Until then this renders nothing.
-       */}
-      <MemberVoices
-        limit={3}
-        title={site.voicesHeading.title}
-        lede={site.voicesHeading.lede}
-      />
-
-      <Section id="membership" aria-labelledby="membership-title" rule>
-        <SectionHeading id="membership-title" title={site.membershipHeading.title}>
-          {site.membershipHeading.lede}
-        </SectionHeading>
-        <div className="mt-14 lg:mt-20">
-          <TierLedger tiers={membership.tiers} compact />
-        </div>
-        {/*
-         * The terms, beside the prices, wherever the prices appear: the same
-         * statement and the same size as on /membership, never folded away.
-         */}
-        <div className="mt-8">
+        {/* The terms, beside the prices, wherever a price appears. */}
+        <div className="mt-14">
           <Disclosure>{membership.disclosure}</Disclosure>
         </div>
-        <SectionLinks
-          links={[site.membershipHeading.link, site.membershipHeading.examples]}
-          className="mt-10"
-        />
+        <p className="type-body mt-10">
+          <TextLink href={home.membership.link.href} className="font-medium">
+            {home.membership.link.label}
+          </TextLink>
+        </p>
       </Section>
 
-      <LineageSection />
+      <MemberVoices limit={3} title={voices.title} lede={voices.lede} />
 
-      <QuestionsSection />
+      <HardQuestions />
 
-      <SourcesSection />
+      <SourcesFold sources={homeSources} />
 
-      <ClosingCall secondary={site.closingSecondary} />
+      <ClosingCall secondary={beginLink()} />
     </>
   );
 }

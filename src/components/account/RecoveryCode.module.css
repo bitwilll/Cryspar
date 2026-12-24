@@ -1,0 +1,20 @@
+/*
+ * The printed page. It lies outside the page's own content (a portal in
+ * <body>) and is not shown on screen; when the browser prints, everything else
+ * steps aside for it.
+ */
+.sheet {
+  display: none;
+}
+
+@media print {
+  :global(body):has(> .sheet) > *:not(.sheet) {
+    display: none !important;
+  }
+
+  .sheet {
+    display: block;
+    padding: 12mm 6mm;
+    color: #000;
+  }
+}
