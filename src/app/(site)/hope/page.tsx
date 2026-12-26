@@ -36,7 +36,15 @@ export default function HopePage() {
         </TextLink>
       </PageOpening>
       <LineSection />
-      <Statement>{line.close}</Statement>
+      <Statement
+        after={
+          <TextLink href={line.link.href} className="font-medium">
+            {line.link.label}
+          </TextLink>
+        }
+      >
+        {line.close}
+      </Statement>
       <ColdSection />
       <NatureSection />
       <FrontierSection />

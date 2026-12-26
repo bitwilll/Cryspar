@@ -3,7 +3,7 @@ import { Strand } from "@/components/art/research/Strand";
 import { Glass } from "@/components/art/glass/Glass";
 import { Deep } from "@/components/site/Sections";
 import { SourceMarks } from "@/components/site/SourceMarks";
-import { Section, SectionHeading } from "@/components/ui";
+import { Section, SectionHeading, TextLink } from "@/components/ui";
 import { research } from "@/content";
 
 /** Citation marks that point to the sources at the foot of /research. */
@@ -96,6 +96,12 @@ export function FieldsSection() {
       <div className="mt-14 lg:mt-16">
         <FieldsChart fields={fields} mark={(ids) => <Marks ids={ids} />} />
       </div>
+      {/* Over the water that the chart ends in. */}
+      <p className="type-body relative mt-10">
+        <TextLink href={fields.link.href} className="font-medium">
+          {fields.link.label}
+        </TextLink>
+      </p>
     </Section>
   );
 }

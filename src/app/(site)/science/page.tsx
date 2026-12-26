@@ -148,6 +148,11 @@ export default function SciencePage() {
               <Marks ids={memory.drawing.sourceIds} />
             </figcaption>
             <p className="type-h2 mt-16 max-w-[24ch] lg:mt-20">{memory.close}</p>
+            <p className="type-body mt-7">
+              <TextLink href={memory.link.href} className="font-medium">
+                {memory.link.label}
+              </TextLink>
+            </p>
           </Container>
         </figure>
       </section>

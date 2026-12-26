@@ -244,7 +244,8 @@ function FirstPerson() {
       canSkip={!person.name.trim()}
       // Someone who is named already stays on the plan until that is taken back.
       skip={named ? "Name nobody for now" : undefined}
-      onSkip={named ? () => onward(dropPerson) : undefined}
+      // Also when no answer came: they may be on the list all the same.
+      onSkip={() => onward(dropPerson)}
       onContinue={() =>
         person.name.trim()
           ? onward(keepPerson)

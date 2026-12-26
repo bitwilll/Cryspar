@@ -12,6 +12,7 @@ import {
   type Result,
 } from "@/lib/account/model";
 import { withConfirmation } from "@/lib/account/passkey";
+import { line } from "@/lib/input";
 import {
   readBeginning,
   removePerson,
@@ -30,7 +31,9 @@ import {
  *
  * The page can also stay open while someone goes on in the portal or in
  * another window. isBehind() compares what is saved now with what was saved
- * from here, or was there when the page came.
+ * from here, or was there when the page came. The `saved` a hook is given is
+ * no measure for that: Next.js renews it on the way back to a page it kept,
+ * and nothing of what stands on that page.
  */
 
 export type Saving = "idle" | "saving" | "saved" | "failed";
@@ -122,10 +125,14 @@ export function useAnswers(saved: PlanAnswers, guess: string) {
 
 export type PersonDraft = Pick<Person, "name" | "role" | "phone" | "email">;
 const NOBODY: PersonDraft = { name: "", role: "family", phone: "", email: "" };
+/** What is asked about them here, the way the server keeps it. */
+const kept = ({ name, role, phone, email }: PersonDraft) =>
+  JSON.stringify([line(name, LIMITS.name), role, line(phone, LIMITS.phone), line(email, LIMITS.email)]);
 
 /**
  * Whoever is to be called first. Saved only when asked to: half a name is
- * nobody. `saved` is always the latest, because saving refreshes the page.
+ * nobody. The page gives them their id. It would hear one from the server late
+ * on a slow connection, or never, and then save the same person twice.
  */
 export function usePerson(saved: Person | null) {
   const [person, setPerson] = useState<PersonDraft>(() => {
@@ -134,46 +141,75 @@ export function usePerson(saved: Person | null) {
   });
   /** The name that is saved, which is the one the plan gives. */
   const [named, setNamed] = useState(person.name);
+  /** Whom these fields are about, once anything about them was sent. */
+  const id = useRef(saved?.id ?? null);
+  const latest = useRef(person);
+  /** The number and the address the server has from here, or may have: an answer can get lost. */
+  const given = useRef({ phone: person.phone, email: person.email });
   const changed = useRef(false);
+  const { sending, now } = useSaves();
 
   function describe(changes: Partial<PersonDraft>) {
-    setPerson((before) => ({ ...before, ...changes }));
+    latest.current = { ...latest.current, ...changes };
     changed.current = true;
+    setPerson(latest.current);
   }
 
-  async function keep(): Promise<Result<unknown>> {
-    // What stands here unchanged is saved, or was, and may be newer in the portal by now.
-    if (!changed.current) return DONE;
-    const { relationship = "", knows = false, id } = saved ?? {};
-    const result = await withConfirmation(async () => {
-      const draft = { ...person, relationship, knows, first: true };
-      const again = id ? await savePerson(draft, id) : null;
-      // Taken off the list in another window meanwhile: whoever stands here now is named anew.
-      return again && (again.ok || again.code !== "not-found") ? again : savePerson(draft);
-    });
+  async function send(): Promise<Result<unknown>> {
+    const about = latest.current;
+    const theirs = (id.current ??= crypto.randomUUID());
+    changed.current = false;
+    // Only what is asked here, and no blank that was never anything else: the portal may have filled it.
+    const phone = about.phone || given.current.phone;
+    const email = about.email || given.current.email;
+    const input = {
+      ...about,
+      phone: phone ? about.phone : undefined,
+      email: email ? about.email : undefined,
+      first: true,
+    };
+    // Taken off the list in another window meanwhile, whoever stands here is added again.
+    const result = await withConfirmation(() => savePerson(input, theirs, true));
     if (result.ok) {
-      setNamed(person.name.trim());
-      changed.current = false;
+      given.current = about;
+      setNamed(about.name.trim());
+    } else {
+      changed.current = true;
+      // What was refused for one of its fields did not get there.
+      if (!result.field) given.current = { phone, email };
     }
     return result;
   }
 
-  /** Takes them off the plan again. */
-  async function drop(): Promise<Result<unknown>> {
-    const { id } = saved ?? {};
-    const result = id ? await withConfirmation(() => removePerson(id)) : DONE;
+  /** Once more when they wrote on while the answer was on its way, or that would be left behind. */
+  async function sendAll(): Promise<Result<unknown>> {
+    const result = await send();
+    return result.ok && changed.current ? sendAll() : result;
+  }
+
+  // What stands here unchanged is saved, or was, and may be newer in the portal by now.
+  const keep = () => now(() => (changed.current ? sendAll() : null));
+
+  async function takeOff(): Promise<Result<unknown>> {
+    const theirs = id.current;
+    const result = theirs ? await withConfirmation(() => removePerson(theirs)) : DONE;
     if (!result.ok && result.code !== "not-found") return result;
+    id.current = null;
+    latest.current = NOBODY;
+    changed.current = false;
     setPerson(NOBODY);
     setNamed("");
-    changed.current = false;
     return DONE;
   }
 
-  /** Whether anything about them was written and not saved, if only a number so far. */
-  const touched = () => changed.current;
-  const pending = () => touched() && person.name.trim() !== "";
-  const isBehind = (latest: Person | null) => JSON.stringify(latest) !== JSON.stringify(saved);
-  return { person, named, describe, keep, drop, isBehind, touched, pending };
+  /** Takes them off the plan again, if anything about them was ever sent. */
+  const drop = () => now(() => (id.current ? takeOff() : null));
+
+  /** Whether anything about them is not saved yet. A number without a name is nobody's. */
+  const pending = () => sending.current || (changed.current && person.name.trim() !== "");
+  const isBehind = (there: Person | null) =>
+    (there?.id ?? null) !== id.current || (there !== null && kept(there) !== kept(latest.current));
+  return { person, named, describe, keep, drop, isBehind, pending };
 }
 
 export type LetterDraft = { to: LetterTo | null; toName: string; body: string };

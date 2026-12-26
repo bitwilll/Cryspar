@@ -123,6 +123,7 @@ export const hope: HopeContent = {
       },
     ],
     close: "A horizon is only as far as you can see from here.",
+    link: { href: "/science/spudcell", label: "Is death inevitable at all?" },
   },
 
   cold: {

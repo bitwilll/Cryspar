@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { newest } from "@/lib/newest";
 import { SeaScene } from "./SeaScene";
 
 /** How much of the scene is on screen when its sun begins to rise. */
@@ -23,7 +24,9 @@ export function SeaRise({ className, sunLift = 0.8, warmth = 0.7, ...scene }: Co
     if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let held = false;
     const observer = new IntersectionObserver(
-      ([{ intersectionRatio, boundingClientRect: { top } }]) => {
+      (entries) => {
+        const { intersectionRatio, boundingClientRect } = newest(entries);
+        const { top } = boundingClientRect;
         if (!held && top >= window.innerHeight) {
           held = true;
           setLow(true);

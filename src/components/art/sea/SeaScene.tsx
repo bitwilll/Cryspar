@@ -13,6 +13,7 @@ import { StandingSea } from "./StandingSea";
 const WIDEST: Partial<Record<GlassName, [number, number, number]>> = {
   "figure-dawn": [5.5, 8, 11],
   cell: [15, 31, 31],
+  "cell-dividing": [18, 37.5, 37.5],
   family: [18, 36.5, 37.5],
   helix: [10.5, 17.5, 17.5],
   "ice-and-glass": [22.5, 36.5, 53],

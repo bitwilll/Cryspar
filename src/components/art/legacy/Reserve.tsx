@@ -6,6 +6,7 @@ import { Container } from "@/components/ui";
 import type { LegacyContent } from "@/content/types";
 import { cn } from "@/lib/cn";
 import { useLive } from "@/lib/live";
+import { newest } from "@/lib/newest";
 import air from "./discs-air.webp";
 import under from "./discs-water.webp";
 import css from "./reserve.module.css";
@@ -64,8 +65,8 @@ export function Reserve({
     }
     node.dataset.tide = "low";
     const seen = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
+      (entries) => {
+        if (!newest(entries).isIntersecting) return;
         node.dataset.tide = "rising";
         seen.disconnect();
       },

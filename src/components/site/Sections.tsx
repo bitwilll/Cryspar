@@ -19,6 +19,9 @@ const WORDS_END = "(max(3rem, 50vw - 36rem) + 37.5rem)";
 /** The family stands in the middle of its picture, and fills a little more than half of it. */
 const FILLS: Partial<Record<GlassName, number>> = { family: 0.55 };
 
+/** How much of its width, from the left, an object leaves open above it for the flock. */
+const SKY: Partial<Record<GlassName, number>> = { "cell-dividing": 0.36 };
+
 /**
  * How large an object stands in an opening, and where its middle is, unless
  * the page says otherwise: as tall as the sky under the header allows, never
@@ -30,7 +33,7 @@ function standingRoom(name: GlassName, sunX: number) {
   return {
     tall: `min(50svh, 28.5rem, (100vw - 1rem - ${WORDS_END}) / ${breadth})`,
     middle: `max(${WORDS_END} + var(--object-tall) * ${breadth} / 2, 50% + min(24vw, 24rem))`,
-    flock: `calc(var(--object-x) - var(--object-tall) * ${breadth} / 2 - 9.25rem - ${sunX * 100}%)`,
+    flock: `calc(var(--object-x) - var(--object-tall) * ${breadth} * ${(0.5 - (SKY[name] ?? 0)).toFixed(2)} - 9.25rem - ${sunX * 100}%)`,
   };
 }
 
@@ -126,14 +129,15 @@ export function PageOpening({
   );
 }
 
-/** One sentence worth the whole width. At most one on a page. */
-export function Statement({ id, children }: { id?: string; children: ReactNode }) {
+/** One sentence worth the whole width. At most one on a page. `after` is where it leads, if it leads anywhere. */
+export function Statement({ id, after, children }: { id?: string; after?: ReactNode; children: ReactNode }) {
   return (
     <section id={id} className="py-24 sm:py-32 lg:py-44">
       <Container>
         <p className="max-w-[24ch] font-serif text-[clamp(2.125rem,1.3rem+3.4vw,4rem)] leading-[1.12] font-light tracking-[-0.02em] text-balance text-abyss">
           {children}
         </p>
+        {after ? <p className="type-lede mt-8 lg:mt-10">{after}</p> : null}
       </Container>
     </section>
   );
@@ -176,6 +180,7 @@ export function Split({
   glass,
   alt,
   side = "right",
+  adrift = false,
   className,
   children,
 }: {
@@ -183,6 +188,8 @@ export function Split({
   /** What the picture says, when it says something the words do not. */
   alt?: string;
   side?: "left" | "right";
+  /** For something that floats, and does not stand. */
+  adrift?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -201,7 +208,7 @@ export function Split({
           name={glass}
           alt={alt}
           sizes="(min-width: 64rem) 42rem, 26rem"
-          className="mx-auto max-h-[38rem] w-auto max-w-full"
+          className={cn("mx-auto max-h-[30rem] object-contain lg:max-h-[38rem]", adrift && "adrift")}
         />
       </div>
     </div>

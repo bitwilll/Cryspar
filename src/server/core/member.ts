@@ -289,17 +289,23 @@ export async function markPerson(
   });
 }
 
-/** Adds a person, or changes one when `id` is given. Returns false when there is no such person. */
+/**
+ * Adds a person, or changes one when `id` is given. False when there is no such person, unless `anew`
+ * says to add them under that id: then the same save can be sent twice, and there is still one of them.
+ * A `relationship`, `email`, `phone` or `knows` that is left out stays as it is saved.
+ */
 export async function savePerson(
   db: Database,
   userId: string,
   input: unknown,
   id: string | null = null,
+  anew = false,
 ): Promise<boolean> {
   const value = isRecord(input) ? input : {};
   const name = line(value.name, LIMITS.name);
-  const email = line(value.email, LIMITS.email);
-  const phone = line(value.phone, LIMITS.phone);
+  const given = (key: "relationship" | "email" | "phone") =>
+    value[key] === undefined ? null : line(value[key], LIMITS[key]);
+  const [relationship, email, phone] = [given("relationship"), given("email"), given("phone")];
   if (name.length < 2) throw new InputError("Please enter their name.", "name");
   if (phone && !isPhone(phone)) {
     throw new InputError("That phone number does not look complete.", "phone");
@@ -308,21 +314,22 @@ export async function savePerson(
     throw new InputError("That email address does not look complete.", "email");
   }
   const role = oneOf(value.role, PERSON_ROLES) ?? "family";
-  const relationship = line(value.relationship, LIMITS.relationship);
+  const knows = value.knows === undefined ? null : value.knows === true;
   const first = value.first === true;
-  const fields = [userId, name, role, relationship, email, phone, value.knows === true, first];
+  const fields = [userId, name, role, relationship, email, phone, knows, first];
 
   return db.transaction(async (tx) => {
     await oneAtATime(tx, userId);
     if (id) {
       const rows = await tx.query(
-        `update people set name = $2, role = $3, relationship = $4, email = $5, phone = $6,
-           knows = $7, is_first = $8, updated_at = now()
+        `update people set name = $2, role = $3, relationship = coalesce($4, relationship),
+           email = coalesce($5, email), phone = coalesce($6, phone), knows = coalesce($7, knows),
+           is_first = $8, updated_at = now()
          where user_id = $1 and id = $9 returning id`,
         [...fields, id],
       );
       if (rows.length === 1 && first) await makeRoomFor(tx, userId, id);
-      return rows.length === 1;
+      if (rows.length === 1 || !anew) return rows.length === 1;
     }
     const [{ count }] = await tx.query<{ count: number }>(
       "select count(*)::int as count from people where user_id = $1",
@@ -330,10 +337,14 @@ export async function savePerson(
     );
     if (count >= LIMITS.people) throw new InputError("Your list is full. Remove someone first.");
     const [added] = await tx.query<{ id: string }>(
-      `insert into people (user_id, name, role, relationship, email, phone, knows, is_first)
-       values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
-      fields,
+      `insert into people (user_id, name, role, relationship, email, phone, knows, is_first, id)
+       values ($1, $2, $3, coalesce($4, ''), coalesce($5, ''), coalesce($6, ''), coalesce($7, false),
+         $8, coalesce($9::uuid, gen_random_uuid()))
+       on conflict (id) do nothing returning id`,
+      [...fields, id],
     );
+    // Nobody is there under this id, and yet it is taken: by someone on another member's list.
+    if (!added) return false;
     if (first) await makeRoomFor(tx, userId, added.id);
     return true;
   });

@@ -307,6 +307,7 @@ export const science: ScienceContent = {
       caption: "Electrical activity of the brain as a person is cooled for surgery and rewarmed. A drawing, after Stecker 2001.",
       sourceIds: ["stecker-2001a", "stecker-2001b"],
     },
+    link: { href: "/science/spudcell", label: "What a man-made cell says about life itself" },
   },
 
   closing: {

@@ -42,12 +42,22 @@ npm run seed      # invented sample accounts; stop the dev server first
 
 ### Opening them on the live site
 
-Accounts are **closed on Vercel until the project has a database**. Until then the sign-in and sign-up pages say so, and links that would lead there lead to the tour.
+Accounts are **closed until the site is deployed with a database and with `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`**. Until then the sign-in and sign-up pages say so, links that would lead there lead to the tour, and the database is left alone.
 
-1. Connect a Postgres database to the Vercel project (Storage → Create Database, for example Neon), **for Production only**. Neon's dialog selects Preview as well; a preview would then work on members' data and change their tables. Leave “Credential Types” at “Long-lived secrets”, so that `DATABASE_URL` carries a password. Tables are created on the first visit.
-2. Add `ADMIN_SETUP_CODE` (`openssl rand -base64 24`) and `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` (`openssl rand -base64 32`), then redeploy.
+The database exists since December 25, 2026 and is connected to the Vercel project, so the key is the switch: **the first production deployment after it is set opens accounts**, whatever else it is for. In this order:
+
+1. Add `ADMIN_SETUP_CODE` (`openssl rand -base64 24`) and `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` (`openssl rand -base64 32`) to the project, for Production.
+2. Deploy. The build makes the tables.
 3. Create your own account at `/sign-up`, save the recovery code, then open `/admin/setup` and enter the setup code. This works once, while there is no owner.
 4. Remove `ADMIN_SETUP_CODE` again. Invite the rest of the team from `/admin/team`.
+
+### The database
+
+`cryspar-db` is a Postgres server at [Neon](https://neon.com), in Virginia like the site's functions, made and billed through Vercel (Storage). The site reads `DATABASE_URL`; the other settings that came with it are not used.
+
+- **For Production only.** A preview that is connected to it would work on members' data and change their tables.
+- **Its plan decides how far back you can go.** Neon's plans differ in how much history they keep, and in whether the database stops when a monthly allowance is used up. Before members rely on it, choose one that does not stop (in Vercel: Storage → `cryspar-db` → Settings → Change Configuration), then set the history to 7 days (in Neon's console: Settings → Postgres → History window).
+- **Being allowed to read a table is not enough to see its rows.** Row level security is on for each of them and no policy lets anyone in, so Neon's Data API, which answers over the web, has nothing to show. The site does not use it: switch it off (in Neon's console: Data API → Settings → Disable). The site's own role owns the tables and is not held back. Neither is a role made in Neon's console, so make none there. Any migration that adds a table has to do the same (`schema.ts`, migration 3), and a test finds the one that does not.
 
 ### How it works
 
@@ -69,6 +79,7 @@ House rules, also at the top of `types.ts`: never state or imply that revival wi
 
 - **Glass** (`src/components/art/glass/`): the figure, the stages of the procedure, the family, the objects. They are rendered with Blender from the scenes in `art/`, by code, so any of them can be made again: `/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P art/<scene>.py -- …` (each file's first lines say what it takes).
 - **Living water** (`src/components/art/sea/`): one sheet of water drawn with WebGL, with a still picture where that is missing. It stops off screen, in a hidden tab, with reduced motion and with the site's own pause button.
+- **Living cell** (`src/components/art/cell/`): SpudCell going through one life cycle, on `/science/spudcell`. `round.ts` says where everything is at each moment, `glass.ts` draws it with WebGL. Without WebGL or scripts, on a machine too slow for it, and on paper, four still pictures of the same drawing stand in.
 
 ## Configuration
 
@@ -78,20 +89,20 @@ Set these in the Vercel project (Settings → Environment Variables), then redep
 | --- | --- |
 | `DATABASE_URL` | The Postgres connection string. A connected Vercel store sets it. Without it, accounts are closed. |
 | `ADMIN_SETUP_CODE` | Lets the first owner open the admin portal, once: a long random value of at least 16 characters. Remove it afterwards. |
-| `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` | 32 random bytes in base64. Set it before accounts open (step 2 above) and never change it. Without it Next.js makes a new one now and then (after two weeks at the latest, and whenever a deployment is built without the build cache), and a page that was open during that deployment can no longer save: it asks for a reload. |
+| `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` | 32 random bytes in base64. Accounts stay closed on the live site until it is set (step 1 above); never change it afterwards. Without it Next.js makes a new one now and then (after two weeks at the latest, and whenever a deployment is built without the build cache), and a page that was open during that deployment can no longer save: it asks for a reload. |
 | `RESEND_API_KEY` | An API key from [Resend](https://resend.com), used to email each consultation request. A key with "Sending access" only is enough. Store it as a secret. |
 | `CONSULTATION_EMAIL_TO` | The inbox that receives consultation requests, and a notice when a member writes. Several addresses can be separated with commas. |
 | `CONSULTATION_EMAIL_FROM` | Optional. The sender, for example `Cryspar website <website@cryspar.com>`. Needs the domain verified in Resend. Use an address that is not one of the `CONSULTATION_EMAIL_TO` inboxes or an alias of them: Gmail ignores Reply-To on mail that appears to come from your own address. Defaults to Resend's test sender, which can only deliver to the Resend account's own address. |
 | `CONSULTATION_WEBHOOK_URL` | Optional. Also posts each request as JSON to this address (a CRM, an automation tool, a chat channel webhook). |
 | `NEXT_PUBLIC_SITE_URL` | Optional. Overrides the site's address, which on Vercel is `https://cryspar.com` (`src/lib/site.ts`). Passkeys belong to this domain: changing it later makes existing ones unusable. |
 
-**Consultation requests** go to every channel that is configured, and into the admin portal when there is a database. With none of these, the form is shown disabled and tells visitors nothing can be sent. What a visitor types is never written to a log.
+**Consultation requests** go to every channel that is configured, and into the admin portal once accounts are open. With none of these, the form is shown disabled and tells visitors nothing can be sent. What a visitor types is never written to a log.
 
-Emails are designed in `src/lib/email.ts`: one shared layout with a plain-text version of each. The request reaches Cryspar with the visitor's address as Reply-To; that address and the name are not verified. Only when `CONSULTATION_EMAIL_FROM` is set is a member told by email that the team has written to them, and the visitor sent an acknowledgement, which contains nothing they typed. An inbox gets at most one acknowledgement a day; they are counted in the database, so without one none is sent. The webhook body is `{ type, receivedAt, name, email, phone, country, interest, message, text }`.
+Emails are designed in `src/lib/email.ts`: one shared layout with a plain-text version of each. The request reaches Cryspar with the visitor's address as Reply-To; that address and the name are not verified. Only when `CONSULTATION_EMAIL_FROM` is set is a member told by email that the team has written to them, and the visitor sent an acknowledgement, which contains nothing they typed. An inbox gets at most one acknowledgement a day; they are counted in the database, so none is sent before accounts are open. The webhook body is `{ type, receivedAt, name, email, phone, country, interest, message, text }`.
 
 **Resend accepting an email is not proof it arrived.** A later bounce shows only in Resend's Emails view, so check it from time to time.
 
-**Rate limits** are counted in the database (`src/server/core/limits.ts`), so there are none until one is connected. Until then, add a Vercel Firewall rule for `POST /api/consultation`, for example 5 requests per 10 minutes per IP.
+**Rate limits** are counted in the database (`src/server/core/limits.ts`), so there are none until accounts are open. Until then, add a Vercel Firewall rule for `POST /api/consultation`, for example 5 requests per 10 minutes per IP.
 
 Search engines are only allowed on a real domain: on `localhost` and `*.vercel.app` every page is marked `noindex`. Security headers are set in `next.config.ts`.
 

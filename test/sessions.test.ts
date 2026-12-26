@@ -5,6 +5,7 @@ import { inboxOf } from "@/lib/input";
 import { allow, network, sweep, waitFor } from "@/server/core/limits";
 import { hash, newRecoveryCode, normalizeRecoveryCode, sameSecret } from "@/server/core/secrets";
 import * as sessions from "@/server/core/sessions";
+import { accountsOpen, databaseUrl } from "@/server/env";
 import { calledBy } from "@/lib/account/names";
 import { queryOf, safeNext } from "@/lib/account/routes";
 import { isEmail, isId, line, mailto, paragraph } from "@/lib/input";
@@ -21,6 +22,76 @@ test("migrations can run again, and at the same time, without harm", async () =>
   await Promise.all([migrate(db), migrate(db), migrate(db)]);
   const rows = await db.query("select version from schema_migrations");
   assert.equal(new Set(rows.map((row) => row.version)).size, rows.length);
+});
+
+test("another role reads nothing, even one that was given every right", async () => {
+  await person(db, { name: "Grace Hopper" });
+  const undo = new Error("undo");
+  await assert.rejects(
+    db.transaction(async (tx) => {
+      await tx.script(`create role stranger;
+        grant stranger to current_user with set true;
+        grant usage on schema public to stranger;
+        grant all on all tables in schema public to stranger;`);
+      const tables = await tx.query<{ name: string }>(
+        "select tablename as name from pg_tables where schemaname = 'public' order by 1",
+      );
+      assert.ok(tables.length > 15);
+      // An empty table shows nothing either way, so look at each one's setting too.
+      assert.deepEqual(
+        await tx.query("select tablename from pg_tables where schemaname = 'public' and not rowsecurity"),
+        [],
+      );
+      await tx.script("set local role stranger");
+      for (const { name } of tables) {
+        assert.deepEqual(await tx.query(`select * from ${name} limit 1`), [], `${name} can be read`);
+      }
+      throw undo;
+    }),
+    undo,
+  );
+  const [{ people }] = await db.query<{ people: number }>("select count(*)::int as people from users");
+  assert.ok(people > 0);
+});
+
+const SETTINGS = ["VERCEL", "DATABASE_URL", "POSTGRES_URL", "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY"] as const;
+
+/** What `read` says in an environment with these settings and none of the others. */
+function under<T>(settings: Partial<Record<(typeof SETTINGS)[number], string>>, read: () => T): T {
+  const before = { ...process.env };
+  try {
+    for (const name of SETTINGS) delete process.env[name];
+    Object.assign(process.env, settings);
+    return read();
+  } finally {
+    for (const name of SETTINGS) delete process.env[name];
+    Object.assign(process.env, before);
+  }
+}
+
+test("the database address asks for the server's certificate to be checked", () => {
+  const read = (DATABASE_URL: string) => under({ DATABASE_URL }, databaseUrl);
+  const at = "postgresql://ada:secret@db.example.com/site";
+  assert.equal(read(`${at}?sslmode=require`), `${at}?sslmode=verify-full`);
+  assert.equal(read(`${at}?channel_binding=require&sslmode=require`), `${at}?channel_binding=require&sslmode=verify-full`);
+  assert.equal(read(`${at}?sslmode=require&application_name=x`), `${at}?sslmode=verify-full&application_name=x`);
+  for (const chosen of [`${at}?sslmode=disable`, `${at}?uselibpqcompat=true&sslmode=require`]) {
+    assert.equal(read(chosen), chosen);
+  }
+  assert.equal(read("https://example.com/?sslmode=require"), null);
+});
+
+test("on the live site accounts wait for the database and for a key that lasts", () => {
+  const live = { VERCEL: "1" };
+  const DATABASE_URL = "postgresql://ada:secret@db.example.com/site";
+  const NEXT_SERVER_ACTIONS_ENCRYPTION_KEY = "a key";
+  assert.equal(under(live, accountsOpen), false);
+  assert.equal(under({ ...live, NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }, accountsOpen), false);
+  assert.equal(under({ ...live, DATABASE_URL }, accountsOpen), false);
+  assert.equal(under({ ...live, DATABASE_URL }, databaseUrl), null, "until then nothing is kept there either");
+  assert.equal(under({ ...live, DATABASE_URL, NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }, accountsOpen), true);
+  // A developer needs neither.
+  assert.equal(under({}, accountsOpen), true);
 });
 
 test("a session is found by its token, and the token itself is never stored", async () => {

@@ -215,4 +215,26 @@ alter table letters add column words int not null default 0;
 update letters set words = coalesce(array_length(regexp_split_to_array(btrim(body, E' \\t\\n\\r'), '\\s+'), 1), 0)
   where btrim(body, E' \\t\\n\\r') <> '';
 `,
+  /* 3: rows are for the site's own role, which owns the tables. Another one finds none without a policy, even
+   * where it may read the table: Neon's Data API, which answers over the web, comes with such roles.
+   * Repeat this in every migration that adds a table; a test looks for tables without it. */ `
+alter table schema_migrations enable row level security;
+alter table app_meta enable row level security;
+alter table users enable row level security;
+alter table passkeys enable row level security;
+alter table sessions enable row level security;
+alter table ceremonies enable row level security;
+alter table recovery_codes enable row level security;
+alter table plans enable row level security;
+alter table people enable row level security;
+alter table letters enable row level security;
+alter table milestones enable row level security;
+alter table documents enable row level security;
+alter table messages enable row level security;
+alter table consultations enable row level security;
+alter table voices enable row level security;
+alter table invites enable row level security;
+alter table audit enable row level security;
+alter table rate_limits enable row level security;
+`,
 ];

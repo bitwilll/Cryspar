@@ -15,6 +15,7 @@ import { questions as rawQuestions } from "./questions";
 import { research as rawResearch } from "./research";
 import { science as rawScience } from "./science";
 import { site as rawSite } from "./site";
+import { spudcell as rawSpudcell } from "./spudcell";
 import { theChoice as rawTheChoice } from "./the-choice";
 import { voices as rawVoices } from "./voices";
 
@@ -38,6 +39,7 @@ function polish<T>(value: T): T {
 export const site = polish(rawSite);
 export const science = polish(rawScience);
 export const research = polish(rawResearch);
+export const spudcell = polish(rawSpudcell);
 export const membership = polish(rawMembership);
 export const legacy = polish(rawLegacy);
 export const hope = polish(rawHope);

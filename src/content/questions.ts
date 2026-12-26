@@ -281,6 +281,14 @@ export const questions: QuestionsContent = {
           link: { href: "/hope#the-line", label: "See how far the line has moved" },
         },
         {
+          q: "Is death inevitable?",
+          a: "Perhaps not. “There is nothing in biology yet found that indicates the inevitability of death,” Richard Feynman said in 1964. Some animals do not seem to grow likelier to die as they age. Biologists still argue over whether aging can be avoided. The question is open.",
+          words:
+            "die dying disease cured cure aging ageing old age immortal immortality forever spudcell synthetic artificial cell man-made life",
+          sourceIds: ["feynman-1999", "schaible-2015", "nelson-masel-2017", "mitteldorf-fahy-2018"],
+          link: { href: "/science/spudcell", label: "What a man-made cell adds to the question" },
+        },
+        {
           q: "Isn’t it selfish?",
           a:
             theChoice.questions.items.find((item) => item.id === "selfish")?.a ??
@@ -430,6 +438,38 @@ export const questions: QuestionsContent = {
         "Exclusive: A record-breaking baby has been born from an embryo that’s over 30 years old",
       venue: "MIT Technology Review, July 29, 2025",
       url: "https://www.technologyreview.com/2025/07/29/1120769/exclusive-record-breaking-baby-born-embryo-over-30-years-old/",
+    },
+    {
+      id: "feynman-1999",
+      authors: "Feynman RP",
+      year: 1999,
+      title: "What is and what should be the role of scientific culture in modern society",
+      venue: "A lecture of 1964, in The Pleasure of Finding Things Out, Perseus Books",
+      url: "https://archive.org/details/pleasureoffindin00rich",
+    },
+    {
+      id: "schaible-2015",
+      authors: "Schaible R, Scheuerlein A, Dańko MJ, Gampe J, Martínez DE, Vaupel JW",
+      year: 2015,
+      title: "Constant mortality and fertility over age in Hydra",
+      venue: "Proceedings of the National Academy of Sciences 112(51):15701–15706",
+      url: "https://doi.org/10.1073/pnas.1521002112",
+    },
+    {
+      id: "nelson-masel-2017",
+      authors: "Nelson P, Masel J",
+      year: 2017,
+      title: "Intercellular competition and the inevitability of multicellular aging",
+      venue: "Proceedings of the National Academy of Sciences 114(49):12982–12987",
+      url: "https://doi.org/10.1073/pnas.1618854114",
+    },
+    {
+      id: "mitteldorf-fahy-2018",
+      authors: "Mitteldorf J, Fahy GM",
+      year: 2018,
+      title: "Questioning the inevitability of aging",
+      venue: "Proceedings of the National Academy of Sciences 115(4):E558",
+      url: "https://doi.org/10.1073/pnas.1720331115",
     },
     {
       id: "jinek-2012",

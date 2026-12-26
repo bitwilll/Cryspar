@@ -159,6 +159,7 @@ export const research: ResearchContent = {
         ],
       },
     ],
+    link: { href: "/science/spudcell", label: "Also worth watching: a cell built from parts" },
   },
 
   questions: {

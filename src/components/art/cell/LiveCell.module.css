@@ -1,0 +1,46 @@
+/* The live cell (LiveCell.tsx), and the still pictures that stand in for it. */
+
+.cell {
+  position: relative;
+  pointer-events: none;
+}
+
+.cell canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-calm);
+}
+
+.cell[data-drawn="live"] canvas {
+  opacity: 1;
+}
+
+.room {
+  position: absolute;
+  inset: 0;
+}
+
+.stills {
+  display: none;
+}
+
+.cell[data-drawn="still"] .stills {
+  display: contents;
+}
+
+.cell[data-drawn="still"] canvas {
+  display: none;
+}
+
+@media (scripting: none), print {
+  .cell canvas {
+    display: none;
+  }
+
+  .stills {
+    display: contents;
+  }
+}

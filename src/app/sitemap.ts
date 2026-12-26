@@ -8,6 +8,7 @@ const paths = [
   "/how-it-works",
   "/the-choice",
   "/science",
+  "/science/spudcell",
   "/research",
   "/membership",
   "/legacy",

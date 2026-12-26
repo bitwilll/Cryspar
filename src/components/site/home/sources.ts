@@ -18,6 +18,7 @@ const cited = [
   ...home.descent.lede.flatMap(({ sourceIds }) => sourceIds ?? []),
   ...home.descent.stops.flatMap(({ sourceIds }) => sourceIds),
   ...home.facts.items.flatMap(({ sourceIds }) => sourceIds),
+  ...home.life.sourceIds,
   ...homeQuestions.flatMap(({ sourceIds }) => sourceIds ?? []),
 ];
 

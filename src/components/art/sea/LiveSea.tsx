@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
+import { createSharpness } from "@/components/art/sharpness";
 import { cn } from "@/lib/cn";
 import { useStill } from "@/lib/motion";
+import { newest } from "@/lib/newest";
 import { createWater, type SeaTone, type Water } from "./water";
 
 /** A place on the water: `x` from left to right, `depth` from the horizon (0) to the viewer (1). */
@@ -42,11 +44,6 @@ type Sea = {
   pulse: (from?: SeaPoint) => void;
   stop: () => void;
 };
-
-/** Never more canvas pixels than this. */
-const MOST_PIXELS = 2_200_000;
-/** What the sheet falls back to, in order, on a machine that cannot keep up. */
-const SHARPNESS = [1, 0.8, 0.62, 0.48];
 
 const mix = (from: number, to: number, at: number) => from + (to - from) * at;
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
@@ -150,11 +147,7 @@ function startSea(host: HTMLElement, tone: SeaTone): Sea {
 
   /* ── Size and sharpness ── */
 
-  let sharpness = 0;
-  let settled = false;
-  let slowest = 0;
-  let waited = 0;
-  let count = -20;
+  const sharpness = createSharpness(measure);
 
   function measure() {
     width = host.clientWidth;
@@ -163,34 +156,9 @@ function startSea(host: HTMLElement, tone: SeaTone): Sea {
     const radius = parseFloat(getComputedStyle(host).getPropertyValue("--sun-r"));
     sunRadius = radius || clamp(width * 0.04, 30, 60);
     if (!water || !width || !height) return;
-    const fits = Math.min(ratio, 2, Math.sqrt(MOST_PIXELS / (width * height)));
-    water.resize(width, height, fits * SHARPNESS[sharpness]);
+    water.resize(width, height, sharpness.scale(width, height));
     // A canvas is cleared when it is resized, so draw at once.
     draw(performance.now());
-  }
-
-  /** Lowers the resolution when frames take longer than 20 ms, unless that turns out not to help. */
-  function watch(step: number) {
-    if (settled || step > 250) return;
-    count += 1;
-    if (count <= 0) return;
-    waited += step;
-    if (count < 45) return;
-    const mean = waited / count;
-    waited = 0;
-    count = -8;
-    if (mean <= 20) {
-      slowest = 0;
-    } else if (slowest && mean > slowest * 0.92) {
-      // A smaller sheet was no faster: the screen itself is slow, so give the sharpness back.
-      settled = true;
-      sharpness -= 1;
-      measure();
-    } else if (sharpness < SHARPNESS.length - 1) {
-      slowest = mean;
-      sharpness += 1;
-      measure();
-    }
   }
 
   /* ── Drawing ── */
@@ -210,7 +178,7 @@ function startSea(host: HTMLElement, tone: SeaTone): Sea {
     if (ratio !== window.devicePixelRatio) measure();
     settle(now, step);
     draw(now);
-    watch(step);
+    sharpness.watch(step);
   }
 
   /** Starts moving again, or draws the one frame that is needed. */
@@ -309,16 +277,16 @@ function startSea(host: HTMLElement, tone: SeaTone): Sea {
   size.observe(host);
 
   const approach = new IntersectionObserver(
-    ([entry]) => {
-      near = entry.isIntersecting;
+    (entries) => {
+      near = newest(entries).isIntersecting;
       begin();
     },
     { rootMargin: "240px 0px" },
   );
   approach.observe(host);
 
-  const arrival = new IntersectionObserver(([entry]) => {
-    onScreen = entry.isIntersecting;
+  const arrival = new IntersectionObserver((entries) => {
+    onScreen = newest(entries).isIntersecting;
     wake();
   });
   arrival.observe(host);

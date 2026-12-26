@@ -30,8 +30,9 @@ export const site = {
   /** Everything else worth reading: the footer’s Explore column, and the menu on small screens. */
   explore: [
     { href: "/research", label: "Research" },
-    { href: "/the-choice", label: "Making the choice" },
+    { href: "/science/spudcell", label: "Is death inevitable?" },
     { href: "/families", label: "For families" },
+    { href: "/the-choice", label: "Making the choice" },
     { href: "/questions", label: "All questions" },
     { href: "/about", label: "About Cryspar" },
   ],
@@ -187,6 +188,16 @@ export const home: HomeContent = {
     ],
   },
 
+  life: {
+    title: "What if death is a problem, and not a law?",
+    fact: "In 2026, for the first time, a cell built from parts that are not alive ran a complete life cycle.",
+    sourceIds: ["gaut-2026"],
+    thought: "If life needs no spark, only the right parts in the right places, then death may not be inevitable.",
+    scope: "Preprint, not yet peer reviewed",
+    alt: "A cell in clear glass at the moment it becomes two, with seven rings of DNA in each half.",
+    link: { href: "/science/spudcell", label: "What a man-made cell adds to the question" },
+  },
+
   futures: {
     title: "One plan, good in either future.",
     lede: "You do not have to be certain of tomorrow to be glad you arranged it.",
@@ -316,6 +327,14 @@ export const home: HomeContent = {
       title: "Resuscitation from accidental hypothermia of 13.7\u00a0°C with circulatory arrest",
       venue: "The Lancet 355(9201):375–376",
       url: "https://doi.org/10.1016/S0140-6736(00)01021-7",
+    },
+    {
+      id: "gaut-2026",
+      authors: "Gaut NJ, Deich C, Cash B, Hoog T, Engelhart AE, Adamala KP",
+      year: 2026,
+      title: "A chemically defined synthetic cell capable of growth and replication",
+      venue: "bioRxiv, July 2, 2026. Preprint, not yet peer reviewed",
+      url: "https://doi.org/10.64898/2026.07.01.735724",
     },
   ],
 };

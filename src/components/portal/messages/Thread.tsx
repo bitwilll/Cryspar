@@ -14,6 +14,7 @@ import { flushSync } from "react-dom";
 import { LIMITS, type Message } from "@/lib/account/model";
 import { keep as keepWords, readKept } from "@/lib/account/kept";
 import { cn } from "@/lib/cn";
+import { newest } from "@/lib/newest";
 import { type Problem, ProblemMessage } from "../actions";
 import { ActionButton, StatusMessage, useNotice, useOnHide } from "../controls";
 import { clockTime, dayName, isoDay, useTimeZone, useToday } from "./when";
@@ -162,9 +163,9 @@ export function Thread({
     const end = endRef.current;
     if (!lastUnread || !end) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer = new IntersectionObserver((entries) => {
       clearTimeout(timer);
-      if (entry.isIntersecting) timer = setTimeout(() => seen(lastUnread), 1000);
+      if (newest(entries).isIntersecting) timer = setTimeout(() => seen(lastUnread), 1000);
     });
     observer.observe(end);
     return () => {

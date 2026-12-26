@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { newest } from "@/lib/newest";
 
 /**
  * Keeps on itself, as data-reading, which of the items in it (data-reads) is
@@ -43,8 +44,8 @@ export function Reading({ className, children }: { className?: string; children:
     };
 
     // The page is only listened to while this is on screen.
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) window.addEventListener("scroll", soon, { passive: true });
+    const observer = new IntersectionObserver((entries) => {
+      if (newest(entries).isIntersecting) window.addEventListener("scroll", soon, { passive: true });
       else window.removeEventListener("scroll", soon);
       soon();
     });

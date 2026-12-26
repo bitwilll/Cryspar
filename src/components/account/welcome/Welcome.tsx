@@ -126,7 +126,6 @@ export function Welcome({
     keep: keepPerson,
     drop: dropPerson,
     isBehind: isBehindPerson,
-    touched: touchedPerson,
     pending: pendingPerson,
   } = usePerson(savedPerson);
   const [code, setCode] = useState<string | null>(null);
@@ -141,8 +140,6 @@ export function Welcome({
   );
   // The server does not know the reader's clock, so the day arrives with the browser.
   const since = useSyncExternalStore(never, () => dayOf(joinedAt), () => "");
-  /** The question that is showing now, for whatever was begun on an earlier one. */
-  const showing = useRef(start);
   /** When it appeared, as events tell the time. */
   const shownAt = useRef(0);
   /** Whether this page has been on screen before, and whether it is asking what is saved now. */
@@ -154,6 +151,7 @@ export function Welcome({
   const router = useRouter();
   useOnHide(async () => {
     setTrouble(null);
+    setBusy(false);
     await Promise.all([keep(), keepLetter(), pendingPerson() ? keepPerson() : null]);
     // Back shows a page as it was. The one they went to may not know of all this yet.
     router.refresh();
@@ -169,7 +167,6 @@ export function Welcome({
   function show(next: ScreenId) {
     const foot = () => scenery.current?.getBoundingClientRect().bottom ?? 0;
     const was = foot();
-    showing.current = next;
     flushSync(() => {
       setAt(next);
       setBehind((now) => Math.max(now, stepOf(next) - 1));
@@ -221,20 +218,24 @@ export function Welcome({
     void keepLetter();
   });
   // Closing the window over something that is not saved: the browser asks first, and meanwhile it is sent.
-  const onClose = useEffectEvent((event: BeforeUnloadEvent) => {
-    if (!pendingWords() && !pendingLetter() && !pendingPerson()) return;
-    void keep();
-    void keepLetter();
-    if (pendingPerson()) void keepPerson();
-    event.preventDefault();
+  // Not an Effect Event: Next.js may load the next page afresh in the middle of a render, where React refuses those.
+  const onClose = useRef<(event: BeforeUnloadEvent) => void>(undefined);
+  useEffect(() => {
+    onClose.current = (event) => {
+      if (!pendingWords() && !pendingLetter() && !pendingPerson()) return;
+      void keep();
+      void keepLetter();
+      if (pendingPerson()) void keepPerson();
+      event.preventDefault();
+    };
   });
   // From the first moment the address names the question that is showing, for a reload and for the way back.
   const onArrival = useEffectEvent(() => {
     if (screenInAddress() !== at) window.history.replaceState({}, "", addressOf(at));
   });
-  /** Whether nothing here would be lost if the page were loaded again. A code is shown only once. */
+  /** Whether nothing that counts would be lost if the page were loaded again. A code is shown only once. */
   const atRest = () =>
-    !begun && !busy && !code && !pendingWords() && !pendingLetter() && !touchedPerson();
+    !begun && !busy && !code && !pendingWords() && !pendingLetter() && !pendingPerson();
   const onNews = useEffectEvent((latest: Beginning) => {
     const behind =
       isBehindWords(latest.answers) ||
@@ -260,7 +261,7 @@ export function Welcome({
     const cameBack = () => onComeBack();
     const returned = () => onReturn();
     const left = () => onLeave();
-    const closing = (event: BeforeUnloadEvent) => onClose(event);
+    const closing = (event: BeforeUnloadEvent) => onClose.current?.(event);
     window.addEventListener("popstate", returned);
     window.addEventListener("beforeunload", closing);
     window.addEventListener("focus", cameBack);
@@ -287,13 +288,14 @@ export function Welcome({
 
   /**
    * Runs what has to arrive first. False when it did not, with the reason on
-   * the page, and when they have gone to another question in the meantime.
+   * the page, and when they have gone on in the meantime: to another question,
+   * or to another page, which keeps this one hidden. The address says so.
    */
   async function arrives(save: () => Promise<Result<unknown>>): Promise<boolean> {
     setTrouble(null);
     setBusy(true);
     const result = await save();
-    if (showing.current !== at) return false;
+    if (screenInAddress() !== at) return false;
     if (result.ok) return true;
     // Only the person has fields that can be refused, and they may have finished from a question after it.
     if (result.field && at !== "person") go("person");

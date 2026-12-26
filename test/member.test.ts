@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { before, test } from "node:test";
 import { EMPTY_ANSWERS, EMPTY_LEGACY, LIMITS, VOICE_CONSENT } from "@/lib/account/model";
 import { saveDocument, setMilestone } from "@/server/core/admin";
@@ -169,6 +170,48 @@ test("at most one person is called first", async () => {
   for (const phone of ["+46 8 555 0142", "(020) 7946-0018 ext. 4", "٠١٢ ٣٤٥ ٦٧٨"]) {
     await member.savePerson(db, ada.id, { name: "Lee", phone });
   }
+});
+
+test("the same person can be sent twice and is on the list once", async () => {
+  const [ada, eve] = [await person(db), await person(db)];
+  const jordan = { name: "Jordan", role: "family", first: true };
+  const list = async () => (await member.listPeople(db, ada.id)).map(({ id, name, first }) => [id, name, first]);
+  const id = randomUUID();
+  assert.equal(await member.savePerson(db, ada.id, jordan, id), false);
+  assert.ok(await member.savePerson(db, ada.id, jordan, id, true));
+  assert.ok(await member.savePerson(db, ada.id, { ...jordan, name: "Jordan Lind" }, id, true));
+  assert.deepEqual(await list(), [[id, "Jordan Lind", true]]);
+
+  // Nobody gets at someone on another member's list this way.
+  assert.equal(await member.savePerson(db, eve.id, { ...jordan, name: "Eve" }, id, true), false);
+  assert.deepEqual(await list(), [[id, "Jordan Lind", true]]);
+  assert.deepEqual(await member.listPeople(db, eve.id), []);
+
+  // Taken off the list in another window meanwhile, they are added again.
+  await member.removePerson(db, ada.id, id);
+  assert.ok(await member.savePerson(db, ada.id, jordan, id, true));
+  assert.deepEqual(await list(), [[id, "Jordan", true]]);
+});
+
+test("what is left out about someone stays as it is saved", async () => {
+  const ada = await person(db);
+  const people = () => member.listPeople(db, ada.id);
+  const rest = async () =>
+    (await people()).map(({ relationship, email, phone, knows }) => [relationship, email, phone, knows]);
+  const kim = { name: "Kim", role: "family", first: true };
+  const id = randomUUID();
+  assert.ok(await member.savePerson(db, ada.id, kim, id, true));
+  assert.deepEqual(await rest(), [["", "", "", false]]);
+
+  const told = { relationship: "Sister", email: "kim@example.com", phone: "+46 8 555 0142", knows: true };
+  await member.savePerson(db, ada.id, { ...kim, ...told }, id);
+  await member.savePerson(db, ada.id, { ...kim, name: "Kim Lind", email: "lind@example.com" }, id, true);
+  assert.deepEqual(await rest(), [["Sister", "lind@example.com", "+46 8 555 0142", true]]);
+  assert.equal((await people())[0].name, "Kim Lind");
+
+  // An empty answer is one.
+  await member.savePerson(db, ada.id, { ...kim, relationship: "", email: "", phone: "", knows: false }, id);
+  assert.deepEqual(await rest(), [["", "", "", false]]);
 });
 
 test("a mark on someone changes nothing else, and nobody loses theirs to a save that failed", async () => {

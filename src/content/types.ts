@@ -158,6 +158,7 @@ export type ScienceContent = {
     close: string;
     sourceIds: string[];
     drawing: { warm: string; cold: string; rewarmed: string; caption: string; sourceIds: string[] };
+    link: ScienceLink;
   };
   /** Passed to ClosingCall. */
   closing: { title: string; body: string; action: string; secondary: ScienceLink };
@@ -244,6 +245,8 @@ export type ResearchContent = {
     to: number;
     today: string;
     lanes: { id: string; name: string; points: ResearchPoint[] }[];
+    /** A field beside the three, on a page of its own. */
+    link: { href: string; label: string };
   };
   /** #questions. Exactly four. */
   questions: { anchor: string; title: string; lede: string; items: ResearchQuestion[] };
@@ -468,7 +471,7 @@ export type HopeKept = {
 export type HopeContent = {
   /** link: the text link beside the button, to the first moment. */
   intro: { title: string; lede: string; link: { href: string; label: string } };
-  /** #the-line. control: the slider's name. close: the one sentence after it, set across the page. */
+  /** #the-line. control: the slider's name. close: the one sentence after it, set across the page. link: the question it leads to. */
   line: {
     anchor: string;
     title: string;
@@ -476,6 +479,7 @@ export type HopeContent = {
     control: string;
     moments: HopeMoment[];
     close: string;
+    link: { href: string; label: string };
   };
   /** #the-cold. Smallest first. whole: how a person would compare, at the same scale. */
   cold: { anchor: string; title: string; lede: string; items: HopeKept[]; whole: string };
@@ -533,6 +537,73 @@ export type HopeContent = {
     lines: string[];
     link: { href: string; label: string };
   };
+  closing: { title: string; body: string };
+  /** In the order the page cites them. */
+  sources: Source[];
+};
+
+/* ───────────── SpudCell, and whether death is inevitable ───────────── */
+
+/** One claim or more, with its sources. A paragraph is made of these, so that each mark stands where its claim ends. */
+export type CitedText = { text: string; sourceIds?: string[] };
+
+/** /science/spudcell, an article: 700–950 words in all. */
+export type SpudcellContent = {
+  /** For search results and shared links. description: 110–160 characters. */
+  meta: { title: string; description: string };
+  /** note: when it was written, and that the work is a preprint. link: to the round on the same page. */
+  intro: {
+    title: string;
+    lede: string;
+    sourceIds: string[];
+    note: string;
+    link: { href: string; label: string };
+  };
+  /** Exactly four; each id has its picture. name: 1–4 words. text: up to 24 words. */
+  parts: {
+    title: string;
+    lede: string;
+    items: {
+      id: "wall" | "rings" | "enzymes" | "ribosome";
+      name: string;
+      text: string;
+      sourceIds: string[];
+    }[];
+  };
+  /**
+   * #one-round: the live cell (src/components/art/cell). Exactly four steps, in
+   * the order of STEPS in round.ts. text: up to 26 words. alt: what the still
+   * picture of the step shows. control: the slider's name. note: says that it
+   * is a drawing.
+   */
+  round: {
+    anchor: string;
+    title: string;
+    lede: string;
+    sourceIds: string[];
+    control: string;
+    play: string;
+    pause: string;
+    steps: { id: "feeds" | "grows" | "copies" | "divides"; title: string; text: string; alt: string }[];
+    note: string;
+  };
+  spark: { title: string; paragraphs: CitedText[][] };
+  /** One sentence, conditional, set across the page. */
+  statement: string;
+  /**
+   * The question in the reader's own words, never answered with yes. quote:
+   * who said it, the words, and what followed, told in ours. facts: oldest
+   * first, each a year and one sentence.
+   */
+  disease: {
+    title: string;
+    quote: { before: string; words: string; after: string; sourceIds: string[] };
+    text: string;
+    facts: { id: string; figure: string; text: string; scope?: string; sourceIds: string[] }[];
+    close: CitedText[];
+  };
+  you: { title: string; text: CitedText[]; alt: string; links: { href: string; label: string }[] };
+  /** Passed to ClosingCall. */
   closing: { title: string; body: string };
   /** In the order the page cites them. */
   sources: Source[];
@@ -992,6 +1063,19 @@ export type HomeContent = {
     link: HomeLink;
   };
   facts: { title: string; lede: string; items: HomeFact[]; links: HomeLink[] };
+  /**
+   * The way in to /science/spudcell: its question, the fact that raised it, and
+   * the thought between them, conditional. fact and thought: up to 40 words together.
+   */
+  life: {
+    title: string;
+    fact: string;
+    sourceIds: string[];
+    thought: string;
+    scope: string;
+    alt: string;
+    link: HomeLink;
+  };
   /** The two futures a plan is made for. Conditional, and never a wager. */
   futures: {
     title: string;

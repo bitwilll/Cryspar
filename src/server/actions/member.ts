@@ -94,10 +94,18 @@ export type PersonInput = {
   first: boolean;
 };
 
-export async function savePerson(input: PersonInput, id?: string): Promise<Result> {
+/**
+ * With `anew`, someone who is not on the list is added under this id. What onboarding does not ask,
+ * or was not told, it leaves out, and that stays as it is.
+ */
+export async function savePerson(
+  input: Pick<PersonInput, "name" | "role" | "first"> & Partial<PersonInput>,
+  id?: string,
+  anew = false,
+): Promise<Result> {
   return asMember(async ({ db, viewer }) => {
     if (id !== undefined && !isId(id)) return GONE;
-    if (!(await member.savePerson(db, viewer.id, input, id ?? null))) return GONE;
+    if (!(await member.savePerson(db, viewer.id, input, id ?? null, anew === true))) return GONE;
     refresh();
     return ok();
   });

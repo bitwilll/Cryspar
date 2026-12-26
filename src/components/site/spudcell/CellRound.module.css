@@ -1,0 +1,368 @@
+/*
+ * One round of the cell (CellRound.tsx): the cell, the scale it goes along,
+ * and the four steps under their stretches of it.
+ *
+ * On phones they stand one above the other. On wide screens the heading keeps
+ * to the upper left, and the cell has the rest of the water: its food drifts in
+ * from the edges of the window. All of it fits in one screen from 1366 by 700
+ * upwards. --at is the place on the round, 0 to 1.
+ */
+
+.round {
+  --bead: 2rem;
+  /* Leaves room for the scale under it, in a low window too. */
+  --stage: max(14rem, min(86vw, 26rem, 100svh - var(--header-h) - 5rem));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stage {
+  /* How far the cell keeps from each side of the water it may drift through. */
+  --top: 0.5rem;
+  --right: 1rem;
+  --bottom: 0.5rem;
+  --left: 1rem;
+  height: var(--stage);
+  margin: 1.5rem calc(50% - 50vw) 0.5rem;
+  mask-image: linear-gradient(transparent, #000 2rem calc(100% - 2rem), transparent);
+}
+
+.room {
+  inset: var(--top) var(--right) var(--bottom) var(--left);
+}
+
+/* A still picture, where the cell cannot be drawn: only the one that belongs to the step. */
+.picture {
+  display: none;
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+  width: calc(100% - var(--left) - var(--right));
+  height: calc(100% - var(--top) - var(--bottom));
+  object-fit: contain;
+}
+
+.picture[data-on] {
+  display: block;
+}
+
+/* ───────────── The scale ───────────── */
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  color: rgb(255 255 255 / 0.85);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+
+.play:hover {
+  color: #fff;
+  background-color: rgb(255 255 255 / 0.12);
+}
+
+.play svg {
+  width: 0.875rem;
+}
+
+.scale {
+  position: relative;
+  flex: 1;
+  height: 2.75rem;
+  /* When a step is chosen, the cell comes into view with it. */
+  scroll-margin-top: calc(var(--stage) + 0.5rem);
+}
+
+/* The bead cannot pass the ends of the slider, so the track stops half a bead short of them. */
+.track {
+  position: absolute;
+  inset: 0 calc(var(--bead) / 2);
+}
+
+.track span {
+  position: absolute;
+  top: calc(50% - 1px);
+  left: calc(var(--from) * 100% + 0.1875rem);
+  width: calc((var(--to) - var(--from)) * 100% - 0.375rem);
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(#fff, #fff) no-repeat rgb(255 255 255 / 0.32);
+  background-size: calc((var(--at, 0) - var(--from)) / (var(--to) - var(--from)) * 100%) 100%;
+}
+
+/* The real control, laid over what is drawn. */
+.slider {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  appearance: none;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.slider:active {
+  cursor: grabbing;
+}
+
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--bead);
+  height: 2.75rem;
+}
+
+.slider::-moz-range-thumb {
+  width: var(--bead);
+  height: 2.75rem;
+  border: 0;
+}
+
+/*
+ * The site's bead of glass with first light in it. Where the round closes it
+ * goes out at one end and comes up at the other.
+ */
+.bead {
+  position: absolute;
+  top: calc(50% - var(--bead) / 2);
+  left: calc(var(--at, 0) * (100% - var(--bead)));
+  width: var(--bead);
+  height: var(--bead);
+  border: 1px solid rgb(255 255 255 / 0.8);
+  border-radius: 50%;
+  background: radial-gradient(
+      closest-side,
+      #fffdf6 0 24%,
+      #ffe8b8 40%,
+      rgb(255 226 170 / 0.5) 56%,
+      rgb(147 190 214 / 0.55) 82%,
+      rgb(217 238 250 / 0.75) 100%
+    )
+    #14506f;
+  box-shadow: 0 0 2rem 0.25rem rgb(255 224 168 / 0.42);
+  opacity: calc(0.25 + min(var(--at, 0), 1 - var(--at, 0)) * 60);
+  pointer-events: none;
+  transition: box-shadow 0.25s var(--ease-calm);
+}
+
+.slider:is(:hover, :active) + .bead {
+  box-shadow: 0 0 2.5rem 0.625rem rgb(255 224 168 / 0.6);
+}
+
+.slider:focus-visible + .bead {
+  opacity: 1;
+  /* Seen only where the system sets the colors, which draws no shadows. */
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  box-shadow:
+    0 0 0 3px var(--color-abyss),
+    0 0 0 5px #fff,
+    0 0 2.5rem 0.625rem rgb(255 224 168 / 0.6);
+}
+
+/* ───────────── The four steps ───────────── */
+
+.steps {
+  display: grid;
+  row-gap: 1.125rem;
+  margin-top: 1.25rem;
+}
+
+.steps li {
+  color: rgb(255 255 255 / 0.74);
+  transition: color 0.5s var(--ease-calm);
+}
+
+.steps li[data-on] {
+  color: #fff;
+}
+
+.steps button {
+  position: relative;
+  padding-block: 0.25rem;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  text-align: left;
+}
+
+/* Easier to hit than its letters are tall. */
+.steps button::after {
+  content: "";
+  position: absolute;
+  inset: -0.25rem -0.75rem;
+}
+
+.steps button:hover {
+  color: #fff;
+}
+
+.steps p {
+  max-width: 34rem;
+  margin-top: 0.125rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.note {
+  margin-top: 1.75rem;
+}
+
+/* ───────────── Where the system sets the colors ───────────── */
+
+@media (forced-colors: active) {
+  .play {
+    border: 1px solid;
+  }
+
+  .track span {
+    forced-color-adjust: none;
+    background-color: GrayText;
+    background-image: linear-gradient(Highlight, Highlight);
+  }
+}
+
+/* ───────────── Wider ───────────── */
+
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .steps {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 2.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .round {
+    /* What the header, the scale and the longest of the texts leave of the window. */
+    --stage: clamp(24rem, 100svh - 20.5rem, 46rem);
+  }
+
+  /* The heading and the water share the first row. */
+  .intro {
+    z-index: 1;
+    grid-area: 1 / 1;
+    max-width: 21rem;
+  }
+
+  .stage {
+    --above: calc(var(--header-h) + 1.75rem);
+    --top: calc(var(--above) - 0.5rem);
+    --right: 2%;
+    --bottom: 1rem;
+    --left: 18%;
+    grid-area: 1 / 1;
+    margin-block: calc(var(--above) * -1) 0;
+    /* Nothing drifts behind the words, and nothing is cut off by the surface or the scale. */
+    mask-image: linear-gradient(90deg, transparent 26%, #000 38%), linear-gradient(transparent, #000 4rem calc(100% - 3rem), transparent);
+    mask-composite: intersect;
+  }
+
+  .scale {
+    margin-inline: calc(var(--bead) / -2) calc(var(--bead) / -2);
+    /* The water begins above the header's lower edge, the cell well below it. */
+    scroll-margin-top: calc(var(--stage) - var(--header-h) - 3rem);
+  }
+
+  .controls {
+    display: block;
+    position: relative;
+  }
+
+  .play {
+    position: absolute;
+    z-index: 1;
+    right: 0;
+    bottom: calc(100% + 0.25rem);
+  }
+
+  .steps {
+    /* As long as each step lasts. */
+    grid-template-columns: 26fr 20fr 22fr 32fr;
+    margin-top: 0.75rem;
+  }
+
+  .steps li {
+    padding-right: 1.75rem;
+  }
+
+  .steps li:last-child {
+    padding-right: 0;
+  }
+
+  .steps p {
+    margin-top: 0.375rem;
+    font-size: 1.0625rem;
+  }
+}
+
+/* ───────────── Without scripts, and on paper ───────────── */
+
+@media (scripting: none), print {
+  .controls,
+  .room {
+    display: none;
+  }
+
+  .stage {
+    display: grid;
+    grid-area: auto;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    height: auto;
+    margin: 2rem 0;
+    mask-image: none;
+  }
+
+  .picture,
+  .picture[data-on] {
+    display: block;
+    position: static;
+    width: 100%;
+    height: auto;
+  }
+
+  .intro {
+    grid-area: auto;
+    max-width: none;
+  }
+
+  .steps li {
+    color: inherit;
+  }
+}
+
+@media (scripting: none) and (min-width: 64rem) {
+  .stage,
+  .steps {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* With the site's own pause on, or no motion wanted, there is nothing to start or stop here. */
+:global(html[data-still]) .play {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play {
+    display: none;
+  }
+
+  .steps li {
+    transition: none;
+  }
+}

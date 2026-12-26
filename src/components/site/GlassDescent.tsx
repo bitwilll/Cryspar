@@ -19,6 +19,7 @@ import { cn } from "@/lib/cn";
 import { formatTemperature } from "@/lib/format";
 import { useLive } from "@/lib/live";
 import { useStill } from "@/lib/motion";
+import { newest } from "@/lib/newest";
 import { useScrollPast } from "@/lib/slide";
 import css from "./GlassDescent.module.css";
 
@@ -295,10 +296,10 @@ export function GlassDescent({
     if (!node || still || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let wait = 0;
     const seen = new IntersectionObserver(
-      ([entry]) => {
+      (entries) => {
         window.clearTimeout(wait);
         if (touched.current) seen.disconnect();
-        else if (entry.isIntersecting) {
+        else if (newest(entries).isIntersecting) {
           wait = window.setTimeout(() => {
             seen.disconnect();
             if (touched.current) return;

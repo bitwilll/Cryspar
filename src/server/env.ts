@@ -8,20 +8,31 @@ import { siteUrl } from "@/lib/site";
  * DATABASE_URL       A Postgres connection string. Without it, accounts are
  *                    closed on Vercel, and on a developer's machine an
  *                    embedded Postgres in .data/ is used instead.
+ * NEXT_SERVER_ACTIONS_ENCRYPTION_KEY
+ *                    Next.js reads it itself. On Vercel accounts wait for it
+ *                    too, and the database is left alone until then: without
+ *                    it, a page that is open during a deployment cannot save.
  * ADMIN_SETUP_CODE   Lets the first owner open the admin portal, once. Use a
  *                    long random value and remove it afterwards.
  */
 
-export function databaseUrl(): string | null {
-  const value = (process.env.DATABASE_URL || process.env.POSTGRES_URL || "").trim();
-  return /^postgres(ql)?:\/\//.test(value) ? value : null;
-}
+const onVercel = () => Boolean(process.env.VERCEL);
 
-const onVercel = Boolean(process.env.VERCEL);
+/** The database's address, or null when this deployment uses none. */
+export function databaseUrl(): string | null {
+  if (onVercel() && !process.env.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY) return null;
+  const value = (process.env.DATABASE_URL || process.env.POSTGRES_URL || "").trim();
+  if (!/^postgres(ql)?:\/\//.test(value)) return null;
+  // Hosts write sslmode=require. pg still checks the server's certificate then, and has announced
+  // that its next major version will not: ask for the check by name. An address that asks for
+  // libpq's reading of it means what it says.
+  if (/[?&]uselibpqcompat=true(?=&|$)/.test(value)) return value;
+  return value.replace(/([?&]sslmode=)require(?=&|$)/, "$1verify-full");
+}
 
 /** True when people can create accounts on this deployment. Reads only the environment. */
 export function accountsOpen(): boolean {
-  return databaseUrl() !== null || !onVercel;
+  return databaseUrl() !== null || !onVercel();
 }
 
 /** True when a consultation request has somewhere to go: an inbox, a webhook or the admin portal. */
@@ -50,7 +61,7 @@ export function authSite(host: string | null): AuthSite {
   if (process.env.VERCEL_ENV === "preview") {
     const preview = process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL;
     if (preview) origin = `https://${preview}`;
-  } else if (!onVercel && host && /^localhost(:\d+)?$/.test(host)) {
+  } else if (!onVercel() && host && /^localhost(:\d+)?$/.test(host)) {
     origin = `http://${host}`;
   }
   return { name: "Cryspar", id: new URL(origin).hostname, origin };
@@ -58,5 +69,5 @@ export function authSite(host: string | null): AuthSite {
 
 /** Cookies are marked Secure everywhere except on plain-http localhost. */
 export function secureCookies(): boolean {
-  return onVercel || siteUrl.startsWith("https://");
+  return onVercel() || siteUrl.startsWith("https://");
 }

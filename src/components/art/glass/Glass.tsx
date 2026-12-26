@@ -1,11 +1,16 @@
 import Image, { type StaticImageData } from "next/image";
 import { cn } from "@/lib/cn";
+import cellDividing from "./images/cell-dividing.webp";
 import cell from "./images/cell.webp";
 import family from "./images/family.webp";
 import figureDawn from "./images/figure-dawn.webp";
 import helix from "./images/helix.webp";
 import iceAndGlass from "./images/ice-and-glass.webp";
 import letter from "./images/letter.webp";
+import partEnzymes from "./images/part-enzymes.webp";
+import partRibosome from "./images/part-ribosome.webp";
+import partRings from "./images/part-rings.webp";
+import partWall from "./images/part-wall.webp";
 import passkey from "./images/passkey.webp";
 import stage0 from "./images/stage-0.webp";
 import stage10 from "./images/stage-10.webp";
@@ -28,9 +33,9 @@ import tierMeridian from "./images/tier-meridian.webp";
  * anyone. It stands still; no render pictures waking or return, and none is
  * a photograph of a Cryspar facility.
  *
- * `figure-dawn` and `family` end exactly at the soles, so the bottom edge of
- * the image can stand on a horizon. The five stages share one frame, so they
- * can be laid over each other and cross-faded.
+ * `figure-dawn`, `family` and `cell-dividing` end exactly where they touch the
+ * ground, so the bottom edge of the image can stand on a horizon. The five
+ * stages share one frame, so they can be laid over each other and cross-faded.
  */
 export const glass = {
   /** On pale sections. */
@@ -39,6 +44,11 @@ export const glass = {
   "ice-and-glass": iceAndGlass,
   helix,
   cell,
+  "cell-dividing": cellDividing,
+  "part-wall": partWall,
+  "part-rings": partRings,
+  "part-enzymes": partEnzymes,
+  "part-ribosome": partRibosome,
   letter,
   passkey,
   "tier-horizon": tierHorizon,
