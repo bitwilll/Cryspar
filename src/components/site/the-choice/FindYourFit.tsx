@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { lights } from "@/components/account/lights";
 import { Glass } from "@/components/art/glass/Glass";
 import { SeaScene } from "@/components/art/sea/SeaScene";
@@ -18,6 +18,7 @@ import {
   TRAVEL,
 } from "@/lib/account/model";
 import { cn } from "@/lib/cn";
+import { useEarly } from "@/lib/early";
 import styles from "./FindYourFit.module.css";
 
 function Choice({
@@ -39,6 +40,7 @@ function Choice({
         type={type}
         name={name}
         checked={checked}
+        autoComplete="off"
         onChange={(event) => onChange(event.target.checked)}
       />
       <span className={styles.mark} aria-hidden="true" />
@@ -77,6 +79,9 @@ export function FindYourFit({
   const [reasons, setReasons] = useState<ReadonlyArray<ReasonId>>([]);
   const [whom, setWhom] = useState<ForWhom | null>(null);
   const [travel, setTravel] = useState<Travel | null>(null);
+  const part = useRef<HTMLElement>(null);
+  // What was chosen before the page was awake is heard as well. No browser brings back older answers here.
+  useEarly(part);
 
   // Next keeps a page one has left. These answers go with whoever gave them, as the page promises.
   useLayoutEffect(
@@ -94,7 +99,7 @@ export function FindYourFit({
   const answered = [reasons.length > 0, whom !== null, travel !== null].filter(Boolean).length;
 
   return (
-    <section id="what-matters" aria-labelledby="fit-title" className={styles.shore}>
+    <section ref={part} id="what-matters" aria-labelledby="fit-title" className={styles.shore}>
       <SeaScene
         className={styles.scene}
         sunX={0.79}

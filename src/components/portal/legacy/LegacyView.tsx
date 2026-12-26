@@ -6,6 +6,7 @@ import { legacy as content } from "@/content/legacy";
 import { isEmpty } from "@/lib/account/legacy";
 import { type LegacyDraft, LIMITS, type Person } from "@/lib/account/model";
 import { cn } from "@/lib/cn";
+import { useLive } from "@/lib/live";
 import { useScrollPast } from "@/lib/slide";
 import { Field, inputStyles, Lit, pageStyles, RoomLeft } from "../controls";
 import { PageHeader, PartHeader } from "../primitives";
@@ -42,6 +43,8 @@ export function LegacyView({
   const { draft, change, saving, flush, choice, sharesWait } = useDraft(legacy, updatedAt);
   /** The part changed last. Whether it is saved is said there. */
   const [part, setPart] = useState<Part | null>(null);
+  // What is typed before the page is awake would be lost, so until then it can only be read.
+  const live = useLive();
   const id = useId();
   const { reserveShare, heirs, fallback, holdsBitcoin, notes } = draft;
 
@@ -105,6 +108,7 @@ export function LegacyView({
                   type="text"
                   autoComplete="off"
                   maxLength={FALLBACK}
+                  readOnly={!live}
                   placeholder="A charity, a grandchild, the town library"
                   value={fallback}
                   onChange={(event) => set("reserve", { fallback: event.target.value })}
@@ -145,6 +149,7 @@ export function LegacyView({
               id={`${id}-notes`}
               value={notes}
               maxLength={LIMITS.note}
+              readOnly={!live}
               onChange={(event) => set("notes", { notes: event.target.value })}
               aria-describedby={`${id}-room`}
               className={cn(inputStyles, pageStyles, "min-h-36")}

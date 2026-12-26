@@ -1,15 +1,13 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import { LIMITS } from "@/lib/account/model";
 import { cn } from "@/lib/cn";
+import { useLive } from "@/lib/live";
 import { useIsTour, usePortalActions } from "../actions";
 import { inputStyles, pageStyles, RoomLeft } from "../controls";
 import { PartHeader } from "../primitives";
 import { SaveNote } from "../saving/SaveNote";
 import { useKept } from "../saving/useKept";
-
-const never = () => () => {};
 
 /** What they would like to happen, in their own words. Saved while they write. */
 export function Wishes({ wishes, updatedAt }: { wishes: string; updatedAt: string }) {
@@ -17,7 +15,7 @@ export function Wishes({ wishes, updatedAt }: { wishes: string; updatedAt: strin
   const tour = useIsTour();
   const { value: text, change, saving, flush, choice } = useKept(wishes, updatedAt, saveWishes);
   // Words typed before the page has woken up would be lost, so until then the field can only be read.
-  const awake = useSyncExternalStore(never, () => true, () => false);
+  const live = useLive();
 
   return (
     <section id="wishes" aria-labelledby="wishes-title" className="mt-20 scroll-mt-10 lg:mt-28">
@@ -31,7 +29,7 @@ export function Wishes({ wishes, updatedAt }: { wishes: string; updatedAt: strin
         aria-labelledby="wishes-title"
         aria-describedby="wishes-about wishes-room"
         maxLength={LIMITS.wishes}
-        readOnly={!awake}
+        readOnly={!live}
         value={text}
         onChange={(event) => change(event.target.value)}
         onBlur={flush}

@@ -190,6 +190,35 @@
 .figure {
   font-size: clamp(3.25rem, 14vw, 3.75rem);
   line-height: 1;
+  white-space: nowrap;
+}
+
+/* "100%" has to end before the narrowest phones do. */
+@media (max-width: 23rem) {
+  .figure {
+    font-size: 2.75rem;
+  }
+}
+
+/* A phone page that has been enlarged: at 125% a phone of 390 px is one of 312 px. */
+@media (max-width: 19.65rem) {
+  .reserve {
+    --tall: 13rem;
+    --gap: 1.25rem;
+  }
+
+  /* The figure rises as far as these words with the water at its highest. */
+  .scene {
+    margin-top: 8.25rem;
+  }
+
+  .whole {
+    bottom: calc(100% + 3.25rem);
+  }
+
+  .figure {
+    font-size: 2.25rem;
+  }
 }
 
 /* What is said at either end of the scale. On phones it has the width of the page, under the glass. */

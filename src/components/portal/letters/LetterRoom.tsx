@@ -10,6 +10,7 @@ import { Button } from "@/components/ui";
 import { type Letter, LETTER_TO, LIMITS, type Result } from "@/lib/account/model";
 import { cn } from "@/lib/cn";
 import { formatDay } from "@/lib/format";
+import { useLive } from "@/lib/live";
 import { NOT_SAVED, ProblemMessage, useAction, useIsTour, usePortalActions } from "../actions";
 import { ActionButton, ConfirmButton, Dialog, StatusMessage, useNotice } from "../controls";
 import { isoDay, useTimeZone } from "../messages/when";
@@ -408,7 +409,8 @@ const Printed = memo(function Printed({ text }: { text: LetterText }) {
 /**
  * A text box as tall as its words, and without a frame. The words lie in it
  * once more, unseen, and give it its height, so nothing is measured and
- * nothing jumps. `children` lie under what is typed.
+ * nothing jumps. `children` lie under what is typed. Until the page is awake
+ * it can only be read: what was typed before that would be lost.
  */
 function Sheet({
   value,
@@ -416,6 +418,7 @@ function Sheet({
   children,
   ...props
 }: Omit<ComponentProps<"textarea">, "value"> & { value: string; children?: ReactNode }) {
+  const live = useLive();
   return (
     <div
       data-text={value}
@@ -427,6 +430,7 @@ function Sheet({
       {children}
       <textarea
         rows={1}
+        readOnly={!live}
         value={value}
         className="w-full resize-none overflow-hidden bg-transparent wrap-anywhere caret-tide outline-none placeholder:text-fathom/85"
         {...props}

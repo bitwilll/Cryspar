@@ -19,7 +19,8 @@ import { cn } from "@/lib/cn";
  *
  * Focus is always moved from the event handler that caused the change
  * (flushSync, then focus), never from an effect or a ref callback, so nothing
- * steals focus when a page is merely shown again.
+ * steals focus when a page is merely shown again. When it is an answer that
+ * moves it, it goes through moveFocus().
  */
 
 /**
@@ -36,6 +37,24 @@ export function useOnHide(onHide: () => void) {
       latest();
     };
   }, []);
+}
+
+/**
+ * Moves the focus to where someone goes on once an answer has come. The answer can take its time, and whoever is
+ * somewhere else by then stays there: the next letters they type would land in the wrong place. `from` is what had
+ * the focus when they asked, `within` the form or the part of the page they asked in. True when it moved.
+ */
+export function moveFocus(
+  to: HTMLElement | null | undefined,
+  { from, within, ...options }: FocusOptions & { from?: Element | null; within?: Element | null } = {},
+): boolean {
+  if (!to) return false;
+  const now = document.activeElement;
+  // On the page itself, or on a part of it that has this in it, they are nowhere in particular. Safari leaves
+  // them there whenever they press a button, so `from` is often the whole page, and being in it says nothing.
+  if (now && now !== from && !now.contains(to) && !within?.contains(now)) return false;
+  to.focus(options);
+  return true;
 }
 
 /* ───────────── Fields ───────────── */
@@ -77,7 +96,10 @@ export function Field({
   );
 }
 
-/** What is wrong with what a field says, right under it. Field has one of its own. */
+/**
+ * What is wrong with what a field says, right under it. It is also said aloud: whoever has gone on to another field
+ * by the time the answer comes keeps the focus there. Field has one of its own.
+ */
 export function FieldError({
   id,
   className,
@@ -88,7 +110,7 @@ export function FieldError({
   children?: string | null;
 }) {
   return children ? (
-    <p id={id} className={cn("type-small mt-1.5 text-pretty text-rose-ink", className)}>
+    <p id={id} role="alert" className={cn("type-small mt-1.5 scroll-my-4 text-pretty text-rose-ink", className)}>
       {children}
     </p>
   ) : null;
@@ -235,6 +257,8 @@ export function Lit({ className, ...props }: Omit<ComponentProps<"input">, "type
   return (
     <span className={cn("grid size-6 flex-none place-items-center", className ?? "relative")}>
       <input
+        // What is lit comes from the page, and never from what a browser remembers of an earlier visit.
+        autoComplete="off"
         {...props}
         className={cn(
           "peer absolute inset-0 cursor-pointer appearance-none rounded-full bg-white/90 ring-1 ring-inset ring-abyss/55 hover:ring-abyss/80",

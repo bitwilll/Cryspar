@@ -85,6 +85,21 @@
   background: var(--color-tide);
 }
 
+/* Narrow phones: the longest name and the longest word always fit their column. */
+@media (max-width: 23rem) {
+  .row {
+    column-gap: 0.5rem;
+  }
+
+  .name {
+    font-size: 4.8vw;
+  }
+
+  .value {
+    font-size: min(0.9375rem, 4.4vw);
+  }
+}
+
 .all {
   grid-column: span 3;
 }

@@ -32,8 +32,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <SiteHeader />
-      {/* A word longer than its line, as with very large text, breaks instead of leaving the screen. */}
-      <main id="content" className={cn(paper.page, "wrap-break-word")}>
+      <main id="content" className={cn(paper.page, "wrap-long-words")}>
         {children}
       </main>
       <SiteFooter />

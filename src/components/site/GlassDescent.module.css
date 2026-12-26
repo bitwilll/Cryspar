@@ -319,6 +319,26 @@
   margin-top: 1.75rem;
 }
 
+/* A phone page that has been enlarged: the words have its whole width, under the body. */
+@media (max-width: 19.49rem) {
+  .descent {
+    --tall: 14rem;
+    --number: 2.75rem;
+  }
+
+  .words {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin-right: 0;
+    padding-top: 1.25rem;
+  }
+
+  /* Or they would run into each other. */
+  .labels button > :first-child {
+    font-size: 0.75rem;
+  }
+}
+
 /* ───────────── Wider ───────────── */
 
 @media (min-width: 40rem) {

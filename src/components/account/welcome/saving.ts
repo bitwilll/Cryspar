@@ -12,7 +12,7 @@ import {
   type Result,
 } from "@/lib/account/model";
 import { withConfirmation } from "@/lib/account/passkey";
-import { line } from "@/lib/input";
+import { isEmail, isPhone, line } from "@/lib/input";
 import {
   readBeginning,
   removePerson,
@@ -144,22 +144,49 @@ const asSaved = ({ name, role, phone, email, relationship, knows }: PersonDraft)
   knows,
 });
 
+/** How someone leaves without pressing a button here: by a link to another page, or by turning to another window. */
+type Leaving = "page" | "window";
+
+/** One person, as far as this page knows about them. */
+type Called = {
+  /** Theirs from the first time anything about them is sent. */
+  id: string | null;
+  /** What is saved about them. Null as long as nothing is known to be. */
+  saved: PersonDraft | null;
+  /** Whether they were named for certain, and not only saved because the window went out of sight. */
+  settled: boolean;
+  /**
+   * The names they may stand under: the one last heard of, and each that was sent since without an answer. Somebody
+   * else can have been written over them in another window, and what is done here is not about whoever that is.
+   */
+  names: string[];
+  /** What was sent and never answered. It may have got there all the same. A refusal changes nothing. */
+  unanswered: Set<keyof PersonDraft>;
+};
+const nobody = (): Called => ({ id: null, saved: null, settled: false, names: [], unanswered: new Set() });
+
 /**
  * Whoever is to be called first. Saved only when asked to: half a name is
- * nobody. The page gives them their id. It would hear one from the server late
- * on a slow connection, or never, and then save the same person twice.
+ * nobody. But someone new is also saved when the window goes out of sight,
+ * because a phone may never bring it back. The page gives them their id. It
+ * would hear one from the server late on a slow connection, or never, and
+ * then save the same person twice.
+ *
+ * Whoever is to go and whoever is written next are two people from the moment
+ * the button is pressed. Nothing of the one, no number and no late answer,
+ * passes to the other.
  */
 export function usePerson(saved: Person | null) {
   const [person, setPerson] = useState(() => asSaved(saved ?? NOBODY));
   /** The name that is saved, which is the one the plan gives. */
   const [named, setNamed] = useState(person.name);
-  /** Whom these fields are about, once anything about them was sent. */
-  const id = useRef(saved?.id ?? null);
   const latest = useRef(person);
-  /** Whoever was saved from here, or was there when the page came, and what stood here about them. */
-  const known = useRef({ id: saved?.id ?? null, about: person });
-  /** What was sent and never answered. It may have got there all the same. */
-  const unanswered = useRef(new Set<keyof PersonDraft>());
+  /** Whom these fields are about. */
+  const who = useRef<Called>(
+    saved ? { ...nobody(), id: saved.id, saved: person, settled: true, names: [person.name] } : nobody(),
+  );
+  /** Whoever was to go and may still be on the list. */
+  const going = useRef<Called[]>([]);
   const { sending, now } = useSaves();
 
   function describe(changes: Partial<PersonDraft>) {
@@ -167,64 +194,119 @@ export function usePerson(saved: Person | null) {
     setPerson(latest.current);
   }
 
-  /** What was changed here and is not saved for certain. The rest may be newer in the portal by now. */
-  function changes(): Partial<PersonDraft> {
-    const changed: Partial<PersonDraft> = asSaved(latest.current);
+  /**
+   * What of all that is `written` was changed here and is not saved for certain. The rest may be newer in the portal
+   * by now. Whoever is `leaving` cannot be asked any more: without a name nobody is saved then, and half a number is
+   * left out and costs nobody the name beside it. In another window they may only be looking up a number, in the
+   * middle of a word. Whoever is named for certain is not changed by that.
+   */
+  function changes(written: PersonDraft, leaving?: Leaving): Partial<PersonDraft> {
+    const { saved, settled, names, unanswered } = who.current;
+    if (leaving && (!written.name || (leaving === "window" && settled))) return {};
+    const changed: Partial<PersonDraft> = { ...written };
     for (const key of ABOUT_THEM) {
-      if (changed[key] === known.current.about[key] && !unanswered.current.has(key)) delete changed[key];
+      if (written[key] === (saved ?? NOBODY)[key] && !unanswered.has(key)) delete changed[key];
+    }
+    // A part to play makes nobody, as long as nothing else is said about them.
+    if (!saved && Object.keys(changed).join() === "role") return {};
+    if (!leaving) return changed;
+    const renamed = "name" in changed && names.some((name) => name !== written.name);
+    for (const [key, isWhole] of [["phone", isPhone], ["email", isEmail]] as const) {
+      if (!changed[key] || isWhole(written[key])) continue;
+      // Under another name the old number does not stay either: it is not theirs.
+      if (renamed && (saved?.[key] || unanswered.has(key))) changed[key] = "";
+      else delete changed[key];
     }
     return changed;
   }
-  const unsent = () => Object.keys(changes()).length > 0;
+  const isNew = (written: PersonDraft, leaving?: Leaving) => Object.keys(changes(written, leaving)).length > 0;
 
-  async function send(): Promise<Result<unknown>> {
-    const about = asSaved(latest.current);
-    const changed = changes();
-    const theirs = (id.current ??= crypto.randomUUID());
+  async function send(written: PersonDraft, leaving?: Leaving): Promise<Result<unknown>> {
+    const them = who.current;
+    const changed = changes(written, leaving);
+    const sent = ABOUT_THEM.filter((key) => key in changed);
+    const about = { ...(them.saved ?? NOBODY), ...changed };
+    const id = (them.id ??= crypto.randomUUID());
+    // Whoever is named here is the first to call. More about someone who was named before leaves that as it is.
+    const first = them.saved === null || "name" in changed || undefined;
     // Taken off the list in another window meanwhile, whoever stands here is added again.
     const result = await withConfirmation(() =>
-      savePerson({ ...changed, first: true }, theirs, { ...about, first: true }),
+      savePerson({ ...changed, first }, id, { ...about, first }, them.names),
     );
     if (result.ok) {
-      known.current = { id: theirs, about };
-      unanswered.current.clear();
+      them.saved = about;
+      them.names = [about.name];
+      sent.forEach((key) => them.unanswered.delete(key));
       setNamed(about.name);
-    } else if (!result.field) {
-      // What was refused for one of its fields did not get there. Anything else may have.
-      for (const key of ABOUT_THEM) if (key in changed) unanswered.current.add(key);
+    } else if (result.code === undefined) {
+      them.names = [...new Set([...them.names, about.name])];
+      sent.forEach((key) => them.unanswered.add(key));
     }
     return result;
   }
 
-  /** Once more when they wrote on while the answer was on its way, or that would be left behind. */
-  async function sendAll(): Promise<Result<unknown>> {
-    const result = await send();
-    return result.ok && unsent() ? sendAll() : result;
+  /** From here on the fields are about somebody else. */
+  function partWith() {
+    if (who.current.id) going.current.push(who.current);
+    who.current = nobody();
   }
 
-  const keep = () => now(() => (unsent() ? sendAll() : null));
+  /** Takes everyone off the list who was to go. Without an answer they may still be on it, and it is tried again. */
+  async function letGo(): Promise<Result<unknown>> {
+    let result: Result<unknown> = DONE;
+    for (const { id, names } of [...going.current]) {
+      if (id) result = await withConfirmation(() => removePerson(id, names));
+      if (!result.ok && result.code !== "not-found") return result;
+      going.current = going.current.filter((them) => them.id !== id);
+    }
+    setNamed(who.current.saved?.name ?? "");
+    return result;
+  }
 
-  async function takeOff(): Promise<Result<unknown>> {
-    const theirs = id.current;
-    const result = theirs ? await withConfirmation(() => removePerson(theirs)) : DONE;
-    if (!result.ok && result.code !== "not-found") return result;
-    id.current = null;
+  /**
+   * Whether half a name was saved while the window was out of sight, and has been taken back since. Whoever stays
+   * is still asked whose number it is that stands here without one.
+   */
+  function takenBack({ name, phone, email }: PersonDraft, leaving?: Leaving): boolean {
+    if (who.current.settled || who.current.id === null || name) return false;
+    return leaving !== undefined || !(phone || email);
+  }
+
+  /**
+   * Saves what stands here at this moment. This can wait its turn, and the answer can be late. Whatever they come back
+   * to and write in the meantime is not finished yet, and is saved when they say so.
+   */
+  async function keep(leaving?: Leaving): Promise<Result<unknown>> {
+    const them = who.current;
+    const written = asSaved(latest.current);
+    const result = await now(() => {
+      // Whoever was meant has been taken back while this waited its turn, and whoever stands here now is not confirmed.
+      if (who.current !== them) return null;
+      if (takenBack(written, leaving)) partWith();
+      const rest = () => (isNew(written, leaving) ? send(written, leaving) : null);
+      if (going.current.length === 0) return rest();
+      // A list that has changed since is no reason to lose whoever is written here now.
+      return letGo().then((gone) => (gone.ok || gone.code === "not-found" ? (rest() ?? DONE) : gone));
+    });
+    if (result.ok && leaving !== "window") them.settled = them.saved !== null;
+    return result;
+  }
+
+  /** Takes them off the plan again, and whatever was written here without a name. */
+  function drop(): Promise<Result<unknown>> {
+    partWith();
     latest.current = NOBODY;
-    known.current = { id: null, about: NOBODY };
-    unanswered.current.clear();
     setPerson(NOBODY);
-    setNamed("");
-    return DONE;
+    return now(() => (going.current.length > 0 ? letGo() : null));
   }
 
-  /** Takes them off the plan again, if anything about them was ever sent. */
-  const drop = () => now(() => (id.current ? takeOff() : null));
-
-  /** Whether anything about them is not saved yet. A number without a name is nobody's. */
-  const pending = () => sending.current || (latest.current.name.trim() !== "" && unsent());
-  const isBehind = (there: Person | null) =>
-    (there?.id ?? null) !== known.current.id ||
-    (there !== null && ABOUT_THEM.some((key) => asSaved(there)[key] !== known.current.about[key]));
+  /** Whether anything that stands here is not saved yet, or anyone who was to go may still be there. */
+  const pending = () => sending.current || going.current.length > 0 || isNew(asSaved(latest.current));
+  function isBehind(there: Person | null): boolean {
+    const { id, saved } = who.current;
+    if (!there || !saved) return Boolean(there ?? saved);
+    return there.id !== id || ABOUT_THEM.some((key) => asSaved(there)[key] !== saved[key]);
+  }
   return { person, named, describe, keep, drop, isBehind, pending };
 }
 

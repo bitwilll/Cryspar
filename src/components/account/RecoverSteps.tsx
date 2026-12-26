@@ -4,18 +4,18 @@ import { type FormEvent, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useAction } from "@/components/portal/actions";
 import { useWhen } from "@/components/portal/account/words";
-import { ConfirmButton, Field, inputStyles, useOnHide } from "@/components/portal/controls";
+import { ConfirmButton, Field, inputStyles, moveFocus, useOnHide } from "@/components/portal/controls";
 import { cn } from "@/lib/cn";
 import { loadAfresh } from "@/lib/account/load";
 import type { PasskeyInfo } from "@/lib/account/model";
 import { recoverWithNewPasskey, removePasskey, withConfirmation } from "@/lib/account/passkey";
+import { useEarly } from "@/lib/early";
 import { confirmRecoverySaved, createRecoveryCode, redeemRecoveryCode } from "@/server/actions/auth";
 import { NoPasskeysHere } from "./AboutPasskeys";
 import { useArrive } from "./Entrance";
 import { FormProblem, Lede, MainButton, Title, Way, WayLink, Ways } from "./parts";
 import { RecoveryCode } from "./RecoveryCode";
 import { usePasskeysWork } from "./support";
-import { useEarly } from "./useEarly";
 
 /** Groups what is typed the way the code is printed. The server reads it however it is written. */
 function grouped(typed: string): string {
@@ -281,18 +281,15 @@ function SaveCode({
 
 /** The passkeys from before still open the account. Only the person knows which are truly gone. */
 function OlderPasskeys({ passkeys, home }: { passkeys: PasskeyInfo[]; home: string }) {
-  const when = useWhen();
   const [left, setLeft] = useState(passkeys);
   const top = useRef<HTMLDivElement>(null);
-  const { run, pending, problem } = useAction(async (id: string) => {
-    const result = await removePasskey(id);
-    if (result.ok) {
-      flushSync(() => setLeft((all) => all.filter((passkey) => passkey.id !== id)));
-      // The row with the button is gone, so focus moves to what stays.
-      top.current?.focus();
-    }
-    return result;
-  });
+
+  function removed(id: string) {
+    flushSync(() => setLeft((all) => all.filter((passkey) => passkey.id !== id)));
+    // The row with the button is gone, so focus moves to what stays.
+    moveFocus(top.current);
+  }
+
   return (
     <>
       <div ref={top} tabIndex={-1} className="outline-none">
@@ -314,33 +311,41 @@ function OlderPasskeys({ passkeys, home }: { passkeys: PasskeyInfo[]; home: stri
       {left.length > 0 ? (
         <ul className="mt-8 border-b border-abyss/12" aria-label="Your older passkeys">
           {left.map((passkey) => (
-            <li
-              key={passkey.id}
-              className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-abyss/12 py-4"
-            >
-              <div className="min-w-0 flex-1 basis-52">
-                <p className="type-h4 text-abyss wrap-anywhere">{passkey.label}</p>
-                <p className="type-small text-fathom">Last used {when(passkey.lastUsedAt)}</p>
-              </div>
-              <ConfirmButton
-                label="Remove"
-                context={passkey.label}
-                question="Remove this passkey? It stops opening your account."
-                confirmLabel="Remove it"
-                keepLabel="Keep it"
-                onConfirm={() => {
-                  if (!pending) run(passkey.id);
-                }}
-              />
-            </li>
+            <OlderPasskey key={passkey.id} passkey={passkey} onRemoved={() => removed(passkey.id)} />
           ))}
         </ul>
       ) : null}
-      <FormProblem>{problem?.error}</FormProblem>
       <MainButton className="mt-9" onClick={() => loadAfresh(home)}>
         Open your portal
       </MainButton>
     </>
+  );
+}
+
+/** One of them. Whoever removes several does not have to wait for the first. */
+function OlderPasskey({ passkey, onRemoved }: { passkey: PasskeyInfo; onRemoved: () => void }) {
+  const when = useWhen();
+  const { run, pending, problem } = useAction(removePasskey, onRemoved);
+  return (
+    <li className="border-t border-abyss/12 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0 flex-1 basis-52">
+          <p className="type-h4 text-abyss wrap-anywhere">{passkey.label}</p>
+          <p className="type-small text-fathom">Last used {when(passkey.lastUsedAt)}</p>
+        </div>
+        <ConfirmButton
+          label="Remove"
+          context={passkey.label}
+          question="Remove this passkey? It stops opening your account."
+          confirmLabel="Remove it"
+          keepLabel="Keep it"
+          busy={pending}
+          busyLabel="Removing"
+          onConfirm={() => run(passkey.id)}
+        />
+      </div>
+      <FormProblem>{problem?.error}</FormProblem>
+    </li>
   );
 }
 

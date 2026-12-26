@@ -6,6 +6,7 @@ import { Button } from "@/components/ui";
 import { named } from "@/lib/account/legacy";
 import { type Heir, LIMITS, type Person } from "@/lib/account/model";
 import { cn } from "@/lib/cn";
+import { useLive } from "@/lib/live";
 import { ConfirmButton, Field, inputStyles } from "../controls";
 import { divided, ofTheWhole, sumInWords, total } from "./words";
 
@@ -69,6 +70,7 @@ export function Heirs({
   people: Person[];
   onChange: (heirs: Heir[]) => void;
 }) {
+  const live = useLive();
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
   const add = useRef<HTMLButtonElement>(null);
@@ -113,6 +115,8 @@ export function Heirs({
               name,
               value: heir[name],
               maxLength: LIMITS[name],
+              // The same as the rest of the page: until it is awake it can only be read.
+              readOnly: !live,
               autoComplete: "off",
               className: inputStyles,
               onChange: (event: { target: HTMLInputElement }) => change(heir, { [name]: event.target.value }),
@@ -137,6 +141,7 @@ export function Heirs({
                       id={`${id}-${heir.id}-share`}
                       name="share"
                       share={heir.share}
+                      readOnly={!live}
                       onShare={(share) => change(heir, { share })}
                       aria-invalid={sum > 100 || undefined}
                       aria-describedby={`${id}-sum`}

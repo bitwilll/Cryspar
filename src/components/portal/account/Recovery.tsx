@@ -4,7 +4,7 @@ import { useOptimistic, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { RecoveryCode } from "@/components/account/RecoveryCode";
 import { ProblemMessage, useAction, usePortalActions } from "../actions";
-import { ActionButton, ConfirmButton, StatusMessage, useNotice, useOnHide } from "../controls";
+import { ActionButton, ConfirmButton, moveFocus, StatusMessage, useNotice, useOnHide } from "../controls";
 import { Light } from "../Light";
 
 /**
@@ -22,7 +22,7 @@ export function Recovery({ saved: confirmed, name }: { saved: boolean; name: str
 
   const make = useAction(createRecoveryCode, (made) => {
     flushSync(() => setCode(made.code));
-    place.current?.focus();
+    moveFocus(place.current);
   });
   const making = make.pending && !notice;
   const keep = useAction(
@@ -35,7 +35,7 @@ export function Recovery({ saved: confirmed, name }: { saved: boolean; name: str
         setCode(null);
         announce("Saved");
       });
-      place.current?.focus();
+      moveFocus(place.current);
     },
   );
   useOnHide(() => setCode(null));

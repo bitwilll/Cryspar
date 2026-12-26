@@ -1,6 +1,9 @@
 /* One scale for the whole section: how large a millimeter is. */
 .scale {
   --mm: 3.1px;
+  /* Beside the lens there is less room than elsewhere on an enlarged page, and "transplanted" needs its "trans-". */
+  hyphenate-limit-chars: 10 5 4;
+  -webkit-hyphenate-limit-before: 5;
 }
 
 @media (min-width: 64rem) {
@@ -15,6 +18,13 @@
   gap: 0 1.125rem;
   align-items: center;
   padding-block: 1.25rem;
+}
+
+/* On the narrowest pages the longest words need all the room there is beside the lens. */
+@media (max-width: 19.49rem) {
+  .row {
+    column-gap: 0.75rem;
+  }
 }
 
 @media (min-width: 64rem) {

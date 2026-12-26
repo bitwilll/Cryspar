@@ -4,6 +4,8 @@
  * there is no room beside the label, the writing drops to its own line.
  */
 .sheet {
+  /* The visitor's own words and address stand here, and a hyphen would seem to be theirs. */
+  hyphens: manual;
   border-radius: 1.25rem;
   background: rgb(255 255 255 / 0.9);
   box-shadow:
@@ -126,6 +128,14 @@
     180deg,
     transparent calc(var(--rule) - 1.5px),
     var(--color-tide) calc(var(--rule) - 1.5px)
+  );
+}
+
+.page[aria-invalid="true"] {
+  background-image: linear-gradient(
+    180deg,
+    transparent calc(var(--rule) - 1.5px),
+    var(--color-rose-ink) calc(var(--rule) - 1.5px)
   );
 }
 

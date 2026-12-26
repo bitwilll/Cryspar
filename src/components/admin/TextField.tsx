@@ -2,7 +2,7 @@
 
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
 import { type Problem, ProblemMessage } from "@/components/portal/actions";
-import { Field, inputStyles, RoomLeft, useOnHide } from "@/components/portal/controls";
+import { Field, inputStyles, moveFocus, RoomLeft, useOnHide } from "@/components/portal/controls";
 import { cn } from "@/lib/cn";
 
 /**
@@ -50,7 +50,7 @@ export function TextField({
 
   // An answer takes a moment, so a refusal can only be pointed out afterwards.
   useEffect(() => {
-    if (refusal) input.current?.focus();
+    if (refusal) moveFocus(input.current, { within: input.current?.form });
   }, [refusal]);
 
   return (

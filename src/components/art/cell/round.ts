@@ -57,7 +57,7 @@ const FOOD = [
   { at: 0.09, side: 0.45, r: 0.23 },
   { at: 0.135, side: -2.2, r: 0.31 },
   { at: 0.18, side: 1.75, r: 0.25 },
-  { at: 0.225, side: -0.75, r: 0.29 },
+  { at: 0.22, side: -0.6, r: 0.27 },
   { at: 0.275, side: 3.35, r: 0.24 },
   { at: 0.32, side: 1, r: 0.3 },
   { at: 0.365, side: -1.55, r: 0.25 },
@@ -150,7 +150,7 @@ export function momentAt(u: number, clock: number, left = 9): Moment {
   const follow = smooth(0.68, 1, v);
   const leaving = smooth(0.58, 1, v);
   const half = distance / 2;
-  const seen = 1 - smooth(0.62, 0.82, v);
+  const seen = 1 - smooth(0.6, 0.76, v);
   const stays: Ball = { x: APART.x * half * (1 - follow), y: APART.y * half * (1 - follow), r, seen: 1 };
   const leaves: Ball = {
     x: -APART.x * (half * (1 + follow) + leaving * 0.4),

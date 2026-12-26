@@ -371,7 +371,7 @@ test("an address someone corrects reaches the requests that are still open", asy
 
   // A page that still shows the old address says only what was changed on it: the name.
   assert.equal(await member.saveProfile(db, ada.id, { name: "Ada Corrected" }), "Ada Corrected");
-  await member.saveProfile(db, ada.id, { email: "ada@home.example.com" });
+  assert.equal(await member.saveProfile(db, ada.id, { email: "ada@home.example.com" }), "Ada Corrected");
   const [after] = await db.query("select name, email from users where id = $1", [ada.id]);
   assert.deepEqual({ ...after }, { name: "Ada Corrected", email: "ada@home.example.com" });
 });
@@ -399,6 +399,13 @@ test("what arrives while someone answers still waits", async () => {
   await member.sendMessage(db, ada.id, "And is Tuesday free?");
   await later();
   await admin.replyToMember(db, owner, ada.id, "Any day next week.");
+  // Sent twice, it is one reply, and stands in the log once.
+  assert.equal((await admin.replyToMember(db, owner, ada.id, "Any day next week."))?.first, false);
+  assert.equal((await member.listMessages(db, ada.id)).length, 3);
+  assert.deepEqual(
+    (await admin.listActivity(db, 200, ada.reference)).map((entry) => entry.action),
+    ["member.message"],
+  );
   assert.equal(await member.markThreadRead(db, ada.id, "team", seen), 1);
   const waiting = (await admin.listThreads(db)).find((row) => row.memberId === ada.id);
   assert.equal(waiting?.unread, 1);

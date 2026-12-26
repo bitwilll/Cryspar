@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useState, type CSSProperties } from "react";
+import { useId, useRef, useState, type CSSProperties } from "react";
 import type { TheChoiceContent, Tier } from "@/content/types";
 import { cn } from "@/lib/cn";
+import { useEarly } from "@/lib/early";
 import { formatUsd } from "@/lib/format";
 import { useScrollPast } from "@/lib/slide";
 import styles from "./InProportion.module.css";
@@ -30,6 +31,9 @@ export function InProportion({
   const [tierId, setTierId] = useState(tiers[0].id);
   const [stop, setStop] = useState(START);
   const scrollPast = useScrollPast(() => stop, setStop);
+  const part = useRef<HTMLDivElement>(null);
+  // Without this a membership chosen before the page is awake would stand beside the share of another.
+  useEarly(part);
   const id = useId();
 
   const tier = tiers.find((one) => one.id === tierId) ?? tiers[0];
@@ -39,7 +43,7 @@ export function InProportion({
   const rest = 1 - Math.round(share * 1000) / 1000;
 
   return (
-    <div className="grid gap-x-10 gap-y-9 lg:grid-cols-12 print:gap-y-5">
+    <div ref={part} className="grid gap-x-10 gap-y-9 lg:grid-cols-12 print:gap-y-5">
       <div className="lg:col-span-12">
         <div className={styles.whole} style={{ "--share": share * 100 } as CSSProperties} aria-hidden="true">
           <div className={styles.fee} />
@@ -83,6 +87,7 @@ export function InProportion({
           max={ESTATES.length - 1}
           step={1}
           value={stop}
+          autoComplete="off"
           aria-valuetext={`$${ESTATES[stop]} million`}
           onChange={(event) => setStop(Number(event.target.value))}
           {...scrollPast}
@@ -100,6 +105,7 @@ export function InProportion({
               type="radio"
               name={`${id}-tier`}
               checked={one.id === tier.id}
+              autoComplete="off"
               onChange={() => setTierId(one.id)}
             />
             <span className={cn(styles.name, "type-h4")}>{one.name}</span>

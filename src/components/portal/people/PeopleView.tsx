@@ -1,23 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, type RefObject, useMemo, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { SeaPoint } from "@/components/art/sea/LiveSea";
 import { SeaScene } from "@/components/art/sea/SeaScene";
 import { Button } from "@/components/ui";
-import type { Person, PersonRole } from "@/lib/account/model";
+import { LIMITS, type Person } from "@/lib/account/model";
 import { cn } from "@/lib/cn";
 import { asSentence } from "@/lib/format";
-import { mailto } from "@/lib/input";
-import type { PersonInput } from "@/server/actions/member";
+import { line, mailto } from "@/lib/input";
 import { ProblemMessage, useAction, usePortalActions } from "../actions";
-import { ActionButton, StatusMessage, useNotice } from "../controls";
+import { ActionButton, moveFocus, StatusMessage, useNotice } from "../controls";
 import { Light } from "../Light";
+import { Movable, PlaceOf } from "../Movable";
 import { EmailAddress, PageHeader, PartHeader } from "../primitives";
 import css from "./people.module.css";
 import { useBegun } from "../saving/useBegun";
-import { type PersonDraft, PersonForm } from "./PersonForm";
+import { changedFrom, type Fields, type PersonDraft, PersonForm, toFields } from "./PersonForm";
 import { describe, dialable } from "./words";
 
 /** Where their lights lie: clear of the pane at the left, of the sun's path, and of the words below. */
@@ -43,21 +43,24 @@ const PLACES: ReadonlyArray<SeaPoint> = [
 /** What a form is about: someone on the list, or someone new. */
 const keyOf = (person: Person | null) => person?.id ?? "new";
 
+/** Whether it was this person, and not somebody who was written over them since, as onboarding can do. */
+const isAbout = (person: Person, { about }: PersonDraft) =>
+  about.some((name) => line(name, LIMITS.name) === person.name);
+
 /** In place of an id until the server's own list arrives. Until then there is nothing to be done with someone. */
 const NEW = "new-";
 
-/** The list as it is once `input` is saved: for one person, or for someone new. */
-function withPerson(people: Person[], input: PersonInput, id: string | undefined): Person[] {
-  const role = input.role as PersonRole;
-  const rest = input.first ? people.map((person) => ({ ...person, first: false })) : people;
-  const next = id
-    ? rest.map((person) => (person.id === id ? { ...person, ...input, role } : person))
-    : [...rest, { ...input, role, id: `${NEW}${people.length}`, updatedAt: "" }];
+/**
+ * The list once what was `written` is saved, about whoever has this `id`. For someone new it begins with NEW. As on
+ * the server, they are called first when nobody else is and nothing was said about it.
+ */
+function withPerson(people: Person[], written: Partial<Fields>, id: string): Person[] {
+  const rest = written.first ? people.map((person) => ({ ...person, first: false })) : people;
+  const first = written.first ?? !people.some((person) => person.first);
+  const next = id.startsWith(NEW)
+    ? [...rest, { ...toFields(null), ...written, first, id, updatedAt: "" }]
+    : rest.map((person) => (person.id === id ? { ...person, ...written } : person));
   return next.sort((a, b) => Number(b.first) - Number(a.first));
-}
-
-function toInput({ name, role, relationship, email, phone, knows, first }: Person): PersonInput {
-  return { name, role, relationship, email, phone, knows, first };
 }
 
 function Reach({ person, className }: { person: Person; className?: string }) {
@@ -92,15 +95,15 @@ function PersonActions({
   person: Person;
   /** Nobody is called first yet, so anyone can be. */
   offerFirst: boolean;
-  onSaved: (input: PersonInput) => void;
+  onSaved: (written: Partial<Fields>) => void;
   onChange: () => void;
   /** In a row of the list, where "Change" stands beside the name on small screens. */
   inRow?: boolean;
 }) {
   const { markPerson } = usePortalActions();
   // Only the mark is sent. What this page shows of them may be older than what is saved.
-  const tell = useAction(markPerson, () => onSaved({ ...toInput(person), knows: true }));
-  const choose = useAction(markPerson, () => onSaved({ ...toInput(person), first: true }));
+  const tell = useAction(markPerson, () => onSaved({ knows: true }));
+  const choose = useAction(markPerson, () => onSaved({ first: true }));
   const arriving = person.id.startsWith(NEW);
 
   return (
@@ -111,7 +114,7 @@ function PersonActions({
             size="sm"
             variant="quiet"
             busy={arriving || choose.pending}
-            onClick={() => choose.run(person.id, "first")}
+            onClick={() => choose.run(person.id, "first", [person.name])}
           >
             Call first
             <span className="sr-only">: {person.name}</span>
@@ -122,7 +125,7 @@ function PersonActions({
             size="sm"
             variant="quiet"
             busy={arriving || tell.pending}
-            onClick={() => tell.run(person.id, "knows")}
+            onClick={() => tell.run(person.id, "knows", [person.name])}
           >
             I have told them
             <span className="sr-only">: {person.name}</span>
@@ -140,7 +143,12 @@ function PersonActions({
         Change
         <span className="sr-only"> {person.name}</span>
       </ActionButton>
-      <ProblemMessage problem={tell.problem ?? choose.problem} className="col-span-2 col-start-2 basis-full" />
+      {/* On wide screens it stands in a column that is as wide as the buttons, and must not widen it for every
+          row, by its words or by the gap before it. */}
+      <ProblemMessage
+        problem={tell.problem ?? choose.problem}
+        className="col-span-2 col-start-2 basis-full xl:-ml-2 xl:contain-inline-size"
+      />
     </div>
   );
 }
@@ -154,17 +162,44 @@ export function PeopleView({ people: saved }: { people: Person[] }) {
   // What was just saved, shown until the server's own list arrives.
   const [ahead, setAhead] = useState<{ of: Person[]; people: Person[] } | null>(null);
   const people = ahead?.of === saved ? ahead.people : saved;
+  // An answer changes the list as it is by then. The server's own waits until nothing is on its way any more, so
+  // what was saved between the press and its answer stands only here.
+  const latest = useRef(people);
+  useLayoutEffect(() => {
+    latest.current = people;
+  });
 
   /* The forms that are open: by the id of whom they are about, or as someone new. One with words in it stays open. */
   const [opened, setOpened] = useState<string[]>([]);
-  const { begun, put, forget: drop } = useBegun<PersonDraft>("people");
-  const isOpen = (person: Person | null) => opened.includes(keyOf(person)) || keyOf(person) in begun;
+  // An older version of this page kept forms of another shape, under "people".
+  const { begun, put, forget: drop } = useBegun<PersonDraft>("named");
+  /** What was begun here and is not saved yet. */
+  function draftOf(person: Person | null): PersonDraft | undefined {
+    const draft = begun[keyOf(person)];
+    return !person || (draft && isAbout(person, draft)) ? draft : undefined;
+  }
+  const isOpen = (person: Person | null) => opened.includes(keyOf(person)) || draftOf(person) !== undefined;
+  // The answer to adding someone can be lost on its way. Once they are on the list, the form for them is done
+  // with, and whatever was written since is about someone on the list.
+  const late = saved.find(({ id }) => id === begun.new?.id);
+  if (late && isAbout(late, begun.new)) {
+    const written = changedFrom(toFields(late), begun.new.written);
+    if (Object.keys(written).length > 0) put(late.id, () => ({ about: [late.name], written }));
+    close(null);
+  } else if (late) {
+    // Or it is somebody else: a second tab can begin as a copy of this one, with the id in it. Whoever is written
+    // here is still to be added, and gets another id.
+    const { written } = begun.new;
+    put("new", () => ({ about: [], written }));
+  }
   const adding = isOpen(null);
   const [pulse, setPulse] = useState(0);
   /* What was done is said where it was done: with the first person, or at the list. */
   const above = useNotice();
   const below = useNotice();
   const page = useRef<HTMLDivElement>(null);
+  /* A form can go from the list to the top, or back, while someone writes in it or it is being saved. */
+  const forms = useRef(new Map<string, HTMLElement>());
   const title = useRef<HTMLHeadingElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const add = useRef<HTMLButtonElement>(null);
@@ -175,7 +210,14 @@ export function PeopleView({ people: saved }: { people: Person[] }) {
   const places = useMemo(() => PLACES.slice(0, told), [told]);
   const share = people.length ? told / people.length : 0;
 
+  /** Something new begins, and what was said about the last thing would seem to be about this one. */
+  function hush() {
+    above.clear();
+    below.clear();
+  }
+
   function say(text: string, first: boolean) {
+    // Only the other place is cleared: the same words twice in a row are heard twice.
     (first ? below : above).clear();
     (first ? above : below).announce(text);
   }
@@ -183,6 +225,7 @@ export function PeopleView({ people: saved }: { people: Person[] }) {
   /* Each of these is about one person, or about someone new when it is given nobody. */
 
   function openForm(person: Person | null) {
+    hush();
     flushSync(() => setOpened((open) => [...open, keyOf(person)]));
     const form = page.current?.querySelector(`[data-form="${keyOf(person)}"]`);
     form?.scrollIntoView({ block: "nearest" });
@@ -195,8 +238,7 @@ export function PeopleView({ people: saved }: { people: Person[] }) {
   }
 
   function returnFocus(person: Person | null) {
-    if (person) page.current?.querySelector<HTMLElement>(`[data-change="${person.id}"]`)?.focus();
-    else add.current?.focus();
+    moveFocus(person ? page.current?.querySelector<HTMLElement>(`[data-change="${person.id}"]`) : add.current);
   }
 
   function cancel(person: Person | null) {
@@ -204,42 +246,56 @@ export function PeopleView({ people: saved }: { people: Person[] }) {
     returnFocus(person);
   }
 
-  function settle(input: PersonInput, before: Person | null) {
+  /** `marked` when it was one press beside their name, and not their form. That may have been opened since. */
+  function settle(written: Partial<Fields>, before: Person | null, marked = false) {
+    const { current: people } = latest;
+    const id = before?.id ?? `${NEW}${people.length}`;
+    const next = withPerson(people, written, id);
+    const { name, first } = next.find((person) => person.id === id) ?? toFields(before);
     flushSync(() => {
-      setAhead({ of: saved, people: withPerson(people, input, before?.id) });
-      close(before);
-      if (input.knows && !before?.knows) setPulse((count) => count + 1);
-      const news = !before ? "is on your list" : input.knows && !before.knows ? "knows" : null;
-      say(news ? `${input.name} ${news}` : "Saved", input.first || people.length === 0);
+      setAhead({ of: saved, people: next });
+      if (!marked) close(before);
+      if (written.knows && !before?.knows) setPulse((count) => count + 1);
+      const news = !before ? "is on your list" : written.knows && !before.knows ? "knows" : null;
+      say(news ? `${name} ${news}` : "Saved", first || people.length === 0);
     });
     // Whoever is called first now stands in the title.
-    if (input.first && !before?.first) title.current?.focus();
+    if (before ? written.first && !before.first : first) moveFocus(title.current);
     else returnFocus(before);
   }
 
   function forget(person: Person) {
+    const { current: people } = latest;
+    const isFirst = people.some(({ id, first }) => first && id === person.id);
     flushSync(() => {
       setAhead({ of: saved, people: people.filter((other) => other.id !== person.id) });
       close(person);
-      say(`${person.name} is no longer on your list`, person.first || people.length === 1);
+      say(`${person.name} is no longer on your list`, isFirst || people.length === 1);
     });
-    (person.first ? title.current : (heading.current ?? title.current))?.focus();
+    moveFocus(isFirst ? title.current : (heading.current ?? title.current));
   }
 
-  const formFor = (person: Person | null) => (
-    <PersonForm
-      person={person}
-      draft={begun[keyOf(person)]}
-      onDraft={(draft) => put(keyOf(person), () => draft)}
-      calledFirst={first}
-      onSaved={settle}
-      onRemoved={forget}
-      onCancel={cancel}
-    />
-  );
+  const open = [...people.filter(isOpen), ...(adding ? [null] : [])];
+  const formFor = (person: Person | null) => <PlaceOf key={keyOf(person)} id={keyOf(person)} all={forms} />;
 
   return (
     <div ref={page}>
+      {open.map((person) => (
+        <Movable key={keyOf(person)} id={keyOf(person)} all={forms}>
+          <PersonForm
+            person={person}
+            draft={draftOf(person)}
+            onDraft={(draft) => {
+              hush();
+              put(keyOf(person), () => draft);
+            }}
+            calledFirst={first}
+            onSaved={settle}
+            onRemoved={forget}
+            onCancel={cancel}
+          />
+        </Movable>
+      ))}
       <section className={css.opening}>
         <SeaScene
           className={cn(css.scene, "absolute inset-x-0 top-0 -z-1")}
@@ -259,7 +315,7 @@ export function PeopleView({ people: saved }: { people: Person[] }) {
               <PersonActions
                 person={first}
                 offerFirst={false}
-                onSaved={(input) => settle(input, first)}
+                onSaved={(written) => settle(written, first, true)}
                 onChange={() => openForm(first)}
               />
             }
@@ -329,7 +385,7 @@ export function PeopleView({ people: saved }: { people: Person[] }) {
                       inRow
                       person={person}
                       offerFirst={first === null}
-                      onSaved={(input) => settle(input, person)}
+                      onSaved={(written) => settle(written, person, true)}
                       onChange={() => openForm(person)}
                     />
                   </>

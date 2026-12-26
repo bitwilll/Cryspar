@@ -171,7 +171,7 @@ export function CellRound({
             key={id}
             src={picture}
             alt={alt}
-            sizes="(min-width: 64rem) 36rem, 100vw"
+            sizes="(min-width: 64rem) 60rem, 100vw"
             data-on={index === at || undefined}
             className={css.picture}
           />

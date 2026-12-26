@@ -53,6 +53,13 @@ async function oneAtATime(tx: Database, userId: string): Promise<void> {
   await tx.query("select 1 from users where id = $1 for update", [userId]);
 }
 
+/**
+ * For how long the same thing, sent once more, is the one that is here already.
+ * A browser repeats a request by itself when the connection breaks off before
+ * the answer, and people do when the page tells them that no answer came.
+ */
+const REPEATED = "10 minutes";
+
 /* ───────────── Name and address ───────────── */
 
 export function cleanPerson(input: unknown): { name: string; email: string } {
@@ -275,19 +282,28 @@ async function makeRoomFor(tx: Database, userId: string, id: string): Promise<vo
   ]);
 }
 
+/**
+ * The names a page may know someone by, if it says so: the one it shows, and any it has sent since without
+ * hearing back. The page can be older than the list, and in onboarding somebody else can have been written
+ * over them. What is done there is not about whoever that is.
+ */
+const asKnown = (names: unknown) =>
+  Array.isArray(names) && names.length > 0 ? names.map((name) => line(name, LIMITS.name)) : null;
+
 /** Says one thing about someone. The rest stays as it is saved, whatever an older page still shows. */
 export async function markPerson(
   db: Database,
   userId: string,
   id: string,
   mark: "knows" | "first",
+  names?: unknown,
 ): Promise<boolean> {
   return db.transaction(async (tx) => {
     await oneAtATime(tx, userId);
     const rows = await tx.query(
       `update people set knows = knows or $3, is_first = is_first or $4, updated_at = now()
-       where user_id = $1 and id = $2 returning id`,
-      [userId, id, mark === "knows", mark === "first"],
+       where user_id = $1 and id = $2 and ($5::text[] is null or name = any($5)) returning id`,
+      [userId, id, mark === "knows", mark === "first", asKnown(names)],
     );
     if (rows.length === 1 && mark === "first") await makeRoomFor(tx, userId, id);
     return rows.length === 1;
@@ -314,9 +330,9 @@ function toSaid(input: unknown) {
 
 /**
  * Changes what `input` says about someone, and nothing else: what it leaves out stays as it is saved,
- * whatever an older page still shows. Without an `id` they are added. False when there is no such person,
- * unless `anew` says whom to add under that id then. So the same save can be sent twice, and there is
- * still one of them.
+ * whatever an older page still shows. Without an `id` they are added, and called first if nobody is yet
+ * and `input` does not say. False when there is no such person, unless `anew` says whom to add under that
+ * id then. So the same save can be sent twice, and there is still one of them.
  */
 export async function savePerson(
   db: Database,
@@ -324,6 +340,7 @@ export async function savePerson(
   input: unknown,
   id: string | null = null,
   anew: unknown = null,
+  names?: unknown,
 ): Promise<boolean> {
   const said = toSaid(input);
 
@@ -335,8 +352,9 @@ export async function savePerson(
            relationship = coalesce($5, relationship), email = coalesce($6, email),
            phone = coalesce($7, phone), knows = coalesce($8, knows),
            is_first = coalesce($9, is_first), updated_at = now()
-         where user_id = $1 and id = $2 returning id`,
-        [userId, id, ...said.fields],
+         where user_id = $1 and id = $2 and ($10::text[] is null or name = any($10) or name = $3)
+         returning id`,
+        [userId, id, ...said.fields, asKnown(names)],
       );
       if (rows.length === 1 && said.first) await makeRoomFor(tx, userId, id);
       if (rows.length === 1 || !isRecord(anew)) return rows.length === 1;
@@ -351,7 +369,8 @@ export async function savePerson(
     const [added] = await tx.query<{ id: string }>(
       `insert into people (user_id, id, name, role, relationship, email, phone, knows, is_first)
        values ($1, coalesce($2::uuid, gen_random_uuid()), $3, coalesce($4, 'family'), coalesce($5, ''),
-         coalesce($6, ''), coalesce($7, ''), coalesce($8, false), coalesce($9, false))
+         coalesce($6, ''), coalesce($7, ''), coalesce($8, false),
+         coalesce($9, not exists (select from people where user_id = $1 and is_first)))
        on conflict (id) do nothing returning id`,
       [userId, id, ...fields],
     );
@@ -362,11 +381,17 @@ export async function savePerson(
   });
 }
 
-export async function removePerson(db: Database, userId: string, id: string): Promise<boolean> {
-  const rows = await db.query("delete from people where user_id = $1 and id = $2 returning id", [
-    userId,
-    id,
-  ]);
+export async function removePerson(
+  db: Database,
+  userId: string,
+  id: string,
+  names?: unknown,
+): Promise<boolean> {
+  const rows = await db.query(
+    `delete from people where user_id = $1 and id = $2 and ($3::text[] is null or name = any($3))
+     returning id`,
+    [userId, id, asKnown(names)],
+  );
   return rows.length === 1;
 }
 
@@ -420,7 +445,7 @@ export async function readLetter(db: Database, userId: string, id: string): Prom
   return row ? toLetter(row) : null;
 }
 
-/** Starts a letter. Returns its id, and when it was saved, which is its version. */
+/** Starts a letter, or finds the one just started. Returns its id, and when it was saved, which is its version. */
 export async function startLetter(
   db: Database,
   userId: string,
@@ -428,8 +453,22 @@ export async function startLetter(
 ): Promise<{ id: string; savedAt: string }> {
   const value = isRecord(input) ? input : {};
   const body = paragraph(value.body, LIMITS.letterBody);
+  const page = [
+    oneOf(value.to, LETTER_TO) ?? "family",
+    line(value.toName, LIMITS.name),
+    line(value.title, LIMITS.letterTitle),
+    body,
+  ];
   return db.transaction(async (tx) => {
     await oneAtATime(tx, userId);
+    const [begun] = await tx.query(
+      `select id, updated_at from letters
+       where user_id = $1 and (addressed, to_name, title, body) = ($2, $3, $4, $5) and sealed_at is null
+         and updated_at = created_at and created_at > now() - $6::interval
+       order by created_at desc limit 1`,
+      [userId, ...page, REPEATED],
+    );
+    if (begun) return { id: String(begun.id), savedAt: iso(begun.updated_at) };
     const [{ count }] = await tx.query<{ count: number }>(
       "select count(*)::int as count from letters where user_id = $1",
       [userId],
@@ -440,20 +479,17 @@ export async function startLetter(
     const [row] = await tx.query(
       `insert into letters (user_id, addressed, to_name, title, body, words)
        values ($1, $2, $3, $4, $5, $6) returning id, updated_at`,
-      [
-        userId,
-        oneOf(value.to, LETTER_TO) ?? "family",
-        line(value.toName, LIMITS.name),
-        line(value.title, LIMITS.letterTitle),
-        body,
-        countWords(body),
-      ],
+      [userId, ...page, countWords(body)],
     );
     return { id: String(row.id), savedAt: iso(row.updated_at) };
   });
 }
 
-/** Saves a letter that is still open. A sealed letter has to be reopened first. */
+/**
+ * Saves a letter that is still open. A sealed letter has to be reopened first.
+ * Nothing goes over words from another window, but what says the same already
+ * is saved: the request may have come twice.
+ */
 export async function saveLetter(
   db: Database,
   userId: string,
@@ -477,7 +513,8 @@ export async function saveLetter(
     `update letters set addressed = $3, to_name = $4, title = $5, body = $6, words = $7,
        updated_at = now()
      where user_id = $1 and id = $2 and sealed_at is null
-       and ($8::timestamptz is null or date_trunc('milliseconds', updated_at) = $8)
+       and ($8::timestamptz is null or date_trunc('milliseconds', updated_at) = $8
+         or (addressed, to_name, title, body) = ($3, $4, $5, $6))
      returning updated_at`,
     [
       userId,
@@ -571,20 +608,40 @@ export async function listMessages(db: Database, userId: string): Promise<Messag
 }
 
 /**
- * Keeps a message for the team. Returns whether it is the first one waiting
- * for them, so that they are told once and not for every line.
+ * Adds a message to what was said between a member and the team. Returns
+ * whether it is the first one waiting for the other side, so that they are told
+ * once and not for every line. The same words twice in a row are one message.
  */
-export async function sendMessage(db: Database, userId: string, input: unknown): Promise<boolean> {
+export async function addMessage(
+  db: Database,
+  userId: string,
+  { from, author = "", body: input }: { from: Message["from"]; author?: string; body: unknown },
+): Promise<{ first: boolean; isNew: boolean }> {
   const body = paragraph(input, LIMITS.message);
   if (!body) throw new InputError("Write something first.", "body");
-  const [row] = await db.query<{ first: boolean }>(
-    `insert into messages (user_id, sender, body) values ($1, 'member', $2)
-     returning not exists (
-       select 1 from messages m where m.user_id = $1 and m.sender = 'member' and m.read_at is null
-     ) as first`,
-    [userId, body],
-  );
-  return row.first;
+  return db.transaction(async (tx) => {
+    await oneAtATime(tx, userId);
+    const repeated = await tx.query(
+      `select 1 from (
+         select * from messages where user_id = $1 order by sent_at desc, id desc limit 1
+       ) last where (sender, author, body) = ($2, $3, $4) and sent_at > now() - $5::interval`,
+      [userId, from, author, body, REPEATED],
+    );
+    if (repeated.length > 0) return { first: false, isNew: false };
+    const [row] = await tx.query<{ first: boolean }>(
+      `insert into messages (user_id, sender, author, body) values ($1, $2, $3, $4)
+       returning not exists (
+         select 1 from messages m where m.user_id = $1 and m.sender = $2 and m.read_at is null
+       ) as first`,
+      [userId, from, author, body],
+    );
+    return { first: row.first, isNew: true };
+  });
+}
+
+/** Keeps a message for the team. Returns whether it is the first one waiting for them. */
+export async function sendMessage(db: Database, userId: string, body: unknown): Promise<boolean> {
+  return (await addMessage(db, userId, { from: "member", body })).first;
 }
 
 /**

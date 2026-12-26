@@ -14,6 +14,9 @@ import { flushSync } from "react-dom";
 import { LIMITS, type Message } from "@/lib/account/model";
 import { keep as keepWords, readKept } from "@/lib/account/kept";
 import { cn } from "@/lib/cn";
+import { characters } from "@/lib/format";
+import { paragraph } from "@/lib/input";
+import { useLive } from "@/lib/live";
 import { newest } from "@/lib/newest";
 import { type Problem, ProblemMessage } from "../actions";
 import { ActionButton, StatusMessage, useNotice, useOnHide } from "../controls";
@@ -63,33 +66,37 @@ function byDay(messages: Message[], timeZone: string): Array<{ day: string; lett
 
 const never = () => () => {};
 
+/** How many of their last letters are looked at for words that were sent. */
+const LATELY = 5;
+
 /**
  * What is in the box. With `keep` it also stays in this tab until it is sent,
  * so a reload or signing in again does not cost anyone their words. Words that
- * stand in the last letter were sent, even if nobody was here to see it.
+ * stand in one of their `last` letters were sent, even if nobody was here to
+ * see it. Not only in the very last: another device can have written since.
  */
 function useWords(
   draft: string,
   keep: string | undefined,
-  lastLetter: string | undefined,
+  last: string[],
 ): [string, (text: string) => void] {
   const stored = useSyncExternalStore(
     never,
     () => (keep ? readKept(keep) : ""),
     () => "",
   );
-  const kept = stored.trim() === lastLetter ? "" : stored;
+  const kept = last.includes(paragraph(stored, LIMITS.message)) ? "" : stored;
   const [typed, setTyped] = useState<string | null>(null);
 
   useEffect(() => {
-    if (keep && typed !== null) keepWords(keep, typed);
-  }, [keep, typed]);
+    // What the box began with is no letter yet. Kept, it would stand there for the next document too.
+    if (keep && typed !== null) keepWords(keep, typed.trim() === draft.trim() ? "" : typed);
+  }, [keep, typed, draft]);
+
+  // An empty box begins anew on the next visit: they may come from the same document once more.
+  useOnHide(() => setTyped((words) => words || null));
 
   return [typed ?? (kept || draft), setTyped];
-}
-
-function characters(count: number): string {
-  return `${count.toLocaleString("en-US")} ${count === 1 ? "character" : "characters"}`;
 }
 
 /**
@@ -107,6 +114,7 @@ export function Thread({
   hint,
   onSend,
   sending,
+  sent,
   problem,
   member = "The member",
   empty,
@@ -123,6 +131,8 @@ export function Thread({
   hint?: string;
   onSend: (body: string) => void;
   sending: boolean;
+  /** How many have gone out from here. Each one empties the box. */
+  sent: number;
   problem: Problem | null;
   /** On the team's side: the name under what the member wrote. */
   member?: string;
@@ -174,24 +184,22 @@ export function Thread({
     };
   }, [lastUnread]);
 
-  /* The box. It empties when the letter stands in the thread, and not before. */
+  /* The box. It empties when the letter has gone out and stands in the thread, and not before. */
 
-  const lastOwn = messages.findLast((message) => message.from === side);
-  const [text, setText] = useWords(draft, keep, lastOwn?.body);
+  const written = messages.filter((message) => message.from === side).map(({ body }) => body);
+  const [text, setText] = useWords(draft, keep, written.slice(-LATELY));
   const [refusal, setRefusal] = useState<Problem | null>(null);
-  const [sent, setSent] = useState<{ after: string | undefined } | null>(null);
+  const [emptied, setEmptied] = useState(sent);
   const { notice, announce, clear } = useNotice();
+  const live = useLive();
   const left = LIMITS.message - text.trim().length;
   const shown = refusal ?? problem;
 
-  if (sent && !sending) {
-    if (lastOwn?.id !== sent.after) {
-      setSent(null);
-      setText("");
-      announce("Sent");
-    } else if (problem) {
-      setSent(null);
-    }
+  // A new letter in the thread is no sign of it: one sent again, because no answer came, may stand there already.
+  if (sent !== emptied && !sending) {
+    setEmptied(sent);
+    setText("");
+    announce("Sent");
   }
 
   useOnHide(() => {
@@ -208,6 +216,7 @@ export function Thread({
   function send(event: FormEvent) {
     event.preventDefault();
     if (sending) return;
+    clear();
     if (!text.trim()) return refuse("Write something first.");
     if (left < 0) {
       return refuse(
@@ -215,8 +224,6 @@ export function Thread({
       );
     }
     setRefusal(null);
-    clear();
-    setSent({ after: lastOwn?.id });
     onSend(text.trim());
   }
 
@@ -317,7 +324,8 @@ export function Thread({
               name="body"
               value={text}
               rows={1}
-              readOnly={sending}
+              // Words typed before the page is awake would be lost, so until then it can only be read.
+              readOnly={sending || !live}
               autoFocus={draft !== ""}
               onFocus={({ currentTarget: box }) => {
                 if (draft && box.value === draft) box.setSelectionRange(draft.length, draft.length);

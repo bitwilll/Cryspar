@@ -7,6 +7,7 @@ import {
   ActionButton,
   ConfirmButton,
   inputStyles,
+  moveFocus,
   SegmentedChoice,
   StatusMessage,
   useNotice,
@@ -267,9 +268,9 @@ function InviteForm({ onMade }: { onMade: (made: Made) => void }) {
   );
 }
 
-function Invited({ invite, onRevoked }: { invite: Invite; onRevoked: () => void }) {
+function Invited({ invite, onRevoked }: { invite: Invite; onRevoked: (from: Element | null) => void }) {
   const { label, role, expiresAt } = invite;
-  const { run, pending, problem } = useAction(revokeInvite, onRevoked);
+  const { run, pending, problem } = useAction(revokeInvite, (_, from) => onRevoked(from));
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3.5">
       <div className="min-w-0 flex-1 basis-48">
@@ -306,10 +307,10 @@ function Waiting({ invites, onRevoked }: { invites: Invite[]; onRevoked: (invite
             <Invited
               key={invite.id}
               invite={invite}
-              onRevoked={() => {
+              onRevoked={(from) => {
                 onRevoked(invite);
                 announce(`The invitation for ${invite.label} no longer works`);
-                document.getElementById("invitations-title")?.focus();
+                moveFocus(document.getElementById("invitations-title"), { from });
               }}
             />
           ))}
@@ -379,7 +380,7 @@ export function Team({
               <InviteForm
                 onMade={(invitation) => {
                   flushSync(() => setMade(invitation));
-                  document.getElementById("copy-link")?.focus();
+                  moveFocus(document.getElementById("copy-link"));
                 }}
               />
             )}
@@ -391,7 +392,7 @@ export function Team({
               onRevoked={({ id, label }) => {
                 // The latest stand first, so the first one with this name is the one whose link still shows.
                 if (label === made?.label && invites.find((invite) => invite.label === label)?.id === id) {
-                  setMade(null);
+                  flushSync(() => setMade(null));
                 }
               }}
             />

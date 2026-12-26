@@ -23,6 +23,11 @@ export function asSentence(sentence: string): string {
   return /[.?!…]$/.test(sentence) ? sentence : `${sentence}.`;
 }
 
+/** 1391 → "1,391 characters" */
+export function characters(count: number): string {
+  return `${count.toLocaleString("en-US")} ${count === 1 ? "character" : "characters"}`;
+}
+
 /** −196 with a real minus sign, never a hyphen. */
 export function formatTemperature(celsius: number): string {
   const rounded = Math.round(celsius);

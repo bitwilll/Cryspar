@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button, ButtonLink, TextLink } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { characters } from "@/lib/format";
+import { paragraph } from "@/lib/input";
 import { useLive } from "@/lib/live";
 import styles from "./ConsultationForm.module.css";
 
@@ -14,7 +16,10 @@ const interests = [
   { value: "continuum", label: "Continuum" },
 ];
 
-type Field = "name" | "email" | "consent";
+/** The longest message the server takes. */
+const MESSAGE = 4000;
+
+type Field = "name" | "email" | "message" | "consent";
 
 type FormState =
   | { status: "idle" }
@@ -36,10 +41,18 @@ function useTierFromUrl(): string {
   );
 }
 
-function messageFor(status: number, code: unknown): { message: string; field?: Field } {
+/** What to say about a request that was refused, and in which line. `written` is the message that was in it. */
+function messageFor(status: number, code: unknown, written: unknown): { message: string; field?: Field } {
   if (code === "name") return { message: "Enter your name so we know who to reply to.", field: "name" };
   if (code === "email") {
     return { message: "Enter an email address we can reply to.", field: "email" };
+  }
+  if (code === "message") {
+    const over = characters(paragraph(written, Infinity).length - MESSAGE);
+    return {
+      message: `This is ${over} longer than a request can be. Shorten it, or tell us the rest when we reply.`,
+      field: "message",
+    };
   }
   if (code === "consent") {
     return { message: "Check the box so we are allowed to reply to you.", field: "consent" };
@@ -59,7 +72,11 @@ function messageFor(status: number, code: unknown): { message: string; field?: F
   return { message: "The request was not sent and nothing was saved. Try again in a moment." };
 }
 
-const PROBLEM = "type-small rounded-xl bg-rose-wash px-4 py-3 text-rose-ink";
+/** Whether letters typed now would land in it. */
+const isWritten = (element: Element | null) =>
+  element?.matches("textarea, select, input:not([type=checkbox])") ?? false;
+
+const PROBLEM = "type-small scroll-my-4 rounded-xl bg-rose-wash px-4 py-3 text-rose-ink";
 
 /** Part of the label, and set at the far end of the line until something is written there. */
 const optional = <span className={styles.optional}> (optional)</span>;
@@ -78,16 +95,43 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
   const formRef = useRef<HTMLFormElement>(null);
   const sentRef = useRef<HTMLHeadingElement>(null);
   const alertRef = useRef<HTMLParagraphElement>(null);
+  const interestRef = useRef<HTMLSelectElement>(null);
+  /** The membership whose link they followed last, and the line it was written into. */
+  const arrived = useRef<{ tier: string; line: HTMLSelectElement } | null>(null);
+  /** What had the focus when they sent it. */
+  const askedFrom = useRef<Element | null>(null);
 
   const sending = state.status === "sending";
   const errorField = state.status === "error" ? state.field : undefined;
 
-  /* A result belongs to the visit that produced it: clear it when the page is left. */
+  /*
+   * A result belongs to the visit that saw it: clear it when the page is left.
+   * What is on its way goes on, and says so when they come back.
+   */
   useLayoutEffect(() => {
-    return () => setState({ status: "idle" });
+    return () => setState((now) => (now.status === "sending" ? now : { status: "idle" }));
   }, []);
 
-  /* Take focus to the outcome, so it is seen and announced. */
+  /*
+   * The membership they came to ask about is written into its line once. From
+   * then on the line is theirs: what they choose stays, also when they have been
+   * to another page, until they follow the link of another membership. After
+   * "Request sent" there is a new form, with a new line in it.
+   */
+  useLayoutEffect(() => {
+    const line = interestRef.current;
+    const before = arrived.current?.line === line ? arrived.current?.tier : null;
+    if (!line || !tier || tier === before) return;
+    // What they chose before the page was awake, or the browser has put back, is theirs too.
+    if (before || line.value === "") line.value = tier;
+    arrived.current = { tier, line };
+  }, [tier, state]);
+
+  /*
+   * Take focus to the outcome, so it is seen and announced. A refusal does not
+   * take it from another line they have gone on to in the meantime, but they
+   * see it: nothing else would tell them that their request was not sent.
+   */
   useEffect(() => {
     if (state.status === "sent") {
       sentRef.current?.focus();
@@ -95,8 +139,9 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
       const target = state.field
         ? formRef.current?.querySelector<HTMLElement>(`[name="${state.field}"]`)
         : alertRef.current;
-      target?.focus();
-      document.getElementById(errorId)?.scrollIntoView({ block: "nearest" });
+      const now = document.activeElement;
+      if (now === askedFrom.current || !isWritten(now)) target?.focus();
+      (document.getElementById(errorId) ?? alertRef.current)?.scrollIntoView({ block: "nearest" });
     }
   }, [state, errorId]);
 
@@ -106,6 +151,7 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
 
     const form = event.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries());
+    askedFrom.current = document.activeElement;
     setState({ status: "sending" });
 
     try {
@@ -124,7 +170,7 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
         const hidden = form.elements.namedItem("hp_ref");
         if (hidden instanceof HTMLInputElement) hidden.value = "";
       }
-      setState({ status: "error", ...messageFor(response.status, body?.error) });
+      setState({ status: "error", ...messageFor(response.status, body?.error, data.message) });
     } catch {
       setState({
         status: "error",
@@ -157,10 +203,10 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
   }
 
   const describedBy = (field: Field) => (errorField === field ? errorId : undefined);
-  /** What is wrong with one line stands right under it, and is read out as the focus arrives there. */
+  /** What is wrong with one line stands right under it, and is said aloud. */
   const wrong = (field: Field) =>
     state.status === "error" && state.field === field ? (
-      <p id={errorId} className={cn(PROBLEM, "mt-3")}>
+      <p id={errorId} role="alert" className={cn(PROBLEM, "mt-3")}>
         {state.message}
       </p>
     ) : null;
@@ -183,6 +229,7 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
         </p>
       ) : null}
 
+      {/* The lines hold still while it is on its way: what is written then would be in nobody’s request. */}
       <fieldset disabled={!enabled} className="min-w-0">
         <legend className="sr-only">Your consultation request</legend>
         <p className="type-h3 mb-3 text-[1.75rem]">Dear Cryspar,</p>
@@ -197,6 +244,7 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
             required
             minLength={2}
             maxLength={120}
+            readOnly={sending}
             aria-invalid={errorField === "name" || undefined}
             aria-describedby={describedBy("name")}
             className={styles.write}
@@ -213,6 +261,7 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
             autoComplete="email"
             required
             maxLength={200}
+            readOnly={sending}
             aria-invalid={errorField === "email" || undefined}
             aria-describedby={describedBy("email")}
             className={styles.write}
@@ -228,6 +277,7 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
             type="tel"
             autoComplete="tel"
             maxLength={40}
+            readOnly={sending}
             placeholder=" "
             className={styles.write}
           />
@@ -241,6 +291,7 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
             type="text"
             autoComplete="country-name"
             maxLength={80}
+            readOnly={sending}
             placeholder=" "
             className={styles.write}
           />
@@ -249,10 +300,10 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
         <div className={styles.line}>
           <label htmlFor={`${id}-interest`}>The membership I have in mind is</label>
           <select
-            key={tier}
+            ref={interestRef}
             id={`${id}-interest`}
             name="interest"
-            defaultValue={tier}
+            disabled={sending}
             className={cn(styles.write, styles.choose)}
           >
             {interests.map((interest) => (
@@ -272,10 +323,12 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
             id={`${id}-message`}
             name="message"
             rows={4}
-            maxLength={4000}
-            aria-describedby={`${id}-message-hint`}
+            readOnly={sending}
+            aria-invalid={errorField === "message" || undefined}
+            aria-describedby={cn(describedBy("message"), `${id}-message-hint`)}
             className={styles.page}
           />
+          {wrong("message")}
           <p id={`${id}-message-hint`} className="type-small mt-3 text-fathom">
             Please leave medical details for the conversation itself.
           </p>
@@ -293,6 +346,7 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
               type="checkbox"
               name="consent"
               required
+              disabled={sending}
               aria-invalid={errorField === "consent" || undefined}
               aria-describedby={
                 errorField === "consent" ? `${statusId} ${errorId}` : statusId

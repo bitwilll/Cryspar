@@ -95,35 +95,54 @@ export type PersonInput = {
 };
 
 /**
- * For someone on the list, `input` is what was changed, and the rest stays as it is saved: a page can be
- * older than that. `anew` is whom to add under this id if they were taken off the list meanwhile.
+ * A page can be older than the list. Someone can have been taken off it, or, in onboarding, somebody else
+ * written over them, who then has their id. So a page also says which `names` it knows them by, and whoever
+ * else stands there now is left alone.
+ */
+const LIST_CHANGED = refuse(
+  "Your list has changed since this page was opened. Reload the page to see who is on it now.",
+  "not-found",
+);
+
+/**
+ * For someone on the list, `input` is what was changed, and the rest stays as it is saved. `anew` is whom
+ * to add under this id if they are not on the list, or not any more.
  */
 export async function savePerson(
   input: Partial<PersonInput>,
   id?: string,
-  anew?: PersonInput,
+  anew?: Partial<PersonInput>,
+  names?: string[],
 ): Promise<Result> {
   return asMember(async ({ db, viewer }) => {
-    if (id !== undefined && !isId(id)) return GONE;
-    if (!(await member.savePerson(db, viewer.id, input, id ?? null, anew))) return GONE;
+    if (id !== undefined && !isId(id)) return LIST_CHANGED;
+    if (!(await member.savePerson(db, viewer.id, input, id ?? null, anew, names))) return LIST_CHANGED;
     refresh();
     return ok();
   });
 }
 
 /** The two things most often said about someone. Whatever else is saved about them stays. */
-export async function markPerson(id: string, mark: "knows" | "first"): Promise<Result> {
+export async function markPerson(
+  id: string,
+  mark: "knows" | "first",
+  names?: string[],
+): Promise<Result> {
   return asMember(async ({ db, viewer }) => {
-    if (!isId(id) || (mark !== "knows" && mark !== "first")) return GONE;
-    if (!(await member.markPerson(db, viewer.id, id, mark))) return GONE;
+    if (!isId(id) || (mark !== "knows" && mark !== "first")) return LIST_CHANGED;
+    if (!(await member.markPerson(db, viewer.id, id, mark, names))) return LIST_CHANGED;
     refresh();
     return ok();
   });
 }
 
-export async function removePerson(id: string): Promise<Result> {
+export async function removePerson(id: string, names?: string[]): Promise<Result> {
   return asMember(async ({ db, viewer }) => {
-    if (!isId(id) || !(await member.removePerson(db, viewer.id, id))) return GONE;
+    if (!isId(id)) return LIST_CHANGED;
+    const removed = await member.removePerson(db, viewer.id, id, names);
+    // Whoever is not there was taken off before: in another window, or by this very request, sent twice.
+    const isThere = async () => (await member.listPeople(db, viewer.id)).some((person) => person.id === id);
+    if (!removed && (await isThere())) return LIST_CHANGED;
     refresh();
     return ok();
   });

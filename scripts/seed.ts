@@ -25,7 +25,7 @@ import { newReference, newToken } from "@/server/core/secrets";
 import { markRecoverySaved, newRecovery, openSession } from "@/server/core/sessions";
 import { submitVoice } from "@/server/core/voices";
 
-if (process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.VERCEL) {
+if (process.env.DATABASE_URL || process.env.VERCEL) {
   throw new Error("This fills the embedded development database only. Unset DATABASE_URL first.");
 }
 

@@ -21,7 +21,7 @@ import { Logo } from "@/components/Logo";
 import { useOnHide } from "@/components/portal/controls";
 import { MotionToggle } from "@/components/site/MotionToggle";
 import { Button, Container } from "@/components/ui";
-import { loadAfresh } from "@/lib/account/load";
+import { loadAndTell } from "@/lib/account/load";
 import type { Beginning, Letter, Person, PlanAnswers, Result } from "@/lib/account/model";
 import { calledBy } from "@/lib/account/names";
 import { withConfirmation } from "@/lib/account/passkey";
@@ -34,7 +34,7 @@ import { PlanCard } from "../PlanCard";
 import { Begun } from "./Begun";
 import { type Arrangement, type Flow, FlowContext, type Trouble } from "./Question";
 import { QUESTIONS } from "./questions";
-import { isTyped, type LetterDraft, useAnswers, useLetter, usePerson } from "./saving";
+import { isTyped, type LetterDraft, type PersonDraft, useAnswers, useLetter, usePerson } from "./saving";
 import { after, before, type ScreenId, screenOf, stepOf, STEPS } from "./screens";
 import styles from "./welcome.module.css";
 
@@ -131,6 +131,10 @@ export function Welcome({
   const [code, setCode] = useState<string | null>(null);
   const [codeKept, setCodeKept] = useState(savedCode);
   const [busy, setBusy] = useState(false);
+  /** Whether they have asked for the portal, from the press until it is there. */
+  const [leaving, setLeaving] = useState(false);
+  /** Ends the loading of the portal while it is on its way. */
+  const endLoading = useRef<() => void>(undefined);
   const [trouble, setTrouble] = useState<Trouble | null>(null);
   const [still] = useStill();
   /** What touched the water last: where, if it was a hand, and how many lights lay there then. */
@@ -140,7 +144,7 @@ export function Welcome({
   );
   // The server does not know the reader's clock, so the day arrives with the browser.
   const since = useSyncExternalStore(never, () => dayOf(joinedAt), () => "");
-  /** When it appeared, as events tell the time. */
+  /** When it appeared, or the page was left with it, as events tell the time. */
   const shownAt = useRef(0);
   /** Whether this page has been on screen before, and whether it is asking what is saved now. */
   const seen = useRef(false);
@@ -150,9 +154,11 @@ export function Welcome({
   const planDialog = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   useOnHide(async () => {
+    stay();
     setTrouble(null);
     setBusy(false);
-    await Promise.all([keep(), keepLetter(), pendingPerson() ? keepPerson() : null]);
+    shownAt.current = performance.now();
+    await Promise.all([keep(), keepLetter(), keepPerson("page")]);
     // Back shows a page as it was. The one they went to may not know of all this yet.
     router.refresh();
   });
@@ -163,11 +169,19 @@ export function Welcome({
 
   /* ── Moving between questions ── */
 
+  /** Whoever goes on here does not want the portal any more, and it would take them away again. */
+  function stay() {
+    endLoading.current?.();
+    endLoading.current = undefined;
+    setLeaving(false);
+  }
+
   /** Shows a question and takes the reader to it. */
   function show(next: ScreenId) {
     const foot = () => scenery.current?.getBoundingClientRect().bottom ?? 0;
     const was = foot();
     flushSync(() => {
+      stay();
       setAt(next);
       setBehind((now) => Math.max(now, stepOf(next) - 1));
       setTrouble(null);
@@ -195,6 +209,7 @@ export function Welcome({
   function back() {
     const previous = before(at, hasLetter);
     if (!previous) return;
+    stay();
     if (window.history.state?.from === previous) window.history.back();
     else go(previous);
   }
@@ -216,8 +231,9 @@ export function Welcome({
     if (document.visibilityState !== "hidden") return;
     void keep();
     void keepLetter();
+    void keepPerson("window");
   });
-  // Closing the window over something that is not saved: the browser asks first, and meanwhile it is sent.
+  // Closing the window over something that is not saved: the browser asks first, and meanwhile what can be is sent.
   // Not an Effect Event: Next.js may load the next page afresh in the middle of a render, where React refuses those.
   const onClose = useRef<(event: BeforeUnloadEvent) => void>(undefined);
   useEffect(() => {
@@ -225,7 +241,7 @@ export function Welcome({
       if (!pendingWords() && !pendingLetter() && !pendingPerson()) return;
       void keep();
       void keepLetter();
-      if (pendingPerson()) void keepPerson();
+      void keepPerson("window");
       event.preventDefault();
     };
   });
@@ -235,7 +251,7 @@ export function Welcome({
   });
   /** Whether nothing that counts would be lost if the page were loaded again. A code is shown only once. */
   const atRest = () =>
-    !begun && !busy && !code && !pendingWords() && !pendingLetter() && !pendingPerson();
+    !begun && !busy && !leaving && !code && !pendingWords() && !pendingLetter() && !pendingPerson();
   const onNews = useEffectEvent((latest: Beginning) => {
     const behind =
       isBehindWords(latest.answers) ||
@@ -280,6 +296,7 @@ export function Welcome({
 
   function object(next: Trouble) {
     flushSync(() => {
+      stay();
       setTrouble(next);
       setBusy(false);
     });
@@ -290,16 +307,25 @@ export function Welcome({
    * Runs what has to arrive first. False when it did not, with the reason on
    * the page, and when they have gone on in the meantime: to another question,
    * or to another page, which keeps this one hidden. The address says so.
+   * Whoever has come back since may be writing here again: they read the
+   * reason too, but nothing they pressed before moves the page under them.
    */
   async function arrives(save: () => Promise<Result<unknown>>): Promise<boolean> {
+    const asked = shownAt.current;
     setTrouble(null);
     setBusy(true);
     const result = await save();
     if (screenInAddress() !== at) return false;
-    if (result.ok) return true;
+    const stayed = shownAt.current === asked;
+    if (result.ok) return stayed;
+    const reason = { error: result.error, field: result.field, signedOut: result.code === "signed-out" };
+    if (!stayed) {
+      setTrouble(reason);
+      return false;
+    }
     // Only the person has fields that can be refused, and they may have finished from a question after it.
     if (result.field && at !== "person") go("person");
-    object({ error: result.error, field: result.field, signedOut: result.code === "signed-out" });
+    object(reason);
     return false;
   }
 
@@ -307,6 +333,7 @@ export function Welcome({
     // Whoever came back from the last scene to save the code returns there.
     const next = at === "key" && behind === STEPS ? "begun" : after(at, hasLetter);
     if (busy || !next) return;
+    stay();
     const arrived = await arrives(async () => {
       const own = save ? await save() : null;
       if (own && !own.ok) return own;
@@ -324,6 +351,7 @@ export function Welcome({
 
   async function showCode() {
     if (busy) return;
+    stay();
     const arrived = await arrives(async () => {
       const result = await withConfirmation(createRecoveryCode);
       // The code from before opens nothing from now on, even if they have gone to another question.
@@ -341,15 +369,19 @@ export function Welcome({
 
   async function finishLater() {
     if (busy) return;
+    stay();
+    // The answers hold still from here on. While the portal is on its way Safari sends nothing any more,
+    // and what was written then would be lost.
+    setLeaving(true);
     const arrived = await arrives(async () => {
-      const results = [
-        await keep(),
-        await keepLetter(),
-        pendingPerson() ? await keepPerson() : null,
-      ];
-      return results.find((result) => result && !result.ok) ?? { ok: true, data: null };
+      // All of them now: whatever they write elsewhere, while the first is on its way, was not there at the press.
+      const results = await Promise.all([keep(), keepLetter(), keepPerson()]);
+      return results.find((result) => !result.ok) ?? { ok: true, data: null };
     });
-    if (arrived) loadAfresh("/portal");
+    if (!arrived) return;
+    // The ways on are open again: whoever does not wait for the portal goes on here.
+    setBusy(false);
+    endLoading.current = loadAndTell("/portal", () => flushSync(() => setLeaving(false)));
   }
 
   /* ── What is in place, and the scene that shows it ── */
@@ -402,7 +434,10 @@ export function Welcome({
     }),
     person,
     named,
-    describe: heard(describe),
+    describe: heard((changes: Partial<PersonDraft>) => {
+      // While the page waits to go on, this question holds still: what is chosen then would be left behind.
+      if (!busy) describe(changes);
+    }),
     letter,
     write: heard((changes: Partial<LetterDraft>) => {
       write(changes);
@@ -424,6 +459,7 @@ export function Welcome({
     back: before(at, hasLetter) ? back : null,
     finishLater,
     busy,
+    leaving,
     trouble,
     heading,
   };

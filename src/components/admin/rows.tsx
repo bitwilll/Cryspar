@@ -3,7 +3,7 @@
 import { type ReactNode, useState } from "react";
 import { flushSync } from "react-dom";
 import { type Problem, ProblemMessage } from "@/components/portal/actions";
-import { ActionButton, useOnHide } from "@/components/portal/controls";
+import { ActionButton, moveFocus, useOnHide } from "@/components/portal/controls";
 import { Button } from "@/components/ui";
 import type { MilestoneState } from "@/lib/account/model";
 import { cn } from "@/lib/cn";
@@ -33,10 +33,10 @@ export function useOpenRow() {
     focusForm(`${row}-form`);
   }
 
-  /** Give another element's id when the row itself will be gone. */
+  /** Give another element's id when the row itself will be gone. A row that was opened since stays open. */
   function close(focus = `${open}-open`) {
-    flushSync(() => setOpen(null));
-    document.getElementById(focus)?.focus();
+    flushSync(() => setOpen((now) => (now === open ? null : now)));
+    moveFocus(document.getElementById(focus));
   }
 
   return { open, show, close };

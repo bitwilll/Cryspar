@@ -17,6 +17,7 @@ import {
 import { cut, isRecord, line, oneOf, paragraph } from "@/lib/input";
 import { type Database, iso, isoOrNull, type Row } from "./database";
 import {
+  addMessage,
   deleteAccount,
   InputError,
   listDocuments,
@@ -529,22 +530,14 @@ export async function replyToMember(
   memberId: string,
   input: unknown,
 ): Promise<{ email: string; first: boolean } | null> {
-  const body = paragraph(input, LIMITS.message);
-  if (!body) throw new InputError("Write something first.", "body");
   const [member] = await db.query<{ reference: string; email: string }>(
     "select reference, email from users where id = $1",
     [memberId],
   );
   if (!member) return null;
-  const [row] = await db.query<{ first: boolean }>(
-    `insert into messages (user_id, sender, author, body) values ($1, 'team', $2, $3)
-     returning not exists (
-       select 1 from messages m where m.user_id = $1 and m.sender = 'team' and m.read_at is null
-     ) as first`,
-    [memberId, actor.name, body],
-  );
-  await record(db, actor, "member.message", member.reference);
-  return { email: member.email, first: row.first };
+  const { first, isNew } = await addMessage(db, memberId, { from: "team", author: actor.name, body: input });
+  if (isNew) await record(db, actor, "member.message", member.reference);
+  return { email: member.email, first };
 }
 
 /**

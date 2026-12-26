@@ -21,7 +21,7 @@ import {
   renamePasskey,
 } from "@/server/actions/auth";
 import * as member from "@/server/actions/member";
-import { useOnHide } from "./controls";
+import { moveFocus, useOnHide } from "./controls";
 
 /*
  * How the portal's views change things.
@@ -73,21 +73,26 @@ export type Problem = {
   field?: string;
   /** The session has ended. The page stays, with everything in it, until they have signed in again. */
   signedOut?: boolean;
+  /** No answer came, so what was sent may have got there all the same. The server's own refusals change nothing. */
+  unanswered?: boolean;
+  /** What had the focus when it was asked for, which moveFocus() wants to know. */
+  from?: Element | null;
 };
 
 /**
  * Runs an action and keeps track of it: `pending` while it runs and until the
  * page shows what it changed, `problem` when it was refused (a sentence to
- * show, and the field it is about). `onDone` comes first, with the answer.
- * `onRefused` is for whoever stays when the part of the page that asked may
- * be gone by then.
+ * show, and the field it is about). `onDone` comes first, with the answer and
+ * with what had the focus when it was asked for, which moveFocus() wants to
+ * know. `onRefused` is for whoever stays when the part of the page that asked
+ * may be gone by then.
  *
  * It asks for the passkey when the server wants fresh proof. Works with any
  * action that returns a Result, the admin portal's too.
  */
 export function useAction<Args extends unknown[], T>(
   action: (...args: Args) => Promise<Result<T>>,
-  onDone?: (data: T) => void,
+  onDone?: (data: T, from: Element | null) => void,
   onRefused?: (problem: Problem) => void,
 ) {
   const place = useId();
@@ -97,12 +102,13 @@ export function useAction<Args extends unknown[], T>(
 
   function run(...args: Args) {
     setProblem(null);
+    const from = document.activeElement;
     startTransition(async () => {
       const result = await withConfirmation(() => action(...args), place);
-      if (result.ok) onDone?.(result.data);
+      if (result.ok) onDone?.(result.data, from);
       else {
         const { error, field, code } = result;
-        const refusal = { error, field, signedOut: code === "signed-out" };
+        const refusal = { error, field, signedOut: code === "signed-out", unanswered: code === undefined, from };
         setProblem(refusal);
         onRefused?.(refusal);
       }
@@ -116,8 +122,9 @@ export function useAction<Args extends unknown[], T>(
 /**
  * The fields of a form, joined with their labels and with a refusal that can
  * be about one of them. The reason then stands under that field, which is
- * marked and takes the focus; `rest` is the problem when it is about none of
- * them, for ProblemMessage.
+ * marked and takes the focus, unless they have gone on to another field by
+ * then. They see the reason all the same. `rest` is the problem when it is
+ * about none of them, for ProblemMessage.
  *
  * Give `field(name)` to the input, and `around(name)` to the Field around it.
  */
@@ -127,7 +134,9 @@ export function useFields<Name extends string>(problem: Problem | null, names: r
 
   // An answer takes a moment, so what was refused can only be pointed out afterwards.
   useEffect(() => {
-    if (problem && wrong) document.getElementById(`${id}-${wrong}`)?.focus();
+    if (!problem || !wrong) return;
+    moveFocus(document.getElementById(`${id}-${wrong}`), { from: problem.from });
+    document.getElementById(`${id}-${wrong}-error`)?.scrollIntoView({ block: "nearest" });
   }, [problem, wrong, id]);
 
   return {

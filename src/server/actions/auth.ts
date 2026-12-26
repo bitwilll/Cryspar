@@ -174,7 +174,7 @@ export async function completeNewPasskey(input: Answer<RegistrationResponseJSON>
 export async function renamePasskey(id: string, label: string): Promise<Result> {
   return asMember(async ({ db, viewer }) => {
     const name = line(label, LIMITS.passkeyName);
-    if (!name) return { ok: false, error: "Give the passkey a name.", field: "label" };
+    if (!name) return { ok: false, error: "Give the passkey a name.", field: "label", code: "invalid" };
     if (!isId(id) || !(await passkeys.renamePasskey(db, viewer.id, id, name))) return GONE;
     refresh();
     return ok();
@@ -292,7 +292,7 @@ export async function closeAccount(typed: string): Promise<Result> {
   return asMember(
     async ({ db, viewer }) => {
       if (line(typed, LIMITS.name).toLowerCase() !== "delete my account") {
-        return { ok: false, error: "Type “delete my account” to confirm.", field: "typed" };
+        return { ok: false, error: "Type “delete my account” to confirm.", field: "typed", code: "invalid" };
       }
       if ((await deleteAccount(db, viewer.id)) === "last-owner") {
         return refuse("You are the only owner. Make someone else an owner first.");

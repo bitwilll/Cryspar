@@ -20,7 +20,7 @@ export function PartsSection() {
         {items.map(({ id, name, text, sourceIds }, index) => (
           <li
             key={id}
-            className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-x-5 sm:block"
+            className="grid grid-cols-[min(7rem,33%)_minmax(0,1fr)] items-center gap-x-5 max-[19.49rem]:gap-x-3 sm:block"
             style={{ "--adrift": index } as CSSProperties}
           >
             <Glass

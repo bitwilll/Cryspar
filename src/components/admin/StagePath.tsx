@@ -1,9 +1,9 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ProblemMessage, useAction } from "@/components/portal/actions";
-import { ActionButton, StatusMessage, useNotice, useOnHide } from "@/components/portal/controls";
+import { ActionButton, moveFocus, StatusMessage, useNotice, useOnHide } from "@/components/portal/controls";
 import { type Stage, STAGES } from "@/lib/account/model";
 import { cn } from "@/lib/cn";
 import { changeStage } from "@/server/actions/admin";
@@ -32,10 +32,13 @@ export function StagePath({
     setChosen(stage);
   }
   const name = useId();
+  /** Asks whether to move them, with the two buttons. */
+  const question = useRef<HTMLDivElement>(null);
   const { notice, announce, clear } = useNotice();
-  const { run, pending, problem, clear: clearProblem } = useAction(changeStage, () => {
+  const { run, pending, problem, clear: clearProblem } = useAction(changeStage, (_, from) => {
     announce(`${callName} is now at “${stageLabel(chosen)}”`);
-    document.getElementById(`${name}-${chosen}`)?.focus();
+    // The question goes, with whichever of its buttons they are on.
+    moveFocus(document.getElementById(`${name}-${chosen}`), { from, within: question.current });
   });
   useOnHide(() => setChosen(stage));
 
@@ -113,7 +116,10 @@ export function StagePath({
       </fieldset>
 
       {changing && next ? (
-        <div className="glass mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-[1.25rem] p-5 sm:px-6">
+        <div
+          ref={question}
+          className="glass mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-[1.25rem] p-5 sm:px-6"
+        >
           <p className="type-small max-w-[34rem] min-w-0 text-abyss">
             {callName} will read: “{next.meaning}”
             {stage === "member" ? " The website will stop calling them a member beside their own words." : null}

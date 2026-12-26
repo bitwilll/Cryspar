@@ -42,13 +42,16 @@ export function titleOf(letter: Envelope & { title: string }): string {
   return letter.title.trim() || `For ${addressee(letter)}`;
 }
 
-/** What the server keeps of a text, to compare what is there with what was sent. */
+/**
+ * What the server keeps of a text, to compare what is there with what was sent. The first time it is saved
+ * the empty lines around it are left off, so here they never count.
+ */
 export function asKept({ to, toName, title, body }: LetterText): string {
   return JSON.stringify([
     to,
     line(toName, LIMITS.name),
     line(title, LIMITS.letterTitle),
-    cut(body, LIMITS.letterBody),
+    cut(body.trim(), LIMITS.letterBody),
   ]);
 }
 

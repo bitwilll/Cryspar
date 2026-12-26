@@ -16,7 +16,7 @@ import {
   useIsTour,
   usePortalActions,
 } from "../actions";
-import { ActionButton, FieldError, useNotice } from "../controls";
+import { ActionButton, FieldError, moveFocus, useNotice } from "../controls";
 import { EmailAddress, PartHeader } from "../primitives";
 import css from "./consultation.module.css";
 import { OnDay } from "./OnDay";
@@ -60,8 +60,9 @@ export function Consultation({ standing, asker }: { standing: Standing | null; a
   const { notice, announce } = useNotice();
   const request = useAction(requestConsultation, () => {
     keep(KEPT, "");
-    titleRef.current?.focus({ preventScroll: true });
-    placeRef.current?.scrollIntoView();
+    // Whoever is writing a message above by now is not taken away from it.
+    const moved = moveFocus(titleRef.current, { within: placeRef.current, preventScroll: true });
+    if (moved) placeRef.current?.scrollIntoView();
     announce("Your request is with us.");
     setAsked(asked + 1);
   });
@@ -207,7 +208,7 @@ function putBack(form: HTMLFormElement) {
   }
 }
 
-/** The letter of the public page, begun for someone we know. */
+/** The letter of the public page, begun for someone we know. Its lines hold still while it is on its way. */
 function RequestForm({
   asker,
   onSend,
@@ -223,6 +224,7 @@ function RequestForm({
   const tour = useIsTour();
   const form = useRef<HTMLFormElement>(null);
   const { around, field, rest } = useFields(problem, ["phone", "country", "interest", "message", "consent"]);
+  const message = around("message");
   const consent = around("consent");
 
   useEffect(() => {
@@ -275,6 +277,7 @@ function RequestForm({
           type="tel"
           autoComplete="tel"
           maxLength={LIMITS.phone}
+          readOnly={sending}
           placeholder=" "
           className={letter.write}
         />
@@ -286,6 +289,7 @@ function RequestForm({
           type="text"
           autoComplete="country-name"
           maxLength={LIMITS.country}
+          readOnly={sending}
           defaultValue={asker.country}
           placeholder=" "
           className={letter.write}
@@ -295,6 +299,7 @@ function RequestForm({
         <label htmlFor={around("interest").htmlFor}>The membership I have in mind is</label>
         <select
           {...field("interest")}
+          disabled={sending}
           defaultValue={INTERESTS.find((interest) => interest.id === asker.interest)?.id ?? ""}
           className={cn(letter.write, letter.choose)}
         >
@@ -307,16 +312,17 @@ function RequestForm({
       </div>
 
       <div className="mt-5">
-        <label htmlFor={around("message").htmlFor} className="text-fathom">
+        <label htmlFor={message.htmlFor} className="text-fathom">
           What I would like to ask, or you to know
           <span className="type-small"> (optional)</span>
         </label>
         <textarea
           {...field("message", `${id}-hint`)}
           rows={4}
-          maxLength={LIMITS.message}
+          readOnly={sending}
           className={letter.page}
         />
+        <FieldError id={message.errorId}>{message.error}</FieldError>
         <p id={`${id}-hint`} className="type-small mt-3 text-pretty text-fathom">
           Please leave medical details for the conversation itself.
         </p>
@@ -326,6 +332,7 @@ function RequestForm({
         <input
           {...field("consent", `${id}-status`)}
           type="checkbox"
+          disabled={sending}
           className="mt-1 size-5 flex-none rounded-[0.2rem] accent-tide not-checked:aria-invalid:ring-2 not-checked:aria-invalid:ring-rose-ink"
         />
         <span>

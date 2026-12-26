@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import type { SessionInfo } from "@/lib/account/model";
 import { ProblemMessage, useAction, usePortalActions } from "../actions";
-import { ActionButton, StatusMessage, useNotice } from "../controls";
+import { ActionButton, moveFocus, StatusMessage, useNotice } from "../controls";
 import { Light } from "../Light";
 import { useWhen } from "./words";
 
@@ -11,10 +11,10 @@ export function Sessions({ sessions }: { sessions: SessionInfo[] }) {
   const { endOtherSessions } = usePortalActions();
   const { notice, announce, clear } = useNotice();
   const list = useRef<HTMLUListElement>(null);
-  const { run, pending, problem } = useAction(endOtherSessions, ({ ended }) => {
+  const { run, pending, problem } = useAction(endOtherSessions, ({ ended }, from) => {
     announce(ended === 1 ? "Signed out in one other place" : `Signed out in ${ended} other places`);
     // The button goes with the last of them, so focus moves to what stays.
-    list.current?.focus();
+    moveFocus(list.current, { from });
   });
   const when = useWhen();
   const here = sessions.filter((session) => session.current);

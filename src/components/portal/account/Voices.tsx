@@ -13,6 +13,7 @@ import {
   FieldError,
   inputStyles,
   Lit,
+  moveFocus,
   pageStyles,
   RoomLeft,
   StatusMessage,
@@ -43,9 +44,9 @@ export function Voices({ voices }: { voices: Voice[] }) {
   const past = voices.filter(({ state }) => state === "declined" || state === "withdrawn");
   const waiting = live.some(({ state }) => state === "submitted");
 
-  function withdrawn() {
+  function withdrawn(from: Element | null) {
     announce("Withdrawn");
-    place.current?.focus();
+    moveFocus(place.current, { from });
   }
 
   function close(sent: boolean) {
@@ -54,7 +55,8 @@ export function Voices({ voices }: { voices: Voice[] }) {
       forget(NEW);
       if (sent) announce("Sent");
     });
-    opener.current?.focus();
+    // Not the button after sending: whoever is still writing would press it with the next space.
+    moveFocus(sent ? place.current : opener.current);
   }
 
   return (
@@ -115,9 +117,15 @@ export function Voices({ voices }: { voices: Voice[] }) {
 }
 
 /** Words that are published or still could be, with the way to take them back. */
-function Withdrawable({ voice, onWithdrawn }: { voice: Voice; onWithdrawn: () => void }) {
+function Withdrawable({
+  voice,
+  onWithdrawn,
+}: {
+  voice: Voice;
+  onWithdrawn: (from: Element | null) => void;
+}) {
   const { withdrawVoice } = usePortalActions();
-  const { run, pending, problem } = useAction(withdrawVoice, onWithdrawn);
+  const { run, pending, problem } = useAction(withdrawVoice, (_, from) => onWithdrawn(from));
 
   return (
     <Quoted voice={voice}>
@@ -215,6 +223,8 @@ function VoiceForm({
             {...field("quote", `${id}-room`)}
             autoFocus={focus}
             maxLength={LIMITS.quote}
+            // Whatever is written while they are on their way would go with the form.
+            readOnly={pending}
             defaultValue={begun?.quote}
             className={cn(inputStyles, pageStyles, "min-h-36")}
           />
@@ -226,6 +236,7 @@ function VoiceForm({
             type="text"
             autoComplete="off"
             maxLength={LIMITS.name}
+            readOnly={pending}
             defaultValue={begun?.displayName}
             className={inputStyles}
           />
@@ -239,6 +250,7 @@ function VoiceForm({
             type="text"
             autoComplete="off"
             maxLength={LIMITS.connection}
+            readOnly={pending}
             defaultValue={begun?.connection}
             className={inputStyles}
           />

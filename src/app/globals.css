@@ -110,6 +110,24 @@
   }
 }
 
+/*
+ * A word longer than its line, as with very large text, breaks instead of
+ * leaving the screen. A phone page that has been enlarged has a dozen letters
+ * to a line: long words are divided there where they may be, with a hyphen.
+ * Not after five letters, which would make "cryop-reservation". And never an
+ * address: a hyphen in one would seem to belong to it.
+ */
+@utility wrap-long-words {
+  overflow-wrap: break-word;
+
+  @media (max-width: 19.49rem) {
+    hyphens: auto;
+    hyphenate-limit-chars: 10 6 4;
+    -webkit-hyphenate-limit-before: 6;
+    -webkit-hyphenate-limit-after: 4;
+  }
+}
+
 /* ───────────── Type scale ───────────── */
 
 @utility type-display {

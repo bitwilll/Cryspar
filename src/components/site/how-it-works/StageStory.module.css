@@ -19,6 +19,8 @@
 
 .stage {
   display: grid;
+  /* However wide the picture is, the words keep to the window. */
+  grid-template-columns: minmax(0, 1fr);
   align-content: center;
   row-gap: 1.75rem;
   padding-block: 1.25rem 1.5rem;
@@ -137,6 +139,22 @@
 
 .part {
   display: none;
+}
+
+/* A phone page that has been enlarged: "−196 °C" still ends inside it. */
+@media (max-width: 19.49rem) {
+  .picture {
+    --between: 0.75rem;
+  }
+
+  .scale {
+    width: 6.75rem;
+  }
+
+  .reading {
+    left: 1rem;
+    font-size: 2.25rem;
+  }
 }
 
 .partName {

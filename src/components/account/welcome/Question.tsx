@@ -5,7 +5,7 @@ import type { Tier } from "@/content/types";
 import { Button } from "@/components/ui";
 import type { PlanAnswers, Result } from "@/lib/account/model";
 import { cn } from "@/lib/cn";
-import { useEarly } from "../useEarly";
+import { useEarly } from "@/lib/early";
 import type { LetterDraft, PersonDraft, Saving } from "./saving";
 
 export type Arrangement = Pick<Tier, "id" | "name" | "priceUsd" | "priceIsFrom" | "apart">;
@@ -43,7 +43,10 @@ export type Flow = {
   object: (trouble: Trouble) => void;
   back: (() => void) | null;
   finishLater: () => void;
+  /** Whether an answer is being waited for before the page goes on. */
   busy: boolean;
+  /** Whether the portal is on its way. The answers hold still then, and the ways on are open. */
+  leaving: boolean;
   trouble: Trouble | null;
   heading: RefObject<HTMLHeadingElement | null>;
 };
@@ -88,7 +91,7 @@ export function Question({
   /** Whether only its own button goes on: where Enter pressed twice would pass something nobody has seen. */
   byButtonOnly?: boolean;
 }) {
-  const { heading, busy, back, finishLater, onward, trouble } = useFlow();
+  const { heading, busy, leaving, back, finishLater, onward, trouble } = useFlow();
   const form = useRef<HTMLFormElement>(null);
   useEarly(form);
   return (
@@ -96,6 +99,8 @@ export function Question({
       ref={form}
       method="dialog"
       noValidate
+      // Whatever stands here when the page wakes is what they have just written or chosen, all of it (see useEarly).
+      autoComplete="off"
       onSubmit={(event) => {
         event.preventDefault();
         if (!busy) onContinue();
@@ -121,7 +126,11 @@ export function Question({
           {lede}
         </p>
       ) : null}
-      {children ? <div className="mt-7 max-w-[37rem]">{children}</div> : null}
+      {children ? (
+        <div inert={leaving} className="mt-7 max-w-[37rem]">
+          {children}
+        </div>
+      ) : null}
       {/* Why there is no going on yet. It fills the space between the answers and the button, so nothing moves. */}
       <p role="alert" className="type-small min-h-11 max-w-[37rem] py-2.5 text-rose-ink">
         {trouble && !trouble.field ? trouble.error : null}

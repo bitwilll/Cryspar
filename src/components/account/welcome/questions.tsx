@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { type ComponentProps, useId, useState } from "react";
 import { Field, inputStyles, Tick } from "@/components/portal/controls";
 import { tooLong } from "@/components/portal/letters/words";
 import {
@@ -17,6 +17,7 @@ import {
 } from "@/lib/account/model";
 import { cn } from "@/lib/cn";
 import { formatUsd } from "@/lib/format";
+import { useLive } from "@/lib/live";
 import { COUNTRIES } from "../countries";
 import { RecoveryCode } from "../RecoveryCode";
 import { Choice, Choices } from "./Choices";
@@ -27,7 +28,22 @@ import styles from "./welcome.module.css";
 
 /** What people write is set in the face their plan is set in. */
 const written = cn(inputStyles, "h-14 font-serif text-[1.25rem]");
-const sheet = cn(inputStyles, styles.sheet, "h-auto resize-y font-serif text-[1.25rem]");
+
+/**
+ * Where someone writes at length. With words in it, it can only be read until the page is awake: React puts
+ * those back, over whatever was written meanwhile. In an empty one it is heard (see useEarly).
+ */
+function Sheet(props: ComponentProps<"textarea">) {
+  const live = useLive();
+  return (
+    <textarea
+      aria-labelledby="question"
+      readOnly={!live && props.value !== ""}
+      className={cn(inputStyles, styles.sheet, "h-auto resize-y font-serif text-[1.25rem]")}
+      {...props}
+    />
+  );
+}
 
 /** A field that stands alone does not need the whole line. */
 const alone = "sm:max-w-[18rem]";
@@ -169,14 +185,12 @@ function Words() {
       canSkip={!answers.ownWords.trim()}
       onContinue={() => (answers.ownWords.trim() ? onward() : object({ error: WRITE }))}
     >
-      <textarea
-        aria-labelledby="question"
+      <Sheet
         aria-describedby="about-question"
         value={answers.ownWords}
         maxLength={LIMITS.ownWords}
         rows={5}
         onChange={({ target }) => change({ ownWords: target.value })}
-        className={sheet}
       />
       <Beneath saving={state}>
         {left > 120
@@ -235,30 +249,27 @@ function Travels() {
 
 function FirstPerson() {
   const id = useId();
-  const { person, named, describe, keepPerson, dropPerson, onward, object, trouble } = useFlow();
+  const { person, named, describe, keepPerson, dropPerson, onward, object, busy, trouble } = useFlow();
   // Nobody is asked for these here. Once they were said in the portal they are shown, or they would
   // pass unseen to whoever is written over the name.
   const [told] = useState({ relationship: person.relationship !== "", knows: person.knows });
-  const about = (field: string) => (trouble?.field === field ? trouble.error : null);
+  const nameless = !person.name.trim();
+  const missing = named ? "Write their name, or name nobody for now." : "Write their name, or skip this question.";
+  function about(field: string) {
+    if (trouble?.field !== field) return null;
+    // After “Finish later” it is the server that misses the name, and it cannot know the ways out of this page.
+    return field === "name" && nameless ? missing : trouble.error;
+  }
   return (
     <Question
       title="Who should we call first?"
       lede="One person you trust, for the day it is needed. Nobody is contacted now. You decide when they hear about it."
-      canSkip={!person.name.trim()}
+      canSkip={nameless}
       // Someone who is named already stays on the plan until that is taken back.
       skip={named ? "Name nobody for now" : undefined}
       // Also when no answer came: they may be on the list all the same.
       onSkip={() => onward(dropPerson)}
-      onContinue={() =>
-        person.name.trim()
-          ? onward(keepPerson)
-          : object({
-              field: "name",
-              error: named
-                ? "Write their name, or name nobody for now."
-                : "Write their name, or skip this question.",
-            })
-      }
+      onContinue={() => (nameless ? object({ field: "name", error: missing }) : onward(keepPerson))}
     >
       <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
         <Field label="Their name" htmlFor={`${id}-name`} error={about("name")} errorId={`${id}-name-error`}>
@@ -268,6 +279,8 @@ function FirstPerson() {
             value={person.name}
             autoComplete="off"
             maxLength={LIMITS.name}
+            // The page goes on as soon as the answer is there, and would cut short whoever is begun meanwhile.
+            readOnly={busy}
             aria-invalid={about("name") ? true : undefined}
             aria-describedby={about("name") ? `${id}-name-error` : undefined}
             onChange={({ target }) => describe({ name: target.value })}
@@ -278,6 +291,7 @@ function FirstPerson() {
           <select
             id={`${id}-role`}
             value={person.role}
+            aria-disabled={busy || undefined}
             onChange={({ target }) => describe({ role: target.value as PersonRole })}
             className={cn(written, styles.choose)}
           >
@@ -301,6 +315,7 @@ function FirstPerson() {
             value={person.phone}
             autoComplete="off"
             maxLength={LIMITS.phone}
+            readOnly={busy}
             aria-invalid={about("phone") ? true : undefined}
             aria-describedby={about("phone") ? `${id}-phone-error` : undefined}
             onChange={({ target }) => describe({ phone: target.value })}
@@ -320,6 +335,7 @@ function FirstPerson() {
             value={person.email}
             autoComplete="off"
             maxLength={LIMITS.email}
+            readOnly={busy}
             aria-invalid={about("email") ? true : undefined}
             aria-describedby={about("email") ? `${id}-email-error` : undefined}
             onChange={({ target }) => describe({ email: target.value })}
@@ -333,6 +349,7 @@ function FirstPerson() {
               value={person.relationship}
               autoComplete="off"
               maxLength={LIMITS.relationship}
+              readOnly={busy}
               onChange={({ target }) => describe({ relationship: target.value })}
               className={inputStyles}
             />
@@ -412,13 +429,7 @@ function LetterPage() {
       canSkip={!letter.body.trim()}
       onContinue={goOn}
     >
-      <textarea
-        aria-labelledby="question"
-        value={letter.body}
-        rows={8}
-        onChange={({ target }) => write({ body: target.value })}
-        className={sheet}
-      />
+      <Sheet value={letter.body} rows={8} onChange={({ target }) => write({ body: target.value })} />
       <Beneath saving={saving.letter} over={over}>
         Your letters are kept in your account; Cryspar’s team has no screen that opens them. From
         your portal you can print this one, and leave a signed copy with your lawyer.

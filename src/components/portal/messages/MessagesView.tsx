@@ -58,7 +58,8 @@ export function MessagesView({
 }) {
   const { sendMessage, markMessagesRead } = usePortalActions();
   const tour = useIsTour();
-  const send = useAction(sendMessage);
+  const [sent, setSent] = useState(0);
+  const send = useAction(sendMessage, () => setSent((count) => count + 1));
   const read = useAction(markMessagesRead);
   const { title, line } = opening(messages, useNews(messages));
 
@@ -73,6 +74,7 @@ export function MessagesView({
         hint="Please leave medical details for a conversation."
         onSend={send.run}
         sending={send.pending}
+        sent={sent}
         problem={send.problem}
         draft={about ? `About “${about}”: ` : ""}
         keep={keep}

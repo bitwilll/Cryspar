@@ -29,7 +29,7 @@ export async function claimOwnership(code: string): Promise<Result> {
       const expected = adminSetupCode();
       const typed = line(code, 200);
       if (!expected || !typed || !sameSecret(typed, expected)) {
-        return { ok: false, error: "That is not the setup code.", field: "code" };
+        return { ok: false, error: "That is not the setup code.", field: "code", code: "invalid" };
       }
       if (!(await admin.claimOwnership(db, viewer))) return refuse("This site already has an owner.");
       updateTag(VOICES_TAG);
@@ -147,7 +147,7 @@ export async function closeMember(memberId: string, reference: string): Promise<
       const outcome = await admin.closeMember(db, viewer, memberId, reference);
       if (outcome === "not-found") return GONE;
       if (outcome === "mismatch") {
-        return { ok: false, error: "That is not this member’s reference.", field: "reference" };
+        return { ok: false, error: "That is not this member’s reference.", field: "reference", code: "invalid" };
       }
       if (outcome === "on-team") return refuse("They are on the team. Take them off the team first.");
       updateTag(VOICES_TAG);

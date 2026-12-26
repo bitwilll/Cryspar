@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { before, test } from "node:test";
+import { asKept } from "@/components/portal/letters/words";
 import { EMPTY_ANSWERS, EMPTY_LEGACY, LIMITS, VOICE_CONSENT } from "@/lib/account/model";
-import { saveDocument, setMilestone } from "@/server/core/admin";
+import { type Actor, replyToMember, saveDocument, setMilestone } from "@/server/core/admin";
 import { cleanConsultation, storeConsultation } from "@/server/core/consultations";
 import type { Database } from "@/server/core/database";
 import * as member from "@/server/core/member";
@@ -94,7 +95,7 @@ test("nobody can keep more letters or people than there is room for, however fas
     [ada.id, LIMITS.people - 1],
   );
   const letters = await Promise.allSettled(
-    Array.from({ length: 6 }, () => member.startLetter(db, ada.id, letter)),
+    Array.from({ length: 6 }, (_, n) => member.startLetter(db, ada.id, { ...letter, title: `Letter ${n}` })),
   );
   assert.equal(letters.filter((result) => result.status === "fulfilled").length, 1);
   assert.equal((await member.listLetters(db, ada.id)).length, LIMITS.letters);
@@ -120,6 +121,63 @@ test("a letter is saved only over the version its writer has seen", async () => 
   assert.ok(await save("Having seen it", next));
 });
 
+test("a letter or a message that is sent twice is kept once", async () => {
+  const [ada, eve] = [await person(db), await person(db)];
+  const later = () => new Promise((resolve) => setTimeout(resolve, 3));
+  const twice = <T,>(send: () => Promise<T>) => Promise.all([send(), send()]);
+
+  // A browser repeats a request by itself when the connection breaks off, so both can arrive at once.
+  const [begun, again] = await twice(() => member.startLetter(db, ada.id, letter));
+  assert.deepEqual(again, begun);
+  assert.notEqual((await member.startLetter(db, eve.id, letter)).id, begun.id, "each member has their own");
+  await later();
+  const next = { ...letter, body: "And one line more." };
+  const save = (page: typeof letter) => member.saveLetter(db, ada.id, begun.id, page, begun.savedAt);
+  assert.ok((await twice(() => save(next))).every(Boolean), "the version has moved on, but to these very words");
+  assert.equal(await save({ ...letter, body: "Older words" }), null);
+  assert.equal((await member.readLetter(db, ada.id, begun.id))?.body, next.body);
+  // Once it has been written in, the same beginning is another letter, even if those are its words again.
+  const now = await member.readLetter(db, ada.id, begun.id);
+  assert.ok(await member.saveLetter(db, ada.id, begun.id, letter, now?.updatedAt));
+  const second = await member.startLetter(db, ada.id, letter);
+  assert.notEqual(second.id, begun.id);
+  // So it is when the first one is closed, or from yesterday.
+  assert.ok(await member.setLetterSealed(db, eve.id, (await member.startLetter(db, eve.id, letter)).id, true));
+  await member.startLetter(db, eve.id, letter);
+  assert.equal((await member.listLetters(db, eve.id)).length, 2);
+  await db.query(
+    "update letters set created_at = now() - interval '1 day', updated_at = now() - interval '1 day' where id = $1",
+    [second.id],
+  );
+  assert.notEqual((await member.startLetter(db, ada.id, letter)).id, second.id);
+  assert.equal((await member.listLetters(db, ada.id)).length, 3);
+
+  const said = async () => (await member.listMessages(db, ada.id)).map(({ body }) => body);
+  assert.deepEqual((await twice(() => member.sendMessage(db, ada.id, "Any news?"))).toSorted(), [false, true]);
+  assert.deepEqual(await said(), ["Any news?"], "and the team is told once");
+  await later();
+  await member.sendMessage(db, ada.id, "About the visit.");
+  await later();
+  await member.sendMessage(db, ada.id, "Any news?");
+  assert.deepEqual(await said(), ["Any news?", "About the visit.", "Any news?"], "not after something else");
+  await db.query("update messages set sent_at = sent_at - interval '1 hour' where user_id = $1", [ada.id]);
+  await member.sendMessage(db, ada.id, "Any news?");
+  assert.equal((await said()).length, 4, "nor an hour later");
+  await member.sendMessage(db, eve.id, "Thank you.");
+  await replyToMember(db, ada as Actor, eve.id, "Thank you.");
+  assert.equal((await member.listMessages(db, eve.id)).length, 2, "nor when the other side says it");
+});
+
+test("a page knows its own letter again by what the server keeps of it", async () => {
+  const ada = await person(db);
+  const written = { ...letter, to: "family" as const, title: " For later ", body: "\n\nDear Noor, hello.\n\n" };
+  const { id } = await member.startLetter(db, ada.id, written);
+  const kept = await member.readLetter(db, ada.id, id);
+  assert.ok(kept);
+  assert.equal(asKept(kept), asKept(written));
+  assert.notEqual(asKept(kept), asKept({ ...written, body: "Dear Noor, goodbye." }));
+});
+
 test("onboarding goes on with the first person to call and the letter that is open", async () => {
   const ada = await person(db);
   assert.deepEqual(await member.readBeginning(db, ada.id), {
@@ -132,7 +190,7 @@ test("onboarding goes on with the first person to call and the letter that is op
   await member.savePerson(db, ada.id, { name: "Sam", role: "friend", first: true });
   const open = await member.startLetter(db, ada.id, letter);
   await new Promise((resolve) => setTimeout(resolve, 3));
-  const closed = await member.startLetter(db, ada.id, letter);
+  const closed = await member.startLetter(db, ada.id, { ...letter, title: "The one after" });
   await member.setLetterSealed(db, ada.id, closed.id, true);
   await markRecoverySaved(db, ada.id, await newRecovery(db, ada.id));
 
@@ -193,6 +251,95 @@ test("the same person can be sent twice and is on the list once", async () => {
   assert.ok(await member.savePerson(db, ada.id, { phone: "+46 8 555 0142" }, id, { ...lind, phone: "+46 8 555 0142" }));
   assert.deepEqual(await list(), [[id, "Jordan Lind", true]]);
   assert.equal((await member.listPeople(db, ada.id))[0].phone, "+46 8 555 0142");
+
+  // But not in the place of whoever is called first by now, unless that is said.
+  await member.removePerson(db, ada.id, id);
+  await member.savePerson(db, ada.id, { name: "Sam", role: "friend" });
+  const [[sam]] = await list();
+  await member.savePerson(db, ada.id, { email: "lind@example.com" }, id, { ...lind, first: undefined });
+  assert.deepEqual(await list(), [[sam, "Sam", true], [id, "Jordan Lind", false]]);
+});
+
+test("what an older page does is not done to whoever has been written over the person it shows", async () => {
+  const ada = await person(db);
+  const id = randomUUID();
+  const kim = { name: "Kim", role: "family", phone: "+46 8 555 0142" };
+  await member.savePerson(db, ada.id, kim, id, kim);
+  await member.savePerson(db, ada.id, { name: "Noor", phone: "+46 8 555 0100" }, id);
+  const before = await member.listPeople(db, ada.id);
+
+  assert.equal(await member.markPerson(db, ada.id, id, "knows", ["Kim"]), false);
+  assert.equal(await member.savePerson(db, ada.id, { phone: "+46 8 555 0177" }, id, null, ["Kim"]), false);
+  assert.equal(await member.removePerson(db, ada.id, id, ["Kim"]), false);
+  assert.deepEqual(await member.listPeople(db, ada.id), before);
+
+  // A new name can be sent twice, when the first answer was lost.
+  for (let time = 0; time < 2; time++) {
+    assert.ok(await member.savePerson(db, ada.id, { name: "Noor Lind" }, id, null, ["Noor"]));
+  }
+  assert.ok(await member.markPerson(db, ada.id, id, "knows", ["Noor Lind"]));
+  assert.ok(await member.savePerson(db, ada.id, { phone: "" }, id, null, ["Noor Lind"]));
+  const [{ name, phone, knows, first }] = await member.listPeople(db, ada.id);
+  assert.deepEqual([name, phone, knows, first], ["Noor Lind", "", true, true]);
+  assert.ok(await member.removePerson(db, ada.id, id, ["Noor Lind"]));
+});
+
+test("a page that sent a new name and heard nothing knows someone by both names, and nobody else", async () => {
+  const ada = await person(db);
+  const id = randomUUID();
+  const maria = { name: "Maria", role: "family", first: true };
+  const lind = { ...maria, name: "Maria Lind" };
+  const there = async () => (await member.listPeople(db, ada.id)).map(({ name, phone }) => [name, phone]);
+  // The new name stands here as it was typed.
+  const names = ["Maria", " Maria  Lind "];
+
+  // She was sent as someone new, and then with the new name: once in vain, and once so that only the answer was lost.
+  for (const now of [maria, lind, lind]) assert.ok(await member.savePerson(db, ada.id, now, id, now, names));
+  assert.ok(await member.savePerson(db, ada.id, { phone: "+46 8 555 0142" }, id, lind, names));
+  assert.deepEqual(await there(), [["Maria Lind", "+46 8 555 0142"]]);
+
+  // Carl has been written over her on another device. He is not changed, taken off, or added to.
+  await member.savePerson(db, ada.id, { name: "Carl", phone: "+46 8 555 0100" }, id);
+  assert.equal(await member.savePerson(db, ada.id, lind, id, lind, names), false);
+  assert.equal(await member.savePerson(db, ada.id, { phone: "" }, id, lind, names), false);
+  assert.equal(await member.markPerson(db, ada.id, id, "knows", names), false);
+  assert.equal(await member.removePerson(db, ada.id, id, names), false);
+  assert.deepEqual(await there(), [["Carl", "+46 8 555 0100"]]);
+
+  // A page that has nothing to say about names gets at whoever is there. So does one that says it wrong.
+  for (const unsaid of [undefined, null, [], "Maria", { 0: "Maria" }]) {
+    assert.ok(await member.markPerson(db, ada.id, id, "knows", unsaid), JSON.stringify(unsaid));
+  }
+  assert.equal(await member.removePerson(db, ada.id, id, [null, 7]), false);
+  assert.ok(await member.removePerson(db, ada.id, id, ["Maria", "Carl"]));
+  assert.deepEqual(await there(), []);
+});
+
+test("someone is told about, and taken off, by whichever of the two names is there", async () => {
+  const ada = await person(db);
+  const names = ["Maria", "Maria Lind"];
+  for (const name of names) {
+    const id = randomUUID();
+    await member.savePerson(db, ada.id, { name, role: "family" }, id, { name, role: "family" });
+    assert.ok(await member.markPerson(db, ada.id, id, "knows", names), name);
+    assert.deepEqual((await member.listPeople(db, ada.id)).map(({ knows }) => knows), [true]);
+    assert.ok(await member.removePerson(db, ada.id, id, names), name);
+    assert.deepEqual(await member.listPeople(db, ada.id), []);
+  }
+});
+
+test("someone new is not written over whoever has their id, and takes the first place from nobody", async () => {
+  const ada = await person(db);
+  const id = randomUUID();
+  const carl = { name: "Carl", role: "friend", phone: "+46 8 555 0100" };
+  await member.savePerson(db, ada.id, carl, id, carl, ["Carl"]);
+  await member.savePerson(db, ada.id, { name: "Dora", role: "friend", first: true });
+  const before = await member.listPeople(db, ada.id);
+
+  // Two tabs can begin as copies of each other, with the same id for whoever is added in them.
+  const maria = { name: "Maria", role: "family", first: true };
+  assert.equal(await member.savePerson(db, ada.id, maria, id, maria, ["Maria"]), false);
+  assert.deepEqual(await member.listPeople(db, ada.id), before);
 });
 
 test("what is left out about someone stays as it is saved", async () => {
@@ -209,6 +356,8 @@ test("what is left out about someone stays as it is saved", async () => {
   await member.savePerson(db, ada.id, { ...kim, ...told }, id);
   await member.savePerson(db, ada.id, { name: "Kim Lind", role: "friend", email: "lind@example.com" }, id);
   assert.deepEqual(await rest(), [["Sister", "lind@example.com", "+46 8 555 0142", true]]);
+  const firsts = async () => (await people()).filter(({ first }) => first).map(({ name }) => name);
+  assert.deepEqual(await firsts(), ["Kim Lind"]);
 
   // Nor does an older page turn back the name, the part they play, or who is called first.
   await member.savePerson(db, ada.id, { name: "Sam", role: "friend", first: true });
@@ -216,6 +365,12 @@ test("what is left out about someone stays as it is saved", async () => {
   const [sam, lind] = await people();
   assert.deepEqual([sam.name, sam.first], ["Sam", true]);
   assert.deepEqual([lind.name, lind.role, lind.first, lind.relationship], ["Kim Lind", "friend", false, "My sister"]);
+
+  // Who is called first changes when it is said, and there is never more than one.
+  await member.savePerson(db, ada.id, { first: true }, id);
+  assert.deepEqual(await firsts(), ["Kim Lind"]);
+  await member.savePerson(db, ada.id, { first: false }, id);
+  assert.deepEqual(await firsts(), []);
   await member.removePerson(db, ada.id, sam.id);
 
   // Someone has a name all the same, on the list and when they are added.
@@ -226,6 +381,21 @@ test("what is left out about someone stays as it is saved", async () => {
   // An empty answer is one.
   await member.savePerson(db, ada.id, { ...kim, relationship: "", email: "", phone: "", knows: false }, id);
   assert.deepEqual(await rest(), [["", "", "", false]]);
+});
+
+test("someone new is called first when nobody is, unless it is said otherwise", async () => {
+  const ada = await person(db);
+  const add = (name: string, first?: boolean) => member.savePerson(db, ada.id, { name, role: "friend", first });
+  const list = async () =>
+    (await member.listPeople(db, ada.id)).map(({ name, first }) => (first ? `${name}, first` : name)).sort();
+
+  await add("Ana", false);
+  assert.deepEqual(await list(), ["Ana"]);
+  await add("Bo");
+  await add("Cleo");
+  assert.deepEqual(await list(), ["Ana", "Bo, first", "Cleo"]);
+  await add("Dina", true);
+  assert.deepEqual(await list(), ["Ana", "Bo", "Cleo", "Dina, first"]);
 });
 
 test("a mark on someone changes nothing else, and nobody loses theirs to a save that failed", async () => {
@@ -249,6 +419,57 @@ test("a mark on someone changes nothing else, and nobody loses theirs to a save 
   assert.equal(await member.markPerson(db, ada.id, before.id, "first"), false);
   assert.equal(await member.savePerson(db, ada.id, noor, before.id), false);
   assert.deepEqual((await people()).map(({ name, first }) => [name, first]), [["Sam", true]]);
+});
+
+/** Kim is called first and knows. Dan stands below her. */
+async function kimAndDan() {
+  const ada = await person(db);
+  const [kim, dan] = [randomUUID(), randomUUID()];
+  await member.savePerson(db, ada.id, { name: "Kim", role: "family", first: true, knows: true }, kim, { name: "Kim", first: true, knows: true });
+  await member.savePerson(db, ada.id, { name: "Dan", role: "friend" }, dan, { name: "Dan", role: "friend" });
+  const list = async () =>
+    (await member.listPeople(db, ada.id)).map(({ name, first, knows }) => ({ name, first, knows }));
+  return { ada, kim, dan, list };
+}
+
+test("telling someone takes the first place from nobody", async () => {
+  const { ada, dan, list } = await kimAndDan();
+  await member.markPerson(db, ada.id, dan, "knows");
+  assert.deepEqual(await list(), [
+    { name: "Kim", first: true, knows: true },
+    { name: "Dan", first: false, knows: true },
+  ]);
+});
+
+test("whoever is called first again still knows, and nobody else knows for that", async () => {
+  const { ada, kim, dan, list } = await kimAndDan();
+  await member.markPerson(db, ada.id, dan, "first");
+  await member.markPerson(db, ada.id, kim, "first");
+  assert.deepEqual(await list(), [
+    { name: "Kim", first: true, knows: true },
+    { name: "Dan", first: false, knows: false },
+  ]);
+});
+
+test("whom one member calls first is nothing to another member's list", async () => {
+  const eve = await kimAndDan();
+  const { ada, dan } = await kimAndDan();
+  await member.markPerson(db, ada.id, dan, "first");
+  await member.savePerson(db, ada.id, { name: "Noor", first: true });
+  assert.deepEqual(await eve.list(), [
+    { name: "Kim", first: true, knows: true },
+    { name: "Dan", first: false, knows: false },
+  ]);
+});
+
+test("two people can have the same name, and only one of them is taken off", async () => {
+  const { ada, dan, list } = await kimAndDan();
+  await member.savePerson(db, ada.id, { name: "Dan", role: "family" });
+  assert.equal(await member.removePerson(db, ada.id, dan, ["Dan"]), true);
+  assert.deepEqual(
+    (await list()).map(({ name }) => name),
+    ["Kim", "Dan"],
+  );
 });
 
 test("the legacy draft is cleaned, and shares over 100% are refused", async () => {
@@ -424,4 +645,14 @@ test("a consultation request is cleaned, and needs a name, an address and consen
   assert.throws(() => cleanConsultation({ ...good, email: "ada" }), { field: "email" });
   assert.throws(() => cleanConsultation({ ...good, consent: false }), { field: "consent" });
   assert.throws(() => cleanConsultation(null), { field: "name" });
+});
+
+test("a message that is too long for a request is refused, and never cut off without a word", () => {
+  const good = { name: "Ada Lovelace", email: "ada@example.com", consent: "on" };
+  const longest = "a".repeat(LIMITS.message);
+  assert.equal(cleanConsultation({ ...good, message: ` ${longest}\n` }).message, longest);
+  assert.throws(() => cleanConsultation({ ...good, message: `${longest}b` }), {
+    field: "message",
+    message: "This is 1 character longer than a request can be. Shorten it, or tell us the rest when we reply.",
+  });
 });

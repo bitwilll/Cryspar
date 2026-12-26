@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { Glass } from "@/components/art/glass/Glass";
 import { type PlanAnswers, type Result, suggestTier } from "@/lib/account/model";
 import { cn } from "@/lib/cn";
+import { useEarly } from "@/lib/early";
 import { formatUsd } from "@/lib/format";
 import { ProblemMessage, useAction, usePortalActions } from "../actions";
 import { Lit, StatusMessage, useNotice } from "../controls";
@@ -35,6 +36,7 @@ export function Arrangements({
   const { updatePlan } = usePortalActions();
   const { notice, announce } = useNotice();
   const [picked, setPicked] = useState<Interest | null>(null);
+  const choices = useRef<HTMLFieldSetElement>(null);
   const { run, pending, problem } = useAction(
     async (interest: Interest): Promise<Result<Interest>> => {
       const result = await updatePlan({ interest });
@@ -54,6 +56,8 @@ export function Arrangements({
     setPicked(interest);
     run(interest);
   }
+  // One that was pressed before the page was awake is saved too, and not only shown as chosen.
+  useEarly(choices);
 
   function about() {
     if (!suggestion) return "Say who the plan is for and how you live, and this page suggests one.";
@@ -96,7 +100,7 @@ export function Arrangements({
           {settled ? (
             <ul className="border-b border-abyss/12">{three}</ul>
           ) : (
-            <fieldset className="min-w-0">
+            <fieldset ref={choices} className="min-w-0">
               <legend className="type-body mb-3">Which one do you have in mind?</legend>
               <ul className="border-b border-abyss/12">
                 {three}

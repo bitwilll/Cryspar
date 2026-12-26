@@ -1,5 +1,6 @@
 import "server-only";
 import { LIMITS } from "@/lib/account/model";
+import { characters } from "@/lib/format";
 import { isEmail, isRecord, line, oneOf, paragraph } from "@/lib/input";
 import type { Database } from "./database";
 import { InputError } from "./member";
@@ -26,11 +27,19 @@ export function cleanConsultation(input: unknown): ConsultationRequest {
     phone: line(value.phone, LIMITS.phone),
     country: line(value.country, LIMITS.country),
     interest: oneOf(value.interest, INTERESTS) ?? "not sure yet",
-    message: paragraph(value.message, LIMITS.message),
+    message: paragraph(value.message, Infinity),
   };
   if (request.name.length < 2) throw new InputError("Please enter your name.", "name");
   if (!isEmail(request.email)) {
     throw new InputError("Please enter an email address we can reply to.", "email");
+  }
+  // Nothing they want us to know is cut off without a word.
+  const over = request.message.length - LIMITS.message;
+  if (over > 0) {
+    throw new InputError(
+      `This is ${characters(over)} longer than a request can be. Shorten it, or tell us the rest when we reply.`,
+      "message",
+    );
   }
   if (value.consent !== true && value.consent !== "on") {
     throw new InputError("Please check the box, so that we may reply to you.", "consent");

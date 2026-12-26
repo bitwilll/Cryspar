@@ -37,7 +37,7 @@ export function MessageToSend({
     <div className={cn("max-w-[42rem] border-t border-white/25 pt-9", className)}>
       <h3 className="type-h3">{message.title}</h3>
       <p className="type-lede mt-5 text-white">
-        {message.text} <span className="break-words text-sky">{address.replace(/^https?:\/\//, "")}</span>
+        {message.text} <span className="hyphens-none break-words text-sky">{address.replace(/^https?:\/\//, "")}</span>
       </p>
       <div className="mt-7 flex min-h-12 flex-wrap items-center gap-x-6 gap-y-3">
         {canCopy ? (

@@ -11,6 +11,7 @@ import {
   ConfirmButton,
   Field,
   inputStyles,
+  moveFocus,
   StatusMessage,
   useNotice,
 } from "../controls";
@@ -22,10 +23,10 @@ export function Passkeys({ passkeys }: { passkeys: PasskeyInfo[] }) {
   const { addPasskey } = usePortalActions();
   const { notice, announce, clear } = useNotice();
   const list = useRef<HTMLUListElement>(null);
-  const { run, pending, problem } = useAction(addPasskey, () => {
+  const { run, pending, problem } = useAction(addPasskey, (_, from) => {
     announce("Your new passkey is ready");
     // With the last one an account can hold, the button goes too.
-    if (passkeys.length + 1 >= LIMITS.passkeys) list.current?.focus();
+    if (passkeys.length + 1 >= LIMITS.passkeys) moveFocus(list.current, { from });
   });
 
   return (
@@ -38,10 +39,10 @@ export function Passkeys({ passkeys }: { passkeys: PasskeyInfo[] }) {
             only={passkeys.length === 1}
             onRename={clear}
             onRenamed={() => announce("Renamed")}
-            onRemoved={() => {
+            onRemoved={(from, row) => {
               announce("Removed");
-              // The row with the button is about to go, so focus moves to what stays.
-              list.current?.focus();
+              // The row is about to go, with whatever they went on to in it, so focus moves to what stays.
+              moveFocus(list.current, { from, within: row });
             }}
           />
         ))}
@@ -89,24 +90,28 @@ function Passkey({
   only: boolean;
   onRename: () => void;
   onRenamed: () => void;
-  onRemoved: () => void;
+  onRemoved: (from: Element | null, row: Element | null) => void;
 }) {
+  const row = useRef<HTMLLIElement>(null);
   const [renaming, setRenaming] = useState(false);
   // A new name stands here as soon as it is saved; the list that has it too arrives a moment later.
   const [label, showLabel] = useOptimistic(passkey.label);
   const opener = useRef<HTMLButtonElement>(null);
   const { removePasskey } = usePortalActions();
-  const { run, pending, problem } = useAction(removePasskey, onRemoved);
+  const { run, pending, problem } = useAction(removePasskey, (_, from) => onRemoved(from, row.current));
   const when = useWhen();
 
   function close(saved: boolean) {
     flushSync(() => setRenaming(false));
-    opener.current?.focus();
+    moveFocus(opener.current);
     if (saved) onRenamed();
   }
 
   return (
-    <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 border-t border-abyss/12 py-4 first:border-t-0 first:pt-0">
+    <li
+      ref={row}
+      className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 border-t border-abyss/12 py-4 first:border-t-0 first:pt-0"
+    >
       {renaming ? (
         <Rename passkey={passkey} onSaving={showLabel} onClose={close} />
       ) : (
@@ -194,6 +199,8 @@ function Rename({
           autoComplete="off"
           autoFocus
           maxLength={LIMITS.passkeyName}
+          // The form closes with the answer, and would take along whatever is written until then.
+          readOnly={pending}
           defaultValue={passkey.label}
           onFocus={(event) => event.target.select()}
           className={inputStyles}

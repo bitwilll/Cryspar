@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { type Problem, ProblemMessage, useAction } from "@/components/portal/actions";
 import { ActionButton, StatusMessage, useNotice } from "@/components/portal/controls";
 import { Thread } from "@/components/portal/messages/Thread";
@@ -50,7 +50,8 @@ export function Conversation({
   const settleRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const { notice, announce, clear } = useNotice();
-  const send = useAction(replyToMember, undefined, onUnsent);
+  const [sent, setSent] = useState(0);
+  const send = useAction(replyToMember, () => setSent((count) => count + 1), onUnsent);
   const settle = useAction(markMemberThreadRead, () => {
     // The button goes now that there is nothing left to answer, and the focus must not go with it.
     if (document.activeElement === settleRef.current) {
@@ -82,6 +83,7 @@ export function Conversation({
           send.run(memberId, body, seen);
         }}
         sending={send.pending}
+        sent={sent}
         problem={send.problem ?? unsent}
         empty={<p className="type-body text-fathom">Nobody has written yet. You can begin.</p>}
       />
