@@ -65,21 +65,26 @@ export function cleanPerson(input: unknown): { name: string; email: string } {
 }
 
 /**
- * Returns the name as it was kept. A new address also goes to the open
- * requests that carried the old one, because that is where the team writes.
+ * Changes the name, the address or both, and leaves alone what `input` leaves out. Returns the name as it
+ * is kept. A new address also goes to the open requests that carried the old one, because that is where
+ * the team writes.
  */
 export async function saveProfile(db: Database, userId: string, input: unknown): Promise<string> {
-  const { name, email } = cleanPerson(input);
-  await db.transaction(async (tx) => {
-    const [before] = await tx.query("select email from users where id = $1 for update", [userId]);
-    if (!before) return;
+  const value = isRecord(input) ? input : {};
+  return db.transaction(async (tx) => {
+    const [before] = await tx.query("select name, email from users where id = $1 for update", [userId]);
+    const { name, email } = cleanPerson({
+      name: value.name ?? before?.name,
+      email: value.email ?? before?.email,
+    });
+    if (!before) return name;
     await tx.query("update users set name = $2, email = $3 where id = $1", [userId, name, email]);
     await tx.query(
       "update consultations set email = $3 where user_id = $1 and email = $2 and state <> 'closed'",
       [userId, before.email, email],
     );
+    return name;
   });
-  return name;
 }
 
 /* ───────────── The plan ───────────── */
@@ -289,59 +294,66 @@ export async function markPerson(
   });
 }
 
-/**
- * Adds a person, or changes one when `id` is given. False when there is no such person, unless `anew`
- * says to add them under that id: then the same save can be sent twice, and there is still one of them.
- * A `relationship`, `email`, `phone` or `knows` that is left out stays as it is saved.
- */
-export async function savePerson(
-  db: Database,
-  userId: string,
-  input: unknown,
-  id: string | null = null,
-  anew = false,
-): Promise<boolean> {
+/** What was said about someone, as it will be kept. What was left out is null. */
+function toSaid(input: unknown) {
   const value = isRecord(input) ? input : {};
-  const name = line(value.name, LIMITS.name);
-  const given = (key: "relationship" | "email" | "phone") =>
+  const words = (key: "name" | "relationship" | "email" | "phone") =>
     value[key] === undefined ? null : line(value[key], LIMITS[key]);
-  const [relationship, email, phone] = [given("relationship"), given("email"), given("phone")];
-  if (name.length < 2) throw new InputError("Please enter their name.", "name");
+  const mark = (key: "knows" | "first") => (value[key] === undefined ? null : value[key] === true);
+  const [name, email, phone] = [words("name"), words("email"), words("phone")];
+  if (name !== null && name.length < 2) throw new InputError("Please enter their name.", "name");
   if (phone && !isPhone(phone)) {
     throw new InputError("That phone number does not look complete.", "phone");
   }
   if (email && !isEmail(email)) {
     throw new InputError("That email address does not look complete.", "email");
   }
-  const role = oneOf(value.role, PERSON_ROLES) ?? "family";
-  const knows = value.knows === undefined ? null : value.knows === true;
-  const first = value.first === true;
-  const fields = [userId, name, role, relationship, email, phone, knows, first];
+  const [role, first] = [oneOf(value.role, PERSON_ROLES), mark("first")];
+  return { name, first, fields: [name, role, words("relationship"), email, phone, mark("knows"), first] };
+}
+
+/**
+ * Changes what `input` says about someone, and nothing else: what it leaves out stays as it is saved,
+ * whatever an older page still shows. Without an `id` they are added. False when there is no such person,
+ * unless `anew` says whom to add under that id then. So the same save can be sent twice, and there is
+ * still one of them.
+ */
+export async function savePerson(
+  db: Database,
+  userId: string,
+  input: unknown,
+  id: string | null = null,
+  anew: unknown = null,
+): Promise<boolean> {
+  const said = toSaid(input);
 
   return db.transaction(async (tx) => {
     await oneAtATime(tx, userId);
     if (id) {
       const rows = await tx.query(
-        `update people set name = $2, role = $3, relationship = coalesce($4, relationship),
-           email = coalesce($5, email), phone = coalesce($6, phone), knows = coalesce($7, knows),
-           is_first = $8, updated_at = now()
-         where user_id = $1 and id = $9 returning id`,
-        [...fields, id],
+        `update people set name = coalesce($3, name), role = coalesce($4, role),
+           relationship = coalesce($5, relationship), email = coalesce($6, email),
+           phone = coalesce($7, phone), knows = coalesce($8, knows),
+           is_first = coalesce($9, is_first), updated_at = now()
+         where user_id = $1 and id = $2 returning id`,
+        [userId, id, ...said.fields],
       );
-      if (rows.length === 1 && first) await makeRoomFor(tx, userId, id);
-      if (rows.length === 1 || !anew) return rows.length === 1;
+      if (rows.length === 1 && said.first) await makeRoomFor(tx, userId, id);
+      if (rows.length === 1 || !isRecord(anew)) return rows.length === 1;
     }
+    const { name, first, fields } = id ? toSaid(anew) : said;
+    if (name === null) throw new InputError("Please enter their name.", "name");
     const [{ count }] = await tx.query<{ count: number }>(
       "select count(*)::int as count from people where user_id = $1",
       [userId],
     );
     if (count >= LIMITS.people) throw new InputError("Your list is full. Remove someone first.");
     const [added] = await tx.query<{ id: string }>(
-      `insert into people (user_id, name, role, relationship, email, phone, knows, is_first, id)
-       values ($1, $2, $3, coalesce($4, ''), coalesce($5, ''), coalesce($6, ''), coalesce($7, false),
-         $8, coalesce($9::uuid, gen_random_uuid()))
+      `insert into people (user_id, id, name, role, relationship, email, phone, knows, is_first)
+       values ($1, coalesce($2::uuid, gen_random_uuid()), $3, coalesce($4, 'family'), coalesce($5, ''),
+         coalesce($6, ''), coalesce($7, ''), coalesce($8, false), coalesce($9, false))
        on conflict (id) do nothing returning id`,
-      [...fields, id],
+      [userId, id, ...fields],
     );
     // Nobody is there under this id, and yet it is taken: by someone on another member's list.
     if (!added) return false;

@@ -38,8 +38,6 @@ export type Moment = {
   specks: Array<Ball & { z: number }>;
   /** The shiver after a bubble has melted in. */
   stir: number;
-  /** Half of what has to be in the picture, across and up. */
-  room: { x: number; y: number };
 };
 
 export const MOST = { food: 6, rings: 14, specks: 36 };
@@ -121,10 +119,25 @@ function radiusAt(distance: number): number {
   return (low + high) / 2;
 }
 
-/** `u` is the place on the round, 0 to 1; `clock` is in seconds, for what never quite comes to rest. */
-export function momentAt(u: number, clock: number): Moment {
-  const divided = STEPS[3].from;
-  const v = clamp((u - divided) / (1 - divided), 0, 1);
+/** How far it has come with dividing, 0 to 1. */
+const dividing = (u: number) => clamp((u - STEPS[3].from) / (1 - STEPS[3].from), 0, 1);
+
+/**
+ * Half of what has to be in the picture, across and up. Steady while it feeds,
+ * so that it can be seen to grow; wider only to hold both halves.
+ */
+export function roomAt(u: number): { x: number; y: number } {
+  const v = dividing(u);
+  return { x: mix(1.75, 2.35, smooth(0, 0.45, v) * (1 - smooth(0.7, 1, v))), y: 1.5 };
+}
+
+/**
+ * `u` is the place on the round, 0 to 1; `clock` is in seconds, for what never
+ * quite comes to rest. `left` is how far there is room to the left: food from
+ * beyond it fades in as it passes, or the edge would be seen to cut it.
+ */
+export function momentAt(u: number, clock: number, left = 9): Moment {
+  const v = dividing(u);
 
   // Apart slowly at first, quickest in the middle, and lingering while the last thread thins.
   const distance = v > 0 ? 2.06 * smooth(0, 0.56, v) + 0.4 * smooth(0.4, 0.72, v) + 0.24 * smooth(0.6, 0.9, v) : 0;
@@ -133,15 +146,15 @@ export function momentAt(u: number, clock: number): Moment {
   // A soft join adds a little of its own, which is taken off again.
   const r = v > 0 ? radiusAt(distance) - (soft / 4) * (1 - smooth(0.4, 1.8, distance)) : grown;
 
-  // Once they are two, the picture stays with one of them and the other drifts off.
-  const follow = smooth(0.58, 1, v);
-  const leaving = smooth(0.6, 1, v);
+  // Once they are two, one of them drifts off and is gone, and the picture stays with the other.
+  const follow = smooth(0.68, 1, v);
+  const leaving = smooth(0.58, 1, v);
   const half = distance / 2;
-  const seen = 1 - smooth(0.74, 0.98, v);
+  const seen = 1 - smooth(0.62, 0.82, v);
   const stays: Ball = { x: APART.x * half * (1 - follow), y: APART.y * half * (1 - follow), r, seen: 1 };
   const leaves: Ball = {
-    x: -APART.x * (half * (1 + follow) + leaving * 0.9),
-    y: -APART.y * (half * (1 + follow) + leaving * 1.4),
+    x: -APART.x * (half * (1 + follow) + leaving * 0.4),
+    y: -APART.y * (half * (1 + follow) + leaving * 2.4),
     r,
     seen,
   };
@@ -157,13 +170,13 @@ export function momentAt(u: number, clock: number): Moment {
     const angle = side + 0.5 * away ** 1.4;
     const far = since < 0 ? r + size * 0.86 + 2.1 * away ** 1.5 : mix(r + size * 0.86, r - size * 1.5, melted);
     const [x, y] = [stays.x + Math.cos(angle) * far, stays.y + Math.sin(angle) * far];
-    // None shows before the one that leaves is well out of its way.
-    const clear = v > 0 && seen > 0 ? Math.hypot(x - leaves.x, y - leaves.y) - r - size : Infinity;
+    // None shows before the one that leaves, or left, is well out of its way.
+    const clear = v > 0 ? Math.hypot(x - leaves.x, y - leaves.y) - r - size : Infinity;
     const ball = {
       x,
       y,
       r: size * (1 - 0.4 * melted),
-      seen: smooth(1, 0.72, away) * smooth(0.15, 0.6, clear),
+      seen: smooth(1, 0.72, away) * smooth(0.15, 0.6, clear) * smooth(-left - size, -left + size, x),
       soft: mix(0.1, 0.24, smooth(-0.01, 0.03, since)),
     };
     if (ball.seen === 0) return;
@@ -185,7 +198,7 @@ export function momentAt(u: number, clock: number): Moment {
   RINGS.forEach((ring, i) => {
     const begins = STEPS[2].from + 0.008 + i * 0.011;
     const written = smooth(begins, begins + 0.115, u);
-    const parted = smooth(begins, divided, u);
+    const parted = smooth(begins, STEPS[3].from, u);
     const settled = smooth(0.04, 0.55, v);
     const roomier = mix(1, 1.13, smooth(0.05, 0.45, u));
     const [tilt, roll] = [
@@ -257,7 +270,5 @@ export function momentAt(u: number, clock: number): Moment {
     rings,
     specks: [...specks, ...brought],
     stir,
-    // Steady while it feeds, so that it can be seen to grow; wider only to hold both halves.
-    room: { x: mix(1.75, 2.35, smooth(0, 0.45, v) * (1 - smooth(0.7, 1, v))), y: 1.5 },
   };
 }

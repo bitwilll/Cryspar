@@ -6,6 +6,7 @@ import { SourcesFold } from "@/components/site/SourcesFold";
 import { TextLink } from "@/components/ui";
 import { questions } from "@/content";
 import { pageMetadata } from "@/lib/site";
+import { accountsOpen } from "@/server/env";
 
 export const metadata = pageMetadata({
   title: questions.meta.title,
@@ -19,7 +20,7 @@ export const metadata = pageMetadata({
  * src/content/questions.ts says where each answer comes from.
  */
 export default function QuestionsPage() {
-  const { hardest, topics, sources, count } = buildQuestionsPage();
+  const { hardest, topics, sources, count } = buildQuestionsPage(accountsOpen());
   const { intro, find, closing } = questions;
 
   return (

@@ -248,6 +248,26 @@ export function Lit({ className, ...props }: Omit<ComponentProps<"input">, "type
   );
 }
 
+/** Something that is so or is not, with its words beside it. The whole line is the target. */
+export function Tick({
+  checked,
+  onChange,
+  className,
+  children,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <label className={cn("flex min-h-11 cursor-pointer items-start gap-3 py-2.5 leading-6", className)}>
+      <Lit type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+      <span className="min-w-0">{children}</span>
+    </label>
+  );
+}
+
 /* ───────────── Actions ───────────── */
 
 /**

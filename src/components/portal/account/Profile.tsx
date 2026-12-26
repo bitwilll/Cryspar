@@ -18,8 +18,13 @@ export function Profile({ name, email }: { name: string; email: string }) {
       onSubmit={(event) => {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
+        const written = { name: String(form.get("name")), email: String(form.get("email")) };
         clear();
-        run({ name: String(form.get("name")), email: String(form.get("email")) });
+        // Only what was changed here: the other may be newer than this page shows.
+        run({
+          name: written.name === name ? undefined : written.name,
+          email: written.email === email ? undefined : written.email,
+        });
       }}
     >
       <div className="grid max-w-[38rem] gap-5 sm:grid-cols-2">

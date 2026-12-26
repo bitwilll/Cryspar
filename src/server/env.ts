@@ -21,7 +21,7 @@ const onVercel = () => Boolean(process.env.VERCEL);
 /** The database's address, or null when this deployment uses none. */
 export function databaseUrl(): string | null {
   if (onVercel() && !process.env.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY) return null;
-  const value = (process.env.DATABASE_URL || process.env.POSTGRES_URL || "").trim();
+  const value = (process.env.DATABASE_URL ?? "").trim();
   if (!/^postgres(ql)?:\/\//.test(value)) return null;
   // Hosts write sslmode=require. pg still checks the server's certificate then, and has announced
   // that its next major version will not: ask for the check by name. An address that asks for

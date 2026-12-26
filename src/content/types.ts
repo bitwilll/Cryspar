@@ -941,6 +941,8 @@ export type QuestionsAnswer = QuestionsExtras &
   QA & {
     /** Ids in `sources` below. */
     sourceIds?: string[];
+    /** One more sentence at the end of `a`, for as long as nobody can open an account. */
+    untilAccountsOpen?: string;
   };
 
 export type QuestionsTopic = {

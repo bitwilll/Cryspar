@@ -56,9 +56,9 @@ const slug = (text: string) =>
  * Builds the page from src/content/questions.ts. Questions answered on
  * /membership and /legacy are found by their exact text, with those pages'
  * own answers and sources. One that no topic names is added to its nearest
- * topic, so none is ever left out.
+ * topic, so none is ever left out. `accounts` is whether anyone can open one.
  */
-export function buildQuestionsPage(): QuestionsPage {
+export function buildQuestionsPage(accounts: boolean): QuestionsPage {
   const lists: Record<"membership" | "legacy", Draft[]> = {
     membership: membership.faq,
     legacy: legacy.faq,
@@ -68,7 +68,10 @@ export function buildQuestionsPage(): QuestionsPage {
   const drafts = questions.topics.map((topic) => ({
     topic,
     items: topic.items.flatMap((item): Draft[] => {
-      if (!("from" in item)) return [item];
+      if (!("from" in item)) {
+        const { untilAccountsOpen, ...answer } = item;
+        return [accounts || !untilAccountsOpen ? answer : { ...answer, a: `${answer.a} ${untilAccountsOpen}` }];
+      }
       const answered = lists[item.from].find(({ q }) => q === item.q);
       if (!answered) {
         warn(`no question “${item.q}” in ${item.from}.faq`);

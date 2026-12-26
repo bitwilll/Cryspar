@@ -90,6 +90,11 @@ test("on the live site accounts wait for the database and for a key that lasts",
   assert.equal(under({ ...live, DATABASE_URL }, accountsOpen), false);
   assert.equal(under({ ...live, DATABASE_URL }, databaseUrl), null, "until then nothing is kept there either");
   assert.equal(under({ ...live, DATABASE_URL, NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }, accountsOpen), true);
+  // A connected store sets other addresses too. Taking DATABASE_URL away closes accounts all the same.
+  assert.equal(
+    under({ ...live, POSTGRES_URL: DATABASE_URL, NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }, accountsOpen),
+    false,
+  );
   // A developer needs neither.
   assert.equal(under({}, accountsOpen), true);
 });

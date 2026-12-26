@@ -28,7 +28,7 @@ export function ClosingCall({
   return (
     <section aria-labelledby="closing-title" className="pt-8 pb-10 sm:pt-12">
       <Container>
-        <div className="relative isolate overflow-hidden rounded-[1.75rem] px-7 pt-14 pb-[calc(var(--sea-h)+10rem)] [--sea-h:7rem] [--sun-move:5.5s] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-white/70 after:ring-inset sm:px-12 sm:pt-20 lg:px-16 lg:pb-[calc(var(--sea-h)+3.5rem)] lg:[--birds-x:5.5rem] lg:[--birds-y:9rem] xl:[--birds-x:-10rem] lg:[--sea-h:9rem]">
+        <div className="relative isolate overflow-hidden rounded-[1.75rem] px-7 max-[22rem]:px-4 pt-14 pb-[calc(var(--sea-h)+10rem)] [--sea-h:7rem] [--sun-move:5.5s] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-white/70 after:ring-inset sm:px-12 sm:pt-20 lg:px-16 lg:pb-[calc(var(--sea-h)+3.5rem)] lg:[--birds-x:5.5rem] lg:[--birds-y:9rem] xl:[--birds-x:-10rem] lg:[--sea-h:9rem]">
           <SeaRise className="absolute inset-0" sunX={0.76} sunLift={0.8} warmth={0.75} />
           <div className="relative">
             <h2 id="closing-title" className="type-h2 max-w-[17ch] text-abyss">

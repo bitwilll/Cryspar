@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { newest } from "@/lib/newest";
 import { createGlass, type CellGlass } from "./glass";
 import css from "./LiveCell.module.css";
-import { momentAt } from "./round";
+import { momentAt, roomAt } from "./round";
 
 export type CellHandle = {
   /** One moment of the round, 0 to 1. `clock` is in seconds; `step` is how long the last frame took, in ms, while it runs. */
@@ -35,10 +35,12 @@ function startCell(host: HTMLElement, room: HTMLElement) {
 
   function draw() {
     if (!glass || !place.width) return;
-    const moment = momentAt(last.u, last.clock);
-    glass.draw(moment, {
-      middle: { x: place.x + place.width / 2, y: place.y + place.height / 2 },
-      unit: Math.min(place.width / 2 / moment.room.x, place.height / 2 / moment.room.y),
+    const half = { x: place.width / 2, y: place.height / 2 };
+    const needed = roomAt(last.u);
+    const unit = Math.min(half.x / needed.x, half.y / needed.y);
+    glass.draw(momentAt(last.u, last.clock, half.x / unit), {
+      middle: { x: place.x + half.x, y: place.y + half.y },
+      unit,
       clock: last.clock,
     });
     // Fades the canvas in, once there is something on it.

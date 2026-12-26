@@ -212,7 +212,7 @@ export const spudcell: SpudcellContent = {
   },
 
   closing: {
-    title: "An open question is worth keeping open.",
+    title: "An open\u00a0question is worth keeping open.",
     body: "If part of you has always thought so, a private conversation is where to begin.",
   },
 

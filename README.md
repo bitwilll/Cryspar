@@ -44,7 +44,7 @@ npm run seed      # invented sample accounts; stop the dev server first
 
 Accounts are **closed until the site is deployed with a database and with `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`**. Until then the sign-in and sign-up pages say so, links that would lead there lead to the tour, and the database is left alone.
 
-The database exists since December 25, 2026 and is connected to the Vercel project, so the key is the switch: **the first production deployment after it is set opens accounts**, whatever else it is for. In this order:
+The database exists since December 25, 2026 and is connected to the Vercel project, so the key is the switch: **the first production deployment after it is set opens accounts**, whatever else it is for. Settle two things before that: a plan for the database that does not stop, with 7 days of history (see "The database"), and the two facts only the owner can supply (see "Known limits"). Then, in this order:
 
 1. Add `ADMIN_SETUP_CODE` (`openssl rand -base64 24`) and `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` (`openssl rand -base64 32`) to the project, for Production.
 2. Deploy. The build makes the tables.

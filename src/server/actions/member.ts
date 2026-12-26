@@ -70,7 +70,7 @@ export async function saveLegacy(
   );
 }
 
-export async function saveProfile(input: { name: string; email: string }): Promise<Result> {
+export async function saveProfile(input: { name?: string; email?: string }): Promise<Result> {
   return asMember(async ({ db, viewer }) => {
     const name = await member.saveProfile(db, viewer.id, input);
     // The activity log names people, so it also says when someone on the team changes their name.
@@ -95,17 +95,17 @@ export type PersonInput = {
 };
 
 /**
- * With `anew`, someone who is not on the list is added under this id. What onboarding does not ask,
- * or was not told, it leaves out, and that stays as it is.
+ * For someone on the list, `input` is what was changed, and the rest stays as it is saved: a page can be
+ * older than that. `anew` is whom to add under this id if they were taken off the list meanwhile.
  */
 export async function savePerson(
-  input: Pick<PersonInput, "name" | "role" | "first"> & Partial<PersonInput>,
+  input: Partial<PersonInput>,
   id?: string,
-  anew = false,
+  anew?: PersonInput,
 ): Promise<Result> {
   return asMember(async ({ db, viewer }) => {
     if (id !== undefined && !isId(id)) return GONE;
-    if (!(await member.savePerson(db, viewer.id, input, id ?? null, anew === true))) return GONE;
+    if (!(await member.savePerson(db, viewer.id, input, id ?? null, anew))) return GONE;
     refresh();
     return ok();
   });

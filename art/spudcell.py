@@ -8,8 +8,8 @@ a drop does.
 
   Blender -b --factory-startup -P art/spudcell.py -- <out.png> [draft|final] scene=<name>
 
-Scenes: pair (the cell dividing, one lobe resting on the water), wall, rings,
-enzymes, ribosome.
+Scenes: pair (the cell dividing, one lobe resting on the water), afloat (the
+same cell where there is no water under it), wall, rings, enzymes, ribosome.
 """
 import math
 import os
@@ -188,12 +188,12 @@ def clear(name="clear", density=None, ior=cell.IOR):
 
 def light():
     """The light of cell.py, with the deep sides brought closer: two lobes need the finer edge."""
-    cell.option = lambda key, default: option(key, {"e0": 38.0, "e1": 60.0, "edge": 1.0}.get(key, default) if SCENE == "pair" else default)
+    cell.option = lambda key, default: option(key, {"e0": 38.0, "e1": 60.0, "edge": 1.0}.get(key, default) if SCENE in ("pair", "afloat") else default)
     cell.quiet_light()
     daylight(option("day", 5.0), toward=(0.42, 0.66, -0.62), angle=25.0)
 
 
-def pair():
+def pair(rests=True):
     """
     The cell as it divides: one lobe rests on the water, the other is already
     lifting away from it, and each has its own seven rings.
@@ -205,13 +205,14 @@ def pair():
     r1, r2 = option("r1", 0.86), option("r2", 0.80)
     waist = option("waist", 0.30)
     floor = one[2] - r1 * 0.93
+    foot = floor - 0.1 if rests else one[2] - r1 - 0.15
 
     def wall(p):
         q = p + 0.012 * np.sin(p[..., [1, 2, 0]] * 2.6 + [0.4, 1.9, 3.1])
         both = join(globe(q, one, r1), globe(q, two, r2), waist)
-        return cut(both, floor - p[..., 2], 0.16)
+        return cut(both, floor - p[..., 2], 0.16) if rests else both
 
-    box = ((one[0] - r1 - 0.15, -r1 - 0.15, floor - 0.1), (two[0] + r2 + 0.15, r1 + 0.15, two[2] + r2 + 0.15))
+    box = ((one[0] - r1 - 0.15, -r1 - 0.15, foot), (two[0] + r2 + 0.15, r1 + 0.15, two[2] + r2 + 0.15))
     step = 0.02 if final else 0.035
     skin("wall", wall, box, step, clear())
     skin("within", wall, box, step, open_to_daylight(world.glass("within", ior=option("w_ior", 0.955))), level=-option("depth", 0.29))
@@ -294,7 +295,8 @@ def ribosome():
 if __name__ == "__main__":
     scene = start(SIZE, SIZE, option("spp", 320 if final else 64))
     light()
-    width, height, middle = {"pair": pair, "wall": empty, "rings": rings, "enzymes": enzymes, "ribosome": ribosome}[SCENE]()
+    scenes = {"pair": pair, "afloat": lambda: pair(rests=False), "wall": empty, "rings": rings, "enzymes": enzymes, "ribosome": ribosome}
+    width, height, middle = scenes[SCENE]()
     widest = max(width, height) * 1.02
     scene.render.resolution_y = round(SIZE * height / width)
     world.camera((middle[0], -14, middle[2]), middle, ortho=widest)

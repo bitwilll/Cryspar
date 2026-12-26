@@ -261,13 +261,15 @@
   .stage {
     --above: calc(var(--header-h) + 1.75rem);
     --top: calc(var(--above) - 0.5rem);
-    --right: 2%;
     --bottom: 1rem;
-    --left: 18%;
+    /* The words end here: they stand in a column of 72rem in the middle of the window. The cell has the rest of it, and a little more. */
+    --words: max(22rem, 50% - 17rem);
+    --left: calc(var(--words) + 3rem);
+    --right: max(2%, 50% - 48rem);
     grid-area: 1 / 1;
     margin-block: calc(var(--above) * -1) 0;
     /* Nothing drifts behind the words, and nothing is cut off by the surface or the scale. */
-    mask-image: linear-gradient(90deg, transparent 26%, #000 38%), linear-gradient(transparent, #000 4rem calc(100% - 3rem), transparent);
+    mask-image: linear-gradient(90deg, transparent var(--words), #000 var(--left)), linear-gradient(transparent, #000 4rem calc(100% - 3rem), transparent);
     mask-composite: intersect;
   }
 

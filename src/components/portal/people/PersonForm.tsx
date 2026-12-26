@@ -1,13 +1,13 @@
 "use client";
 
-import type { FormEvent, ReactNode } from "react";
+import type { FormEvent } from "react";
 import { Button } from "@/components/ui";
 import { LIMITS, PERSON_ROLES, type Person, type PersonRole } from "@/lib/account/model";
 import { cn } from "@/lib/cn";
 import { asSentence } from "@/lib/format";
 import type { PersonInput } from "@/server/actions/member";
 import { ProblemMessage, useAction, useFields, usePortalActions } from "../actions";
-import { ActionButton, ConfirmButton, Field, inputStyles, Lit, Options } from "../controls";
+import { ActionButton, ConfirmButton, Field, inputStyles, Options, Tick } from "../controls";
 import { panel } from "../primitives";
 
 type Fields = PersonInput & { role: PersonRole };
@@ -64,7 +64,8 @@ export function PersonForm({
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    save.run(input, person?.id);
+    // About someone on the list, only what was changed here: the rest may be newer than this page shows.
+    save.run(person ? { ...draft } : input, person?.id);
   }
 
   function line(name: "name" | "relationship" | "phone" | "email") {
@@ -157,22 +158,5 @@ export function PersonForm({
       </div>
       <ProblemMessage problem={rest ?? remove.problem} className="sm:col-span-2" />
     </form>
-  );
-}
-
-function Tick({
-  checked,
-  onChange,
-  children,
-}: {
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-  children: ReactNode;
-}) {
-  return (
-    <label className="flex min-h-11 cursor-pointer items-start gap-3 py-2.5 leading-6">
-      <Lit type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
-      <span className="min-w-0">{children}</span>
-    </label>
   );
 }

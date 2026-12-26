@@ -98,7 +98,9 @@ void main() {
   float one = length(at - uBody[0].xy) - uBody[0].z, two = length(at - uBody[1].xy) - uBody[1].z;
   float near = min(one, two), r = one < two ? uBody[0].z : uBody[1].z;
   float seen = mix(uBody[1].w, 1., smoothstep(.25, -.25, one - two));
-  float glow = (exp(-max(one, 0.) * 6.5) + uBody[1].w * exp(-max(two, 0.) * 6.5)) * .8;
+  // The second gives light of its own only as it moves away, or a round would begin twice as bright as it ends.
+  float apart = smoothstep(0., 1., distance(uBody[0].xy, uBody[1].xy));
+  float glow = (exp(-max(one, 0.) * 6.5) + uBody[1].w * apart * exp(-max(two, 0.) * 6.5)) * .8;
   for (int i = 0; i < ${MOST.food}; i++) {
     if (uFood[i].z <= 0.) continue;
     float far = length(at - uFood[i].xy) - uFood[i].z;

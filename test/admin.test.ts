@@ -368,6 +368,12 @@ test("an address someone corrects reaches the requests that are still open", asy
     "new ada@work.example.com",
   ]);
   assert.equal((await member.readOverview(db, ada.id)).consultation?.email, "ada@example.com");
+
+  // A page that still shows the old address says only what was changed on it: the name.
+  assert.equal(await member.saveProfile(db, ada.id, { name: "Ada Corrected" }), "Ada Corrected");
+  await member.saveProfile(db, ada.id, { email: "ada@home.example.com" });
+  const [after] = await db.query("select name, email from users where id = $1", [ada.id]);
+  assert.deepEqual({ ...after }, { name: "Ada Corrected", email: "ada@home.example.com" });
 });
 
 test("deciding that a message needs no answer is written down once", async () => {

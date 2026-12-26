@@ -123,11 +123,26 @@ export function useAnswers(saved: PlanAnswers, guess: string) {
   return { answers, change, keep, isBehind, pending: () => sending.current || unsent(), saving };
 }
 
-export type PersonDraft = Pick<Person, "name" | "role" | "phone" | "email">;
-const NOBODY: PersonDraft = { name: "", role: "family", phone: "", email: "" };
-/** What is asked about them here, the way the server keeps it. */
-const kept = ({ name, role, phone, email }: PersonDraft) =>
-  JSON.stringify([line(name, LIMITS.name), role, line(phone, LIMITS.phone), line(email, LIMITS.email)]);
+/** What stands here about them. Nobody is asked for the last two: they come from the portal, if they were said there. */
+const ABOUT_THEM = ["name", "role", "phone", "email", "relationship", "knows"] as const;
+export type PersonDraft = Pick<Person, (typeof ABOUT_THEM)[number]>;
+const NOBODY: PersonDraft = {
+  name: "",
+  role: "family",
+  phone: "",
+  email: "",
+  relationship: "",
+  knows: false,
+};
+/** The way the server keeps it. */
+const asSaved = ({ name, role, phone, email, relationship, knows }: PersonDraft): PersonDraft => ({
+  name: line(name, LIMITS.name),
+  role,
+  phone: line(phone, LIMITS.phone),
+  email: line(email, LIMITS.email),
+  relationship: line(relationship, LIMITS.relationship),
+  knows,
+});
 
 /**
  * Whoever is to be called first. Saved only when asked to: half a name is
@@ -135,48 +150,48 @@ const kept = ({ name, role, phone, email }: PersonDraft) =>
  * on a slow connection, or never, and then save the same person twice.
  */
 export function usePerson(saved: Person | null) {
-  const [person, setPerson] = useState<PersonDraft>(() => {
-    const { name, role, phone, email } = saved ?? NOBODY;
-    return { name, role, phone, email };
-  });
+  const [person, setPerson] = useState(() => asSaved(saved ?? NOBODY));
   /** The name that is saved, which is the one the plan gives. */
   const [named, setNamed] = useState(person.name);
   /** Whom these fields are about, once anything about them was sent. */
   const id = useRef(saved?.id ?? null);
   const latest = useRef(person);
-  /** The number and the address the server has from here, or may have: an answer can get lost. */
-  const given = useRef({ phone: person.phone, email: person.email });
-  const changed = useRef(false);
+  /** Whoever was saved from here, or was there when the page came, and what stood here about them. */
+  const known = useRef({ id: saved?.id ?? null, about: person });
+  /** What was sent and never answered. It may have got there all the same. */
+  const unanswered = useRef(new Set<keyof PersonDraft>());
   const { sending, now } = useSaves();
 
   function describe(changes: Partial<PersonDraft>) {
     latest.current = { ...latest.current, ...changes };
-    changed.current = true;
     setPerson(latest.current);
   }
 
+  /** What was changed here and is not saved for certain. The rest may be newer in the portal by now. */
+  function changes(): Partial<PersonDraft> {
+    const changed: Partial<PersonDraft> = asSaved(latest.current);
+    for (const key of ABOUT_THEM) {
+      if (changed[key] === known.current.about[key] && !unanswered.current.has(key)) delete changed[key];
+    }
+    return changed;
+  }
+  const unsent = () => Object.keys(changes()).length > 0;
+
   async function send(): Promise<Result<unknown>> {
-    const about = latest.current;
+    const about = asSaved(latest.current);
+    const changed = changes();
     const theirs = (id.current ??= crypto.randomUUID());
-    changed.current = false;
-    // Only what is asked here, and no blank that was never anything else: the portal may have filled it.
-    const phone = about.phone || given.current.phone;
-    const email = about.email || given.current.email;
-    const input = {
-      ...about,
-      phone: phone ? about.phone : undefined,
-      email: email ? about.email : undefined,
-      first: true,
-    };
     // Taken off the list in another window meanwhile, whoever stands here is added again.
-    const result = await withConfirmation(() => savePerson(input, theirs, true));
+    const result = await withConfirmation(() =>
+      savePerson({ ...changed, first: true }, theirs, { ...about, first: true }),
+    );
     if (result.ok) {
-      given.current = about;
-      setNamed(about.name.trim());
-    } else {
-      changed.current = true;
-      // What was refused for one of its fields did not get there.
-      if (!result.field) given.current = { phone, email };
+      known.current = { id: theirs, about };
+      unanswered.current.clear();
+      setNamed(about.name);
+    } else if (!result.field) {
+      // What was refused for one of its fields did not get there. Anything else may have.
+      for (const key of ABOUT_THEM) if (key in changed) unanswered.current.add(key);
     }
     return result;
   }
@@ -184,11 +199,10 @@ export function usePerson(saved: Person | null) {
   /** Once more when they wrote on while the answer was on its way, or that would be left behind. */
   async function sendAll(): Promise<Result<unknown>> {
     const result = await send();
-    return result.ok && changed.current ? sendAll() : result;
+    return result.ok && unsent() ? sendAll() : result;
   }
 
-  // What stands here unchanged is saved, or was, and may be newer in the portal by now.
-  const keep = () => now(() => (changed.current ? sendAll() : null));
+  const keep = () => now(() => (unsent() ? sendAll() : null));
 
   async function takeOff(): Promise<Result<unknown>> {
     const theirs = id.current;
@@ -196,7 +210,8 @@ export function usePerson(saved: Person | null) {
     if (!result.ok && result.code !== "not-found") return result;
     id.current = null;
     latest.current = NOBODY;
-    changed.current = false;
+    known.current = { id: null, about: NOBODY };
+    unanswered.current.clear();
     setPerson(NOBODY);
     setNamed("");
     return DONE;
@@ -206,9 +221,10 @@ export function usePerson(saved: Person | null) {
   const drop = () => now(() => (id.current ? takeOff() : null));
 
   /** Whether anything about them is not saved yet. A number without a name is nobody's. */
-  const pending = () => sending.current || (changed.current && person.name.trim() !== "");
+  const pending = () => sending.current || (latest.current.name.trim() !== "" && unsent());
   const isBehind = (there: Person | null) =>
-    (there?.id ?? null) !== id.current || (there !== null && kept(there) !== kept(latest.current));
+    (there?.id ?? null) !== known.current.id ||
+    (there !== null && ABOUT_THEM.some((key) => asSaved(there)[key] !== known.current.about[key]));
   return { person, named, describe, keep, drop, isBehind, pending };
 }
 

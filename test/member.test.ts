@@ -178,19 +178,21 @@ test("the same person can be sent twice and is on the list once", async () => {
   const list = async () => (await member.listPeople(db, ada.id)).map(({ id, name, first }) => [id, name, first]);
   const id = randomUUID();
   assert.equal(await member.savePerson(db, ada.id, jordan, id), false);
-  assert.ok(await member.savePerson(db, ada.id, jordan, id, true));
-  assert.ok(await member.savePerson(db, ada.id, { ...jordan, name: "Jordan Lind" }, id, true));
+  assert.ok(await member.savePerson(db, ada.id, jordan, id, jordan));
+  const lind = { ...jordan, name: "Jordan Lind" };
+  assert.ok(await member.savePerson(db, ada.id, lind, id, lind));
   assert.deepEqual(await list(), [[id, "Jordan Lind", true]]);
 
   // Nobody gets at someone on another member's list this way.
-  assert.equal(await member.savePerson(db, eve.id, { ...jordan, name: "Eve" }, id, true), false);
+  assert.equal(await member.savePerson(db, eve.id, { name: "Eve" }, id, { ...jordan, name: "Eve" }), false);
   assert.deepEqual(await list(), [[id, "Jordan Lind", true]]);
   assert.deepEqual(await member.listPeople(db, eve.id), []);
 
-  // Taken off the list in another window meanwhile, they are added again.
+  // Taken off the list in another window meanwhile, they are added again: all of them, not only the change.
   await member.removePerson(db, ada.id, id);
-  assert.ok(await member.savePerson(db, ada.id, jordan, id, true));
-  assert.deepEqual(await list(), [[id, "Jordan", true]]);
+  assert.ok(await member.savePerson(db, ada.id, { phone: "+46 8 555 0142" }, id, { ...lind, phone: "+46 8 555 0142" }));
+  assert.deepEqual(await list(), [[id, "Jordan Lind", true]]);
+  assert.equal((await member.listPeople(db, ada.id))[0].phone, "+46 8 555 0142");
 });
 
 test("what is left out about someone stays as it is saved", async () => {
@@ -200,14 +202,26 @@ test("what is left out about someone stays as it is saved", async () => {
     (await people()).map(({ relationship, email, phone, knows }) => [relationship, email, phone, knows]);
   const kim = { name: "Kim", role: "family", first: true };
   const id = randomUUID();
-  assert.ok(await member.savePerson(db, ada.id, kim, id, true));
+  assert.ok(await member.savePerson(db, ada.id, kim, id, kim));
   assert.deepEqual(await rest(), [["", "", "", false]]);
 
   const told = { relationship: "Sister", email: "kim@example.com", phone: "+46 8 555 0142", knows: true };
   await member.savePerson(db, ada.id, { ...kim, ...told }, id);
-  await member.savePerson(db, ada.id, { ...kim, name: "Kim Lind", email: "lind@example.com" }, id, true);
+  await member.savePerson(db, ada.id, { name: "Kim Lind", role: "friend", email: "lind@example.com" }, id);
   assert.deepEqual(await rest(), [["Sister", "lind@example.com", "+46 8 555 0142", true]]);
-  assert.equal((await people())[0].name, "Kim Lind");
+
+  // Nor does an older page turn back the name, the part they play, or who is called first.
+  await member.savePerson(db, ada.id, { name: "Sam", role: "friend", first: true });
+  assert.ok(await member.savePerson(db, ada.id, { relationship: "My sister" }, id));
+  const [sam, lind] = await people();
+  assert.deepEqual([sam.name, sam.first], ["Sam", true]);
+  assert.deepEqual([lind.name, lind.role, lind.first, lind.relationship], ["Kim Lind", "friend", false, "My sister"]);
+  await member.removePerson(db, ada.id, sam.id);
+
+  // Someone has a name all the same, on the list and when they are added.
+  await assert.rejects(member.savePerson(db, ada.id, { name: " " }, id), { field: "name" });
+  await assert.rejects(member.savePerson(db, ada.id, { role: "friend" }), { field: "name" });
+  await assert.rejects(member.savePerson(db, ada.id, {}, randomUUID(), { role: "friend" }), { field: "name" });
 
   // An empty answer is one.
   await member.savePerson(db, ada.id, { ...kim, relationship: "", email: "", phone: "", knows: false }, id);

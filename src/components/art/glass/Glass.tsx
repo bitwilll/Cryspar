@@ -1,5 +1,6 @@
 import Image, { type StaticImageData } from "next/image";
 import { cn } from "@/lib/cn";
+import cellDividingAfloat from "./images/cell-dividing-afloat.webp";
 import cellDividing from "./images/cell-dividing.webp";
 import cell from "./images/cell.webp";
 import family from "./images/family.webp";
@@ -34,8 +35,10 @@ import tierMeridian from "./images/tier-meridian.webp";
  * a photograph of a Cryspar facility.
  *
  * `figure-dawn`, `family` and `cell-dividing` end exactly where they touch the
- * ground, so the bottom edge of the image can stand on a horizon. The five
- * stages share one frame, so they can be laid over each other and cross-faded.
+ * ground, so the bottom edge of the image can stand on a horizon. Where there
+ * is none, `cell-dividing-afloat` is the same cell with its underside whole.
+ * The five stages share one frame, so they can be laid over each other and
+ * cross-faded.
  */
 export const glass = {
   /** On pale sections. */
@@ -45,6 +48,7 @@ export const glass = {
   helix,
   cell,
   "cell-dividing": cellDividing,
+  "cell-dividing-afloat": cellDividingAfloat,
   "part-wall": partWall,
   "part-rings": partRings,
   "part-enzymes": partEnzymes,

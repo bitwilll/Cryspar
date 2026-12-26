@@ -9,7 +9,7 @@ export function LifeFromParts() {
 
   return (
     <Section aria-labelledby="life-title" className="overflow-x-clip">
-      <Split glass="cell-dividing" alt={alt} side="left" adrift>
+      <Split glass="cell-dividing-afloat" alt={alt} side="left" adrift>
         <h2 id="life-title" className="type-h2">
           {title}
         </h2>

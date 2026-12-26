@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
-import { MOST, momentAt, STEPS, stepAt } from "@/components/art/cell/round";
+import { MOST, momentAt, roomAt, STEPS, stepAt } from "@/components/art/cell/round";
 import { createTurning, type Turn } from "@/components/site/spudcell/turning";
 
 /*
@@ -27,7 +27,7 @@ test("the round closes on itself, without a jump on the way", () => {
   near(end.bodies[0].x, start.bodies[0].x);
   near(end.bodies[0].y, start.bodies[0].y);
   near(end.bodies[0].r, start.bodies[0].r);
-  near(end.room.x, start.room.x);
+  near(roomAt(1 - 1e-6).x, roomAt(0).x);
 });
 
 test("no moment holds more than the glass can draw", () => {
@@ -53,6 +53,29 @@ test("no food shows where the half that leaves still is", () => {
     if (i / 2000 <= STEPS[3].from || leaves.seen === 0) continue;
     for (const { x, y, r } of food) {
       assert.ok(Math.hypot(x - leaves.x, y - leaves.y) > leaves.r + r + 0.1, `at ${i}`);
+    }
+  }
+});
+
+test("food fades in and melts, and is never there or gone at once", () => {
+  // With room all around, and with no more than the cell needs.
+  for (const left of [() => 9, (u: number) => roomAt(u).x]) {
+    let before = momentAt(0, 0, left(0)).food;
+    for (let i = 1; i <= 2000; i++) {
+      const u = (i / 2000) % 1;
+      const { food, bodies } = momentAt(u, 0, left(u));
+      const seen = (from: typeof food, { x, y }: (typeof food)[number]) =>
+        from.find((other) => Math.hypot(other.x - x, other.y - y) < 0.05)?.seen ?? 0;
+      for (const bubble of food) {
+        assert.ok(Math.abs(bubble.seen - seen(before, bubble)) < 0.1, `comes at ${i}`);
+        assert.ok(bubble.x + bubble.r > -left(u), `where there is no room for it at ${i}`);
+      }
+      for (const bubble of before) {
+        // Once it lies inside the cell nothing of it is left to see.
+        const melted = Math.hypot(bubble.x, bubble.y) + bubble.r < bodies[0].r;
+        assert.ok(melted || Math.abs(bubble.seen - seen(food, bubble)) < 0.1, `goes at ${i}`);
+      }
+      before = food;
     }
   }
 });

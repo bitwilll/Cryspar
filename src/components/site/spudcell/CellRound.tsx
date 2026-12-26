@@ -113,10 +113,14 @@ export function CellRound({
   /** To a step: from its beginning if the round is going on, or else to the moment that shows it best. */
   function goTo(index: number) {
     const { from, shows } = STEPS[index];
+    const to = running ? from + 0.002 : shows;
+    const u = turning.current?.at() ?? 0;
     // Whoever has read on may have left the cell above the window.
     scale.current?.scrollIntoView({ block: "nearest", behavior: mayMove() ? "smooth" : "instant" });
     if (!mayMove()) turning.current?.jump(shows);
-    else turning.current?.travel(running ? from + 0.002 : shows);
+    // It is showing already, and forward from here would be all the way round: it stays where it is.
+    else if (stepAt(u) === index && to <= u) turning.current?.follow(u, false);
+    else turning.current?.travel(to);
   }
 
   function take(to: number, held: boolean) {

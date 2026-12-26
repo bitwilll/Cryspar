@@ -324,6 +324,7 @@ export const questions: QuestionsContent = {
         {
           q: "What is the member portal?",
           a: "An account where your plan takes shape. You open it with a passkey, so there is no password. It holds the people you name, your letters, a legacy draft, your messages with our team and where each document stands.",
+          untilAccountsOpen: "Accounts are not open yet, but you can already walk through a sample.",
           words: "account login log in sign in sign up passkey password app online tour website dashboard",
           link: { href: "/tour", label: "Tour the member portal" },
         },

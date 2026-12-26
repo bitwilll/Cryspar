@@ -1,7 +1,7 @@
 "use client";
 
-import { useId } from "react";
-import { Field, inputStyles } from "@/components/portal/controls";
+import { useId, useState } from "react";
+import { Field, inputStyles, Tick } from "@/components/portal/controls";
 import { tooLong } from "@/components/portal/letters/words";
 import {
   FOR_WHOM,
@@ -236,6 +236,9 @@ function Travels() {
 function FirstPerson() {
   const id = useId();
   const { person, named, describe, keepPerson, dropPerson, onward, object, trouble } = useFlow();
+  // Nobody is asked for these here. Once they were said in the portal they are shown, or they would
+  // pass unseen to whoever is written over the name.
+  const [told] = useState({ relationship: person.relationship !== "", knows: person.knows });
   const about = (field: string) => (trouble?.field === field ? trouble.error : null);
   return (
     <Question
@@ -323,6 +326,23 @@ function FirstPerson() {
             className={inputStyles}
           />
         </Field>
+        {told.relationship ? (
+          <Field label="Who they are, in your words" htmlFor={`${id}-relationship`}>
+            <input
+              id={`${id}-relationship`}
+              value={person.relationship}
+              autoComplete="off"
+              maxLength={LIMITS.relationship}
+              onChange={({ target }) => describe({ relationship: target.value })}
+              className={inputStyles}
+            />
+          </Field>
+        ) : null}
+        {told.knows ? (
+          <Tick checked={person.knows} onChange={(knows) => describe({ knows })} className="self-end">
+            They know about my plan
+          </Tick>
+        ) : null}
       </div>
     </Question>
   );

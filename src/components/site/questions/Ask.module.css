@@ -62,8 +62,9 @@
   display: none;
 }
 
-/* Where the first question stands when the page moves up to it: right under the held field. */
-.list {
+/* Where the first question, or a topic, stands when the page moves up to it: right under the held field. */
+.list,
+.found section {
   scroll-margin-top: calc(var(--field) + 1.75rem);
 }
 
