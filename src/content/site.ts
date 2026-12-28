@@ -87,6 +87,47 @@ export const home: HomeContent = {
       "No one alive can say what medicine will be able to do a century from now. Cryspar is for people who would rather not settle that today.",
   },
 
+  letters: {
+    title: "Letters to tomorrow",
+    lede: "What would you tell a morning no one has seen yet? Five letters, afloat. Choose a boat to open one.",
+    note: "Imagined letters, written by Cryspar. No member wrote them.",
+    choose: "Choose a letter",
+    next: "Open the next letter",
+    items: [
+      {
+        id: "morning",
+        name: "The morning",
+        to: "To the morning, whenever you are",
+        text: "I have always been the first one up. I like the hour before anyone needs anything, when the light is still deciding. If there is ever one more of those for me, I’ll put the kettle on.",
+      },
+      {
+        id: "granddaughter",
+        name: "A granddaughter",
+        to: "To my granddaughter",
+        text: "You asked why I would want more time. Because you told me about the moons of Jupiter, and I realized I had only just started listening. The house is settled and the letters are written. The rest is curiosity.",
+      },
+      {
+        id: "husband",
+        name: "A husband",
+        to: "To my husband",
+        text: "You said one lifetime with me was plenty. I laughed for a week. Everything we built goes where we agreed. I have only left a light on, in case the road turns out to be longer than we thought.",
+      },
+      {
+        id: "doctor",
+        name: "A doctor",
+        to: "To the doctor I may never meet",
+        text: "In my grandfather’s day, a stopped heart was the end of the story. In mine, it was sometimes the middle. I don’t know what it will be in yours. I would love to find out.",
+      },
+      {
+        id: "sea",
+        name: "The sea",
+        to: "To the sea",
+        text: "I learned to float before I learned to swim. You lie back, you stop fighting, and you trust the water to hold you. I have been practicing for this all my life.",
+      },
+    ],
+    link: { href: "/families#letters", label: "Leave letters of your own" },
+  },
+
   /* The legal timing is told once on this page, at the first stop, as readiness and never as a restriction. */
   descent: {
     title: "Glass, not ice.",

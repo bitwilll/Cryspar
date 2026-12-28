@@ -4,6 +4,7 @@ import { BeginYourPlan } from "@/components/site/home/BeginYourPlan";
 import { EitherFuture } from "@/components/site/home/EitherFuture";
 import { HardQuestions } from "@/components/site/home/HardQuestions";
 import { LifeFromParts } from "@/components/site/home/LifeFromParts";
+import { LettersToTomorrow } from "@/components/site/home/LettersToTomorrow";
 import { OpenQuestion } from "@/components/site/home/OpenQuestion";
 import { HomeMarks } from "@/components/site/home/parts";
 import { homeSources } from "@/components/site/home/sources";
@@ -36,9 +37,9 @@ const stops = home.descent.stops.map((stop) => ({
 }));
 
 /*
- * One visit to one shore. The page opens on the water; asks its question; goes
- * below the surface once, where the visitor does it by hand; comes up to what
- * has already happened, to the question that raises, and to a family for whom
+ * One visit to one shore. The page opens on the water; asks its question; lets
+ * five letters answer it, afloat; goes below the surface once, where the
+ * visitor does it by hand; comes up to what has already happened, to the question that raises, and to a family for whom
  * the plan is good either way; offers the smaller step, then the price;
  * answers the hard questions; and ends in light.
  */
@@ -50,6 +51,8 @@ export default function HomePage() {
       <Hero />
 
       <OpenQuestion />
+
+      <LettersToTomorrow />
 
       <GlassDescent
         id="descent"

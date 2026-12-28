@@ -1052,6 +1052,24 @@ export type HomeFact = {
 export type HomeContent = {
   /** Two sentences worth the whole width, and one short paragraph under them. */
   statement: { closes: string; opens: string; under: string };
+  /**
+   * Letters to a future nobody has seen. Cryspar wrote them, and `note` says so
+   * beside every one. They are never signed, never set in quotation marks and
+   * never say anything about Cryspar, so that nobody takes one for a
+   * testimonial. The future in them is conditional.
+   */
+  letters: {
+    title: string;
+    lede: string;
+    /** Must say that they are imagined, and that no member wrote them. */
+    note: string;
+    /** What the row of boats is, for those who hear it. */
+    choose: string;
+    next: string;
+    /** Exactly five. `name`: the reader in one or two words, under the boat. text: 25 to 45 words. */
+    items: Array<{ id: string; name: string; to: string; text: string }>;
+    link: HomeLink;
+  };
   /** lede: 45 words at most, in parts so that each claim carries its sources. */
   descent: {
     title: string;
