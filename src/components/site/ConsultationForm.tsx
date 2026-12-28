@@ -76,7 +76,7 @@ function messageFor(status: number, code: unknown, written: unknown): { message:
 const isWritten = (element: Element | null) =>
   element?.matches("textarea, select, input:not([type=checkbox])") ?? false;
 
-const PROBLEM = "type-small scroll-my-4 rounded-xl bg-rose-wash px-4 py-3 text-rose-ink";
+const PROBLEM = "type-small scroll-mb-4 rounded-xl bg-rose-wash px-4 py-3 text-rose-ink";
 
 /** Part of the label, and set at the far end of the line until something is written there. */
 const optional = <span className={styles.optional}> (optional)</span>;
@@ -90,11 +90,10 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
   const live = useLive();
   const tier = useTierFromUrl();
   const id = useId();
-  const errorId = `${id}-error`;
+  /** Whatever tells them how it went has this id: the reason of a refusal, or "Request sent". */
+  const outcomeId = `${id}-outcome`;
   const statusId = `${id}-status`;
   const formRef = useRef<HTMLFormElement>(null);
-  const sentRef = useRef<HTMLHeadingElement>(null);
-  const alertRef = useRef<HTMLParagraphElement>(null);
   const interestRef = useRef<HTMLSelectElement>(null);
   /** The membership whose link they followed last, and the line it was written into. */
   const arrived = useRef<{ tier: string; line: HTMLSelectElement } | null>(null);
@@ -128,22 +127,27 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
   }, [tier, state]);
 
   /*
-   * Take focus to the outcome, so it is seen and announced. A refusal does not
-   * take it from another line they have gone on to in the meantime, but they
-   * see it: nothing else would tell them that their request was not sent.
+   * Take the focus to the outcome, so it is announced, and the page to where
+   * it can be read. A refusal does not take the focus from another line they
+   * have gone on to in the meantime, but they see it: nothing else would tell
+   * them that their request was not sent.
    */
   useEffect(() => {
-    if (state.status === "sent") {
-      sentRef.current?.focus();
-    } else if (state.status === "error") {
-      const target = state.field
-        ? formRef.current?.querySelector<HTMLElement>(`[name="${state.field}"]`)
-        : alertRef.current;
-      const now = document.activeElement;
-      if (now === askedFrom.current || !isWritten(now)) target?.focus();
-      (document.getElementById(errorId) ?? alertRef.current)?.scrollIntoView({ block: "nearest" });
+    const outcome = document.getElementById(outcomeId);
+    if (!outcome) return;
+    const line = errorField ? formRef.current?.querySelector<HTMLElement>(`[name="${errorField}"]`) : null;
+    const now = document.activeElement;
+    if (now === askedFrom.current || !isWritten(now)) {
+      (line ?? outcome).focus({ preventScroll: true });
     }
-  }, [state, errorId]);
+    // In a moment, and from a standstill. Whoever was on another page when the answer came finds it when they come
+    // back, and the browser is about to take them to where they left this page, when it still looked different.
+    const moment = window.setTimeout(() => {
+      window.scrollTo({ top: window.scrollY, behavior: "instant" });
+      outcome.scrollIntoView({ block: "nearest" });
+    });
+    return () => window.clearTimeout(moment);
+  }, [state, errorField, outcomeId]);
 
   async function send(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -182,7 +186,7 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
   if (state.status === "sent") {
     return (
       <div className={cn(styles.sheet, "px-6 py-10 sm:px-11 sm:py-14")}>
-        <h2 ref={sentRef} tabIndex={-1} className="type-h2 scroll-mt-12 outline-hidden">
+        <h2 id={outcomeId} tabIndex={-1} className="type-h2 scroll-mt-12 scroll-mb-40 outline-hidden">
           Request sent
         </h2>
         <p className="type-lede mt-5 text-fathom">
@@ -202,11 +206,11 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
     );
   }
 
-  const describedBy = (field: Field) => (errorField === field ? errorId : undefined);
-  /** What is wrong with one line stands right under it, and is said aloud. */
+  const describedBy = (field: Field) => (errorField === field ? outcomeId : undefined);
+  /** What is wrong with one line stands right under it, and is said aloud. The page scrolls far enough to see both. */
   const wrong = (field: Field) =>
     state.status === "error" && state.field === field ? (
-      <p id={errorId} role="alert" className={cn(PROBLEM, "mt-3")}>
+      <p id={outcomeId} role="alert" className={cn(PROBLEM, "mt-3 scroll-mt-30")}>
         {state.message}
       </p>
     ) : null;
@@ -349,7 +353,7 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
               disabled={sending}
               aria-invalid={errorField === "consent" || undefined}
               aria-describedby={
-                errorField === "consent" ? `${statusId} ${errorId}` : statusId
+                errorField === "consent" ? `${statusId} ${outcomeId}` : statusId
               }
               className="mt-0.5 size-6 flex-none accent-tide"
             />
@@ -394,10 +398,10 @@ export function ConsultationForm({ enabled }: { enabled: boolean }) {
 
       {/* What went wrong with the whole. Always mounted, so it is announced when its text arrives. */}
       <p
-        ref={alertRef}
+        id={state.status === "error" && !state.field ? outcomeId : undefined}
         role="alert"
         tabIndex={-1}
-        className={state.status === "error" && !state.field ? cn(PROBLEM, "mt-5 outline-hidden") : "sr-only"}
+        className={state.status === "error" && !state.field ? cn(PROBLEM, "mt-5 scroll-mt-4 outline-hidden") : "sr-only"}
       >
         {state.status === "error" && !state.field ? state.message : ""}
       </p>

@@ -98,7 +98,8 @@ export function Field({
 
 /**
  * What is wrong with what a field says, right under it. It is also said aloud: whoever has gone on to another field
- * by the time the answer comes keeps the focus there. Field has one of its own.
+ * by the time the answer comes keeps the focus there. When the page scrolls to it, the field above it comes into view
+ * as well. Field has one of its own.
  */
 export function FieldError({
   id,
@@ -110,7 +111,7 @@ export function FieldError({
   children?: string | null;
 }) {
   return children ? (
-    <p id={id} role="alert" className={cn("type-small mt-1.5 scroll-my-4 text-pretty text-rose-ink", className)}>
+    <p id={id} role="alert" className={cn("type-small mt-1.5 scroll-mt-24 scroll-mb-4 text-pretty text-rose-ink", className)}>
       {children}
     </p>
   ) : null;

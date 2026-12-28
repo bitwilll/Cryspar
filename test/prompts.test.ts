@@ -11,6 +11,7 @@ import type { Result } from "@/lib/account/model";
 type Fake = (...args: unknown[]) => Promise<unknown>;
 
 const NAMES = {
+  react: ["startTransition"],
   "@simplewebauthn/browser": ["sendSignal", "startAuthentication", "startRegistration"],
   "@/server/actions/auth": [
     "completeConfirm",
@@ -81,6 +82,7 @@ beforeEach(() => {
   asked = [];
   accepts = [];
   ceremonies = 0;
+  fakes.startTransition = async (run) => void (run as Fake)();
   fakes.startAuthentication = show;
   fakes.startRegistration = show;
   fakes.startSignIn = () => start("sign-in");
@@ -148,6 +150,22 @@ test("a prompt that could not be prepared, or too long ago, is asked for again",
   accepts = [true];
   assert.equal((await signIn()).ok, true);
   assert.equal(tries, 3);
+});
+
+test("whoever signs in or up goes on to their page before the transition is over", async () => {
+  let open = 0;
+  fakes.startTransition = async (run) => {
+    open += 1;
+    await (run as Fake)();
+    open -= 1;
+  };
+  for (const enter of [() => signIn(), () => signUp({ name: "Ada", email: "ada@example.com" })]) {
+    accepts = [true];
+    assert.equal((await enter()).ok, true);
+    assert.equal(open, 1, "loadAfresh() can keep it open");
+    await later();
+    assert.equal(open, 0, "it ends when nobody does");
+  }
 });
 
 test("the same button asks for the proof first, once the server has said it wants it", async () => {

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useAction } from "@/components/portal/actions";
-import { leaveFor, loadAfresh } from "@/lib/account/load";
+import { leaveFor, leaving, loadAfresh } from "@/lib/account/load";
 import { asSentence } from "@/lib/format";
 import { acceptInvite } from "@/server/actions/admin";
 import { signOut } from "@/server/actions/auth";
@@ -27,7 +27,7 @@ export function JoinTeam({ token, name }: { token: string; name: string }) {
     if (state === "leaving") return;
     setState("leaving");
     try {
-      await signOut();
+      await leaving(signOut)();
     } catch {
       setState("failed");
       return;

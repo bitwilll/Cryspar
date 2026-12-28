@@ -4,6 +4,7 @@ import { type FormEvent, useState } from "react";
 import { LIMITS, PERSON_ROLES, type Person, type PersonRole } from "@/lib/account/model";
 import { cn } from "@/lib/cn";
 import { asSentence } from "@/lib/format";
+import { line } from "@/lib/input";
 import type { PersonInput } from "@/server/actions/member";
 import { ProblemMessage, useAction, useFields, usePortalActions } from "../actions";
 import { ActionButton, ConfirmButton, Field, inputStyles, Options, Tick } from "../controls";
@@ -23,6 +24,20 @@ export type PersonDraft = {
   /** The id of someone new, given with the first thing said about them: sent twice, they are still added once. */
   id?: string;
 };
+
+/** Whether they stand under one of these names. If not, it may be somebody who was written over them, as onboarding can do. */
+export const isAbout = (person: Person, about: string[]) =>
+  about.some((name) => line(name, LIMITS.name) === person.name);
+
+/** What was written, the way the server keeps it. What was not said stays out. */
+export function asKept(written: Partial<Fields>): Partial<Fields> {
+  const kept = { ...written };
+  for (const key of ["name", "relationship", "email", "phone"] as const) {
+    if (kept[key] !== undefined) kept[key] = line(kept[key], LIMITS[key]);
+  }
+  if (kept.first === undefined) delete kept.first;
+  return kept;
+}
 
 /** What was written that is not so `there` already. */
 export function changedFrom(there: PersonInput, written: Partial<Fields>): Partial<Fields> {
@@ -44,8 +59,9 @@ export function toFields(person: Person | null, first = false): Fields {
 }
 
 /**
- * Adds someone, or changes someone when `person` is given. Whoever opens it
- * moves the focus into it: see `openForm` in PeopleView.
+ * Adds someone, or changes someone when `person` is given. Someone new can
+ * become a `person` while it is open. Whoever opens it moves the focus into
+ * it: see `openForm` in PeopleView.
  */
 export function PersonForm({
   person = null,
@@ -62,8 +78,8 @@ export function PersonForm({
   onDraft: (draft: PersonDraft) => void;
   /** Who is called first at the moment, if anyone. */
   calledFirst: Person | null;
-  /** What is saved: only what was changed about `person`, or all there is about someone new. */
-  onSaved: (written: Partial<Fields>, person: Person | null) => void;
+  /** What is saved: only what was changed about `person`, or all there is about someone new, and whose `id` it is. */
+  onSaved: (written: Partial<Fields>, person: Person | null, id: string) => void;
   onRemoved: (person: Person) => void;
   onCancel: (person: Person | null) => void;
 }) {
@@ -74,12 +90,16 @@ export function PersonForm({
   // The box ticks itself while this page knows of nobody who is called first. The server knows for certain, so it
   // hears of the box only when it was pressed.
   const added = { ...input, first: written.first };
-  const names = draft?.about ?? (person ? [person.name] : []);
+  const about = draft?.about ?? (person ? [person.name] : []);
+  // Another window can have changed the name since. It may be somebody else now, so the form says so, and whoever
+  // saves then means who stands here.
+  const renamed = person !== null && !isAbout(person, about);
+  const names = renamed ? [...about, person.name] : about;
   /** Whether a save had no answer. What it carried may have got there all the same. */
   const [unsure, setUnsure] = useState(false);
   const save = useAction(
     savePerson,
-    () => onSaved(person ? written : added, person),
+    ({ id }) => onSaved(person ? written : added, person, id),
     ({ unanswered }) => {
       if (unanswered) setUnsure(true);
       // Nobody stands under a name that was refused. Whoever does is someone else, added in another window.
@@ -95,7 +115,8 @@ export function PersonForm({
     if (save.pending) return;
     const now = { ...written, ...changes };
     onDraft({
-      about: names,
+      ...draft,
+      about,
       ...(person ? null : { id: draft?.id ?? crypto.randomUUID() }),
       // What is put back as it was is not a change, unless something else may have got there.
       written: unsure ? now : changedFrom(shown, now),
@@ -107,15 +128,15 @@ export function PersonForm({
     remove.clear();
     const id = person?.id ?? draft?.id ?? crypto.randomUUID();
     // They may stand under the name in it from now on, also if no answer comes.
-    const about = written.name ? [...new Set([...names, written.name])] : names;
+    const sent = written.name ? [...new Set([...names, written.name])] : names;
     // About someone on the list, only what was changed here: the rest may be newer than this page shows.
     if (person) save.run(written, id, undefined, names);
     // Whoever is new is known by the name they are given here. Somebody else can have their id already.
-    else save.run(added, id, added, about);
-    if (draft) onDraft({ ...draft, ...(person ? null : { id }), about });
+    else save.run(added, id, added, sent);
+    if (draft) onDraft({ ...draft, ...(person ? null : { id }), about: sent });
   }
 
-  function line(name: "name" | "relationship" | "phone" | "email") {
+  function text(name: "name" | "relationship" | "phone" | "email") {
     return {
       ...field(name),
       value: input[name],
@@ -136,11 +157,17 @@ export function PersonForm({
       aria-label={person ? `Change ${person.name}` : "Add someone"}
       className={cn(panel, "grid scroll-my-4 gap-x-6 gap-y-5 sm:grid-cols-2")}
     >
+      {/* Always in the page, so that it is heard when it comes up in the middle of writing. */}
+      <p role="status" className="type-small text-pretty wrap-anywhere text-abyss empty:sr-only sm:col-span-2">
+        {renamed
+          ? `${asSentence(`You began this about ${about[0]}`)} The name has since been changed to ${person.name}, so read it over before you save.`
+          : null}
+      </p>
       <Field label="Name" {...around("name")}>
-        <input type="text" {...line("name")} />
+        <input type="text" {...text("name")} />
       </Field>
       <Field label="Who they are to you" {...around("relationship")}>
-        <input type="text" placeholder="Sister, old friend, estate lawyer" {...line("relationship")} />
+        <input type="text" placeholder="Sister, old friend, estate lawyer" {...text("relationship")} />
       </Field>
       <Options
         className="sm:col-span-2"
@@ -151,10 +178,10 @@ export function PersonForm({
         onChange={([role]) => change({ role })}
       />
       <Field label="Phone number" {...around("phone")}>
-        <input type="tel" {...line("phone")} />
+        <input type="tel" {...text("phone")} />
       </Field>
       <Field label="Email address" {...around("email")}>
-        <input type="email" autoCapitalize="off" spellCheck={false} {...line("email")} />
+        <input type="email" autoCapitalize="off" spellCheck={false} {...text("email")} />
       </Field>
 
       <div className="grid sm:col-span-2">

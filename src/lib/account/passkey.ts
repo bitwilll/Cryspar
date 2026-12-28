@@ -12,6 +12,7 @@ import {
   startSignIn,
   startSignUp,
 } from "@/server/actions/auth";
+import { leaving } from "./load";
 import type { PasskeyInfo, Result } from "./model";
 import { asOwn, isOutdated } from "./opened";
 
@@ -127,7 +128,7 @@ export function signUp(person: { name: string; email: string }): Promise<Result<
     `sign-up ${JSON.stringify(person)}`,
     () => startSignUp(person),
     (optionsJSON) => startRegistration({ optionsJSON }),
-    completeSignUp,
+    leaving(completeSignUp),
   );
 }
 
@@ -144,7 +145,7 @@ export async function signIn(next?: string): Promise<Result<{ next: string }>> {
       used = response.id;
       return response;
     },
-    (answer) => completeSignIn({ ...answer, next }),
+    leaving((answer) => completeSignIn({ ...answer, next })),
   );
   if (!result.ok && result.code === "unknown-passkey") {
     // Ask the browser to stop offering a passkey that no longer opens anything.

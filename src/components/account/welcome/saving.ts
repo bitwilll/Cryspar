@@ -39,6 +39,8 @@ import {
 export type Saving = "idle" | "saving" | "saved" | "failed";
 
 const DONE: Result<unknown> = { ok: true, data: null };
+/** For the actions of the portal that make its page anew. What is saved here stands on this one already. */
+export const QUIET = true;
 /** How long after the last letter typed it is saved, and the longest it waits while someone writes on, in ms. */
 const PAUSE = 800;
 const LONGEST = 5000;
@@ -231,7 +233,7 @@ export function usePerson(saved: Person | null) {
     const first = them.saved === null || "name" in changed || undefined;
     // Taken off the list in another window meanwhile, whoever stands here is added again.
     const result = await withConfirmation(() =>
-      savePerson({ ...changed, first }, id, { ...about, first }, them.names),
+      savePerson({ ...changed, first }, id, { ...about, first }, them.names, QUIET),
     );
     if (result.ok) {
       them.saved = about;
@@ -255,7 +257,7 @@ export function usePerson(saved: Person | null) {
   async function letGo(): Promise<Result<unknown>> {
     let result: Result<unknown> = DONE;
     for (const { id, names } of [...going.current]) {
-      if (id) result = await withConfirmation(() => removePerson(id, names));
+      if (id) result = await withConfirmation(() => removePerson(id, names, QUIET));
       if (!result.ok && result.code !== "not-found") return result;
       going.current = going.current.filter((them) => them.id !== id);
     }
@@ -373,7 +375,7 @@ export function useLetter(saved: Letter | null) {
       const again = id.current ? await saveLetter(id.current, page, version.current) : null;
       // Changed, closed or removed in another window meanwhile: these words become a letter of their own.
       if (again && (again.ok || again.code !== "not-found")) return again;
-      const started = await startLetter(page);
+      const started = await startLetter(page, QUIET);
       if (started.ok) id.current = started.data.id;
       return started;
     });

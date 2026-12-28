@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { leaveFor } from "@/lib/account/load";
+import { leaveFor, leaving } from "@/lib/account/load";
 import { signOut } from "@/server/actions/auth";
 import { ActionButton } from "./controls";
 
@@ -12,7 +12,7 @@ export function SignOutButton({ className }: { className?: string }) {
   async function leave() {
     setState("leaving");
     try {
-      await signOut();
+      await leaving(signOut)();
     } catch {
       // Going home now would look as if it had worked, on a computer they may be about to leave.
       setState("failed");

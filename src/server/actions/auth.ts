@@ -214,8 +214,8 @@ export async function createRecoveryCode(): Promise<Result<{ code: string }>> {
   );
 }
 
-/** `code` is the one on their screen, which another window may have replaced since. */
-export async function confirmRecoverySaved(code: string): Promise<Result> {
+/** `code` is the one on their screen, which another window may have replaced since. `quiet` is for onboarding, as in member.ts. */
+export async function confirmRecoverySaved(code: string, quiet = false): Promise<Result> {
   return asMember(async ({ db, viewer }) => {
     if (!(await sessions.markRecoverySaved(db, viewer.id, line(code, 80)))) {
       return refuse(
@@ -223,7 +223,7 @@ export async function confirmRecoverySaved(code: string): Promise<Result> {
         "not-found",
       );
     }
-    refresh();
+    if (!quiet) refresh();
     return ok();
   });
 }

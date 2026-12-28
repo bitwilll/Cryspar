@@ -34,7 +34,7 @@ import { PlanCard } from "../PlanCard";
 import { Begun } from "./Begun";
 import { type Arrangement, type Flow, FlowContext, type Trouble } from "./Question";
 import { QUESTIONS } from "./questions";
-import { isTyped, type LetterDraft, type PersonDraft, useAnswers, useLetter, usePerson } from "./saving";
+import { isTyped, type LetterDraft, type PersonDraft, QUIET, useAnswers, useLetter, usePerson } from "./saving";
 import { after, before, type ScreenId, screenOf, stepOf, STEPS } from "./screens";
 import styles from "./welcome.module.css";
 
@@ -278,13 +278,14 @@ export function Welcome({
     const returned = () => onReturn();
     const left = () => onLeave();
     const closing = (event: BeforeUnloadEvent) => onClose.current?.(event);
-    window.addEventListener("popstate", returned);
+    // Before the router hears of it. It may ask for the page again, and stay() would cut that off.
+    window.addEventListener("popstate", returned, true);
     window.addEventListener("beforeunload", closing);
     window.addEventListener("focus", cameBack);
     document.addEventListener("visibilitychange", left);
     document.addEventListener("visibilitychange", cameBack);
     return () => {
-      window.removeEventListener("popstate", returned);
+      window.removeEventListener("popstate", returned, true);
       window.removeEventListener("beforeunload", closing);
       window.removeEventListener("focus", cameBack);
       document.removeEventListener("visibilitychange", left);
@@ -344,7 +345,7 @@ export function Welcome({
   }
 
   async function confirmCode(shown: string): Promise<Result<unknown>> {
-    const result = await withConfirmation(() => confirmRecoverySaved(shown));
+    const result = await withConfirmation(() => confirmRecoverySaved(shown, QUIET));
     if (result.ok) setCodeKept(true);
     return result;
   }

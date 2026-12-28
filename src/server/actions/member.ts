@@ -16,7 +16,10 @@ import { asMember, GONE, limit, ok, refuse } from "./run";
  * What a member can change in their own account. Autosaving actions return
  * without refreshing the page, because the editor already shows what was
  * saved, and the pages they come to next are read anew (useAutosave.ts). The
- * others refresh it, so that every part of the page agrees.
+ * others refresh it, so that every part of the page agrees. Onboarding holds
+ * what it shows by itself and asks them to be `quiet`. The page made anew comes
+ * after the answer, and there someone can go on to the portal at that very
+ * moment and cut it off in the middle, which React takes for a fault.
  */
 
 /* ───────────── The plan ───────────── */
@@ -106,19 +109,20 @@ const LIST_CHANGED = refuse(
 
 /**
  * For someone on the list, `input` is what was changed, and the rest stays as it is saved. `anew` is whom
- * to add under this id if they are not on the list, or not any more.
+ * to add under this id if they are not on the list, or not any more. The page gives someone new their id, so
+ * that they are added once, however often this is sent.
  */
 export async function savePerson(
   input: Partial<PersonInput>,
-  id?: string,
+  id: string,
   anew?: Partial<PersonInput>,
   names?: string[],
-): Promise<Result> {
+  quiet = false,
+): Promise<Result<{ id: string }>> {
   return asMember(async ({ db, viewer }) => {
-    if (id !== undefined && !isId(id)) return LIST_CHANGED;
-    if (!(await member.savePerson(db, viewer.id, input, id ?? null, anew, names))) return LIST_CHANGED;
-    refresh();
-    return ok();
+    if (!isId(id) || !(await member.savePerson(db, viewer.id, input, id, anew, names))) return LIST_CHANGED;
+    if (!quiet) refresh();
+    return ok({ id });
   });
 }
 
@@ -136,14 +140,14 @@ export async function markPerson(
   });
 }
 
-export async function removePerson(id: string, names?: string[]): Promise<Result> {
+export async function removePerson(id: string, names?: string[], quiet = false): Promise<Result> {
   return asMember(async ({ db, viewer }) => {
     if (!isId(id)) return LIST_CHANGED;
     const removed = await member.removePerson(db, viewer.id, id, names);
     // Whoever is not there was taken off before: in another window, or by this very request, sent twice.
     const isThere = async () => (await member.listPeople(db, viewer.id)).some((person) => person.id === id);
     if (!removed && (await isThere())) return LIST_CHANGED;
-    refresh();
+    if (!quiet) refresh();
     return ok();
   });
 }
@@ -154,11 +158,12 @@ export type LetterInput = { to: string; toName: string; title: string; body: str
 
 export async function startLetter(
   input: Partial<LetterInput>,
+  quiet = false,
 ): Promise<Result<{ id: string; savedAt: string }>> {
   return asMember(async ({ db, viewer }) => {
     await limit(db, "letter", viewer.id);
     const started = await member.startLetter(db, viewer.id, input);
-    refresh();
+    if (!quiet) refresh();
     return ok(started);
   });
 }
